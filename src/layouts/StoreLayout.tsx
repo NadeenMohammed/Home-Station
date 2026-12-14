@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { BrandLogo } from '../components/common/BrandLogo';
+import { CartDrawer } from '../components/common/CartDrawer';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useCart } from '../contexts/CartContext';
 import { useWishlist } from '../contexts/WishlistContext';
@@ -25,7 +26,7 @@ import { getLocalizedText } from '../i18n/translations';
 
 export function StoreLayout() {
   const { locale, toggleLocale, t } = useLanguage();
-  const { itemCount } = useCart();
+  const { itemCount, openDrawer } = useCart();
   const { items: wishlistItems } = useWishlist();
   const { isAdmin } = useAuth();
   const navigate = useNavigate();
@@ -50,7 +51,7 @@ export function StoreLayout() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F5EF] text-[#282522]">
+    <div className="min-h-screen flex flex-col bg-[#F8F5EF] text-[#282522] overflow-x-clip">
       {/* Announcement Bar */}
       <div className="bg-[#0D1B4C] text-white text-xs sm:text-[13px] py-2 px-4 text-center font-medium tracking-wide border-b border-[#D99B26]/30">
         <span className="inline-flex items-center gap-2">
@@ -66,18 +67,18 @@ export function StoreLayout() {
         className="sticky top-0 z-40 glass-panel border-b border-[#C8B79E]/35"
         onMouseLeave={() => setMegaMenuOpen(false)}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
           {/* Left: Mobile Menu + Brand Logo */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-xl text-[#0D1B4C] hover:bg-[#EEE6D9]"
+              className="lg:hidden p-2 rounded-xl text-[#0D1B4C] hover:bg-[#EEE6D9] shrink-0"
               aria-label="Open menu"
             >
               <Menu className="w-6 h-6" />
             </button>
-            <BrandLogo variant="light" size="sm" />
+            <BrandLogo variant="light" size="md" />
           </div>
 
           {/* Center: Desktop Nav */}
@@ -148,7 +149,7 @@ export function StoreLayout() {
 
             <Link
               to="/account"
-              className="p-2 rounded-xl hover:bg-[#EEE6D9] text-[#0D1B4C] transition-colors"
+              className="hidden sm:inline-flex p-2 rounded-xl hover:bg-[#EEE6D9] text-[#0D1B4C] transition-colors"
               aria-label={t.nav.account}
             >
               <User className="w-5 h-5" />
@@ -156,7 +157,7 @@ export function StoreLayout() {
 
             <Link
               to="/wishlist"
-              className="relative p-2 rounded-xl hover:bg-[#EEE6D9] text-[#0D1B4C] transition-colors"
+              className="hidden sm:inline-flex relative p-2 rounded-xl hover:bg-[#EEE6D9] text-[#0D1B4C] transition-colors"
               aria-label={t.nav.wishlist}
             >
               <Heart className="w-5 h-5" />
@@ -167,14 +168,15 @@ export function StoreLayout() {
               )}
             </Link>
 
-            <Link
-              to="/cart"
-              className="relative inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0D1B4C] text-white hover:bg-[#091338] transition-colors shadow-sm"
+            <button
+              type="button"
+              onClick={openDrawer}
+              className="relative inline-flex items-center gap-2 px-2.5 sm:px-3 py-2 rounded-xl bg-[#0D1B4C] text-white hover:bg-[#091338] transition-colors shadow-sm cursor-pointer"
               aria-label={t.nav.cart}
             >
               <ShoppingBag className="w-4 h-4 text-[#D99B26]" />
               <span className="text-xs font-bold">{itemCount}</span>
-            </Link>
+            </button>
           </div>
         </div>
 
@@ -301,6 +303,7 @@ export function StoreLayout() {
                 {[
                   { to: '/', label: t.nav.home },
                   { to: '/shop', label: t.nav.shop },
+                  { to: '/categories', label: locale === 'ar' ? 'الأقسام' : 'Categories' },
                   { to: '/track-order', label: t.nav.trackOrder },
                   { to: '/wishlist', label: t.nav.wishlist },
                   { to: '/account', label: t.nav.account },
@@ -335,9 +338,9 @@ export function StoreLayout() {
 
       {/* Footer */}
       <footer className="bg-[#0D1B4C] text-white mt-16 border-t-4 border-[#D99B26]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10">
           <div className="space-y-4">
-            <BrandLogo variant="dark" size="md" />
+            <BrandLogo variant="dark" size="lg" />
             <p className="text-sm text-white/75 leading-relaxed">{t.footer.aboutText}</p>
             <div className="flex items-center gap-3 pt-1">
               <a
@@ -413,6 +416,8 @@ export function StoreLayout() {
           © {new Date().getFullYear()} Home Station — {t.footer.rights}
         </div>
       </footer>
+
+      <CartDrawer />
     </div>
   );
 }

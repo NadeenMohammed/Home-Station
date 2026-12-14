@@ -12,8 +12,14 @@ interface BrandLogoProps {
  * - dark variant (for Navy footer & Admin sidebar): Navy background logo with White & Gold lettering
  */
 export function BrandLogo({ variant = 'light', size = 'md', className = '' }: BrandLogoProps) {
-  const heightClass =
-    size === 'sm' ? 'h-11 sm:h-12' : size === 'lg' ? 'h-16' : 'h-14';
+  const sizeClasses =
+    variant === 'dark'
+      ? 'h-20 sm:h-24 w-52 sm:w-60 object-cover object-center'
+      : size === 'sm'
+        ? 'h-9 sm:h-11 w-auto object-contain rounded-xl'
+        : size === 'lg'
+          ? 'h-14 sm:h-16 w-auto object-contain rounded-xl'
+          : 'h-10 sm:h-12 lg:h-14 w-auto object-contain rounded-xl';
   const src =
     variant === 'dark'
       ? '/images/home-station-logo.jpg'
@@ -28,7 +34,7 @@ export function BrandLogo({ variant = 'light', size = 'md', className = '' }: Br
       <img
         src={src}
         alt="Home Station - For Bedding and Linens"
-        className={`${heightClass} w-auto rounded-xl object-contain transition-transform duration-300 group-hover:scale-[1.03]`}
+        className={`${sizeClasses} transition-transform duration-300 group-hover:scale-[1.03]`}
       />
     </Link>
   );

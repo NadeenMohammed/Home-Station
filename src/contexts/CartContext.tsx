@@ -10,6 +10,9 @@ interface CartContextValue {
   subtotal: number;
   couponCode: string;
   discountAmount: number;
+  isDrawerOpen: boolean;
+  openDrawer: () => void;
+  closeDrawer: () => void;
   addItem: (product: Product, variant: ProductVariant | null, quantity?: number) => Promise<boolean>;
   updateQuantity: (productId: number, variantId: number | null, quantity: number) => Promise<void>;
   removeItem: (productId: number, variantId: number | null) => Promise<void>;
@@ -35,6 +38,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const [couponCode, setCouponCode] = useState<string>(() => localStorage.getItem('hs_coupon') || '');
   const [discountAmount, setDiscountAmount] = useState<number>(0);
+  const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
+
+  const openDrawer = () => setIsDrawerOpen(true);
+  const closeDrawer = () => setIsDrawerOpen(false);
 
   useEffect(() => {
     localStorage.setItem('hs_cart', JSON.stringify(items));
@@ -101,6 +108,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       locale === 'ar' ? 'تمت إضافة المنتج إلى السلة' : 'Added to your shopping cart',
       'success'
     );
+    setIsDrawerOpen(true);
     return true;
   };
 
@@ -168,6 +176,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         subtotal,
         couponCode,
         discountAmount,
+        isDrawerOpen,
+        openDrawer,
+        closeDrawer,
         addItem,
         updateQuantity,
         removeItem,
