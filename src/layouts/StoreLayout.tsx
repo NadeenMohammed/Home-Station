@@ -56,8 +56,8 @@ export function StoreLayout() {
         <span className="inline-flex items-center gap-2">
           <span className="w-1.5 h-1.5 rounded-full bg-[#D99B26]" />
           {locale === 'ar'
-            ? 'شحن مجاني للطلبات فوق 3,000 ج.م • استخدم كود WELCOME10 لخصم 10%'
-            : 'Free shipping on orders above 3,000 EGP • Use code WELCOME10 for 10% off'}
+            ? 'اكتشف أساسيات غرفة النوم المصممة لتجعل منزلك أكثر ترحيباً. تسوق المجموعة.'
+            : 'Discover bedroom essentials designed to make home feel even more welcoming. Shop the collection.'}
         </span>
       </div>
 
