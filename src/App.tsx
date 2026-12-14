@@ -88,6 +88,11 @@ const AdminMediaPage = lazy(() =>
     default: m.AdminMediaPage,
   }))
 );
+const AdminMessagesPage = lazy(() =>
+  import('./pages/admin/AdminMessagesPage').then((m) => ({
+    default: m.AdminMessagesPage,
+  }))
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -228,6 +233,7 @@ export function App() {
                         <Route path="customers" element={<AdminCustomersPage />} />
                         <Route path="coupons" element={<AdminCouponsPage />} />
                         <Route path="content" element={<AdminContentPage />} />
+                        <Route path="messages" element={<AdminMessagesPage />} />
                         <Route path="reviews" element={<AdminReviewsPage />} />
                         <Route path="settings" element={<AdminSettingsPage />} />
                       </Route>

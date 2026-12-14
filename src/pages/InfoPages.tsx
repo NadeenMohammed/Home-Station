@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Phone, Mail, MapPin, MessageCircle, Play, X } from 'lucide-react';
+import { Phone, Mail, MapPin, MessageCircle, Play, Send, X } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
+import { apiFetch } from '../services/api';
+import { useToast } from '../contexts/ToastContext';
 
 export function AboutPage() {
   const { locale, t } = useLanguage();
@@ -181,8 +183,63 @@ export function AboutPage() {
 
 export function ContactPage() {
   const { locale } = useLanguage();
+  const { showToast } = useToast();
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [orderNumber, setOrderNumber] = useState('');
+  const [subject, setSubject] = useState('');
+  const [message, setMessage] = useState('');
+  const [agreed, setAgreed] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [sentSuccess, setSentSuccess] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!agreed) {
+      showToast(
+        locale === 'ar'
+          ? 'يرجى الموافقة على سياسة الخصوصية أولاً.'
+          : 'Please confirm you have read the Privacy Policy.',
+        'error'
+      );
+      return;
+    }
+    setSubmitting(true);
+    setSentSuccess(false);
+    try {
+      await apiFetch('/api/contact', {
+        method: 'POST',
+        body: JSON.stringify({ fullName, email, phone, orderNumber, subject, message }),
+      });
+      setSentSuccess(true);
+      setFullName('');
+      setEmail('');
+      setPhone('');
+      setOrderNumber('');
+      setSubject('');
+      setMessage('');
+      setAgreed(false);
+      showToast(
+        locale === 'ar'
+          ? 'تم استلام رسالتك بنجاح وسيتواصل معك فريقنا قريباً.'
+          : 'Thank you for contacting Home Station. Your message has been received.',
+        'success'
+      );
+    } catch (err) {
+      showToast(
+        err instanceof Error
+          ? err.message
+          : "We couldn't send your message right now. Please try again.",
+        'error'
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
-    <div className="max-w-4xl mx-auto px-4 py-12 space-y-8">
+    <div className="max-w-5xl mx-auto px-4 py-12 space-y-10">
       <div className="space-y-2">
         <p className="text-xs font-bold uppercase tracking-widest text-[#D99B26]">
           {locale === 'ar' ? 'نحن هنا لمساعدتك' : "WE'RE HERE TO HELP"}
@@ -194,8 +251,8 @@ export function ContactPage() {
         </h1>
         <p className="text-sm text-[#282522]/75">
           {locale === 'ar'
-            ? 'هل لديك سؤال حول منتج أو مقاس أو طلب أو توصيل؟ تواصل معنا وسيساعدك فريق هوم ستيشن بكل المعلومات التي تحتاجها.'
-            : 'Have a question about a product, size, order or delivery? Reach out and the Home Station team will help you with the information you need.'}
+            ? 'هل لديك سؤال حول منتج أو مقاس أو طلب أو توصيل؟ أرسل لنا رسالة وسيساعدك فريق هوم ستيشن بكل المعلومات التي تحتاجها.'
+            : 'Have a question about a product, size, order or delivery? Send us a message and the Home Station team will help you with the information you need.'}
         </p>
       </div>
 
@@ -229,6 +286,107 @@ export function ContactPage() {
           </p>
         </div>
       </div>
+
+      {/* Contact Form */}
+      <form
+        onSubmit={handleSubmit}
+        className="bg-white rounded-3xl p-6 sm:p-10 border border-[#C8B79E]/35 shadow-sm space-y-5"
+      >
+        <div>
+          <h2 className="text-xl font-extrabold text-[#0D1B4C]">
+            {locale === 'ar' ? 'أرسل لنا رسالة' : 'Send Us a Message'}
+          </h2>
+          <p className="text-xs text-neutral-500 mt-1">
+            {locale === 'ar'
+              ? 'املأ النموذج أدناه وأضف رقم الطلب إذا كان استفسارك بخصوص طلب حالي.'
+              : 'Complete the form below and include your order number if your question is about an existing purchase.'}
+          </p>
+        </div>
+
+        {sentSuccess && (
+          <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium">
+            {locale === 'ar'
+              ? 'شكراً لتواصلك مع هوم ستيشن. تم استلام رسالتك وسيتواصل معك فريقنا عبر بيانات الاتصال التي قدمتها.'
+              : 'Thank you for contacting Home Station. Your message has been received. Our team will get back to you through the contact details you provided.'}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+          <input
+            type="text"
+            required
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            placeholder={locale === 'ar' ? 'الاسم الكامل *' : 'Full Name *'}
+            className="px-4 py-3 rounded-xl bg-[#F8F5EF] border border-[#C8B79E]"
+          />
+          <input
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder={locale === 'ar' ? 'البريد الإلكتروني *' : 'Email Address *'}
+            className="px-4 py-3 rounded-xl bg-[#F8F5EF] border border-[#C8B79E]"
+          />
+          <input
+            type="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder={locale === 'ar' ? 'رقم الهاتف (اختياري)' : 'Phone Number (Optional)'}
+            className="px-4 py-3 rounded-xl bg-[#F8F5EF] border border-[#C8B79E]"
+          />
+          <input
+            type="text"
+            value={orderNumber}
+            onChange={(e) => setOrderNumber(e.target.value)}
+            placeholder={locale === 'ar' ? 'رقم الطلب (اختياري)' : 'Order Number (Optional)'}
+            className="px-4 py-3 rounded-xl bg-[#F8F5EF] border border-[#C8B79E]"
+          />
+        </div>
+
+        <input
+          type="text"
+          required
+          value={subject}
+          onChange={(e) => setSubject(e.target.value)}
+          placeholder={locale === 'ar' ? 'الموضوع *' : 'Subject *'}
+          className="w-full px-4 py-3 rounded-xl bg-[#F8F5EF] border border-[#C8B79E] text-sm"
+        />
+
+        <textarea
+          rows={4}
+          required
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          placeholder={locale === 'ar' ? 'رسالتك *' : 'Your Message *'}
+          className="w-full px-4 py-3 rounded-xl bg-[#F8F5EF] border border-[#C8B79E] text-sm"
+        />
+
+        <label className="flex items-center gap-2.5 text-xs font-medium text-neutral-600 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={agreed}
+            onChange={(e) => setAgreed(e.target.checked)}
+            className="rounded accent-[#0D1B4C] w-4 h-4"
+          />
+          <span>
+            {locale === 'ar' ? 'لقد قرأت ' : 'I have read the '}
+            <Link to="/privacy-policy" className="text-[#0D1B4C] font-bold underline">
+              {locale === 'ar' ? 'سياسة الخصوصية' : 'Privacy Policy'}
+            </Link>
+            .
+          </span>
+        </label>
+
+        <button
+          type="submit"
+          disabled={submitting}
+          className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-[#0D1B4C] hover:bg-[#091338] text-white font-bold text-sm shadow-md transition-colors cursor-pointer"
+        >
+          <Send className="w-4 h-4 text-[#D99B26]" />
+          <span>{submitting ? '...' : locale === 'ar' ? 'إرسال الرسالة' : 'SEND MESSAGE'}</span>
+        </button>
+      </form>
     </div>
   );
 }

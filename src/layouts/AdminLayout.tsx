@@ -8,6 +8,7 @@ import {
   Image as ImageIcon,
   LayoutDashboard,
   LogOut,
+  Mail,
   Menu,
   MessageSquareText,
   Package,
@@ -49,6 +50,7 @@ export function AdminLayout() {
     { to: '/admin/customers', label: t.admin.customers, icon: Users },
     { to: '/admin/coupons', label: t.admin.coupons, icon: TicketPercent },
     { to: '/admin/content', label: t.admin.content, icon: ImageIcon },
+    { to: '/admin/messages', label: locale === 'ar' ? 'الرسائل' : 'Messages', icon: Mail },
     { to: '/admin/reviews', label: t.admin.reviews, icon: MessageSquareText },
     { to: '/admin/settings', label: t.admin.settings, icon: Settings },
   ];

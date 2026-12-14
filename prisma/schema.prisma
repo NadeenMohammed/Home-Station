@@ -622,3 +622,18 @@ model MediaAsset {
   @@index([createdAt])
   @@map("media_assets")
 }
+
+model ContactMessage {
+  id          Int      @id @default(autoincrement())
+  fullName    String   @map("full_name") @db.VarChar(150)
+  email       String   @db.VarChar(191)
+  phone       String?  @db.VarChar(32)
+  orderNumber String?  @map("order_number") @db.VarChar(40)
+  subject     String   @db.VarChar(255)
+  message     String   @db.Text
+  status      String   @default("NEW") @db.VarChar(20) // NEW, READ, REPLIED
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([status, createdAt])
+  @@map("contact_messages")
+}

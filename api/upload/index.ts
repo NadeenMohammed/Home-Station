@@ -11,6 +11,9 @@ const BUILTIN_MEDIA = [
   { id: -4, fileName: 'winter-comforter.jpg', url: '/images/products/winter-comforter.jpg', folder: 'studio', createdAt: new Date().toISOString() },
   { id: -5, fileName: 'pillows-topper.jpg', url: '/images/products/pillows-topper.jpg', folder: 'studio', createdAt: new Date().toISOString() },
   { id: -6, fileName: 'towels-bathrobe.jpg', url: '/images/products/towels-bathrobe.jpg', folder: 'studio', createdAt: new Date().toISOString() },
+  { id: -7, fileName: 'navy-duvet-set.jpg', url: '/images/products/navy-duvet-set.jpg', folder: 'studio', createdAt: new Date().toISOString() },
+  { id: -8, fileName: 'champagne-pillowcases.jpg', url: '/images/products/champagne-pillowcases.jpg', folder: 'studio', createdAt: new Date().toISOString() },
+  { id: -9, fileName: 'fleece-throw.jpg', url: '/images/products/fleece-throw.jpg', folder: 'studio', createdAt: new Date().toISOString() },
 ];
 
 /**
