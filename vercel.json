@@ -6,14 +6,10 @@
   "framework": "vite",
   "functions": {
     "api/**/*.ts": {
-      "maxDuration": 15
+      "maxDuration": 10
     }
   },
   "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": "/api/$1"
-    },
     {
       "source": "/((?!api/|assets/|images/|favicon|robots\\.txt|sitemap\\.xml).*)",
       "destination": "/index.html"
