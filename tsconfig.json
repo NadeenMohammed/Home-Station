@@ -20,5 +20,5 @@
       "@/*": ["src/*"]
     }
   },
-  "include": ["src", "api", "scripts", "prisma"]
+  "include": ["src", "api", "server", "scripts", "prisma"]
 }

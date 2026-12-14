@@ -5,7 +5,7 @@ import {
   loginSchema,
   productInputSchema,
   registerSchema,
-} from '../api/_lib/validation';
+} from '../server/api/_lib/validation';
 import { translations } from '../src/i18n/translations';
 
 describe('Home Station Validation & Bilingual Schemas', () => {

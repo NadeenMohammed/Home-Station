@@ -24,7 +24,7 @@ if (fs.existsSync(envPath)) {
 }
 
 const PORT = Number(process.env.API_PORT || 3015);
-const API_DIR = path.resolve(process.cwd(), 'api');
+const API_DIR = path.resolve(process.cwd(), 'server', 'api');
 
 function matchRoute(pathname: string): { filePath: string; params: Record<string, string> } | null {
   const rel = pathname.replace(/^\/api\/?/, '').replace(/\/+$/, '');
