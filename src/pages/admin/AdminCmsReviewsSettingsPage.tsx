@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Trash2, X } from 'lucide-react';
 import { apiFetch } from '../../services/api';
 import type { Banner, Review } from '../../types';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { getLocalizedText } from '../../i18n/translations';
 import { useToast } from '../../contexts/ToastContext';
 import { MediaPickerField } from '../../components/admin/MediaPickerField';
 
@@ -238,7 +240,7 @@ export function AdminContentPage() {
 }
 
 export function AdminReviewsPage() {
-  const { t } = useLanguage();
+  const { locale, t } = useLanguage();
   const { showToast } = useToast();
   const qc = useQueryClient();
 
@@ -263,23 +265,74 @@ export function AdminReviewsPage() {
     <div className="space-y-6">
       <h1 className="text-2xl font-extrabold text-[#0D1B4C]">{t.admin.reviews}</h1>
       <div className="space-y-3">
-        {(data?.reviews || []).map((r) => (
-          <div key={r.id} className="bg-white rounded-2xl p-5 border border-[#C8B79E]/35 flex flex-wrap items-center justify-between gap-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-[#0D1B4C]">{r.authorName}</span>
-                <span className="text-xs font-bold text-[#D99B26]">{r.rating} ★</span>
-                <span className="px-2 py-0.5 rounded-full bg-[#EEE6D9] text-[10px] font-bold">{r.status}</span>
+        {(data?.reviews || []).map((r) => {
+          const productName = r.product
+            ? getLocalizedText(r.product.translations, locale, 'name') || r.product.sku
+            : `Product #${r.productId}`;
+          return (
+            <div key={r.id} className="bg-white rounded-2xl p-5 border border-[#C8B79E]/35 flex flex-wrap items-center justify-between gap-4">
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-bold text-[#0D1B4C]">{r.authorName}</span>
+                  <span className="text-xs font-bold text-[#D99B26]">{r.rating} ★</span>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                    r.status === 'APPROVED'
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : r.status === 'REJECTED'
+                        ? 'bg-rose-100 text-rose-700'
+                        : 'bg-[#EEE6D9] text-[#0D1B4C]'
+                  }`}>
+                    {r.status}
+                  </span>
+                  {r.product?.slug ? (
+                    <Link
+                      to={`/product/${r.product.slug}`}
+                      target="_blank"
+                      className="text-xs font-semibold text-[#0D1B4C] bg-[#F8F5EF] border border-[#C8B79E]/50 px-2.5 py-0.5 rounded-full hover:border-[#D99B26] transition-colors"
+                    >
+                      {productName}
+                    </Link>
+                  ) : (
+                    <span className="text-xs font-semibold text-neutral-600 bg-[#F8F5EF] px-2.5 py-0.5 rounded-full">
+                      {productName}
+                    </span>
+                  )}
+                </div>
+                <p className="text-sm text-neutral-700">{r.comment}</p>
               </div>
-              <p className="text-sm text-neutral-700">{r.comment}</p>
+              <div className="flex gap-2">
+                {r.status !== 'APPROVED' && (
+                  <button
+                    type="button"
+                    onClick={() => moderate(r.id, 'APPROVED')}
+                    className="p-2 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 cursor-pointer"
+                    title="Approve"
+                  >
+                    <Check className="w-4 h-4" />
+                  </button>
+                )}
+                {r.status !== 'REJECTED' && (
+                  <button
+                    type="button"
+                    onClick={() => moderate(r.id, 'REJECTED')}
+                    className="p-2 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 cursor-pointer"
+                    title="Reject"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => remove(r.id)}
+                  className="p-2 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 cursor-pointer"
+                  title="Delete"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
             </div>
-            <div className="flex gap-2">
-              <button type="button" onClick={() => moderate(r.id, 'APPROVED')} className="p-2 rounded-lg bg-emerald-50 text-emerald-700"><Check className="w-4 h-4" /></button>
-              <button type="button" onClick={() => moderate(r.id, 'REJECTED')} className="p-2 rounded-lg bg-amber-50 text-amber-700"><X className="w-4 h-4" /></button>
-              <button type="button" onClick={() => remove(r.id)} className="p-2 rounded-lg bg-rose-50 text-rose-600"><Trash2 className="w-4 h-4" /></button>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
