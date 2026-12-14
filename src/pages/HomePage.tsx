@@ -201,7 +201,7 @@ export function HomePage() {
                 <ArrowRight className="w-4 h-4 rtl:rotate-180" />
               </Link>
               <Link
-                to="/shop?sale=true"
+                to="/about"
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/30 text-white font-semibold text-sm transition-all"
               >
                 {t.home.exploreOffers}
