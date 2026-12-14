@@ -71,7 +71,10 @@ const PARAM_ROUTES: Array<{ pattern: RegExp; paramName: string; handler: Handler
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const urlObj = new URL(req.url || '/', 'http://localhost');
-  const pathname = urlObj.pathname.replace(/\/+$/, '') || '/';
+  const rawQueryPath = req.query?.__path;
+  const pathFromQuery = Array.isArray(rawQueryPath) ? rawQueryPath.join('/') : rawQueryPath;
+  const rawPath = pathFromQuery ? `/api/${pathFromQuery}` : urlObj.pathname;
+  const pathname = rawPath.replace(/\/+$/, '') || '/';
 
   const exact = EXACT_ROUTES[pathname];
   if (exact) {
