@@ -343,6 +343,7 @@ export function AdminSettingsPage() {
   const { showToast } = useToast();
   const qc = useQueryClient();
   const [settings, setSettings] = useState<Record<string, string>>({});
+  const [savingSeo, setSavingSeo] = useState(false);
 
   const [zoneId, setZoneId] = useState<number | null>(null);
   const [zoneGov, setZoneGov] = useState('');
@@ -417,6 +418,35 @@ export function AdminSettingsPage() {
     }
   };
 
+  const handleSaveSeo = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingSeo(true);
+    try {
+      await apiFetch('/api/cms', {
+        method: 'PUT',
+        body: JSON.stringify({
+          type: 'settings',
+          settings: {
+            home_seo_title_en: settings.home_seo_title_en || '',
+            home_seo_title_ar: settings.home_seo_title_ar || '',
+            home_seo_description_en: settings.home_seo_description_en || '',
+            home_seo_description_ar: settings.home_seo_description_ar || '',
+            home_seo_keywords_en: settings.home_seo_keywords_en || '',
+            home_seo_keywords_ar: settings.home_seo_keywords_ar || '',
+            home_og_image: settings.home_og_image || '',
+          },
+        }),
+      });
+      showToast(locale === 'ar' ? 'تم حفظ إعدادات SEO للصفحة الرئيسية' : 'Homepage SEO saved', 'success');
+      qc.invalidateQueries({ queryKey: ['admin-settings'] });
+      qc.invalidateQueries({ queryKey: ['cms-home'] });
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Save SEO failed', 'error');
+    } finally {
+      setSavingSeo(false);
+    }
+  };
+
   const fields: Array<[string, string]> = [
     ['store_name_en', 'Store Name (EN)'],
     ['store_name_ar', 'Store Name (AR)'],
@@ -450,6 +480,95 @@ export function AdminSettingsPage() {
         </div>
         <button type="submit" className="px-7 py-3 rounded-xl bg-[#0D1B4C] text-white font-bold text-sm cursor-pointer">
           Save Settings
+        </button>
+      </form>
+
+      {/* Homepage SEO Settings */}
+      <form onSubmit={handleSaveSeo} className="bg-white rounded-3xl p-6 sm:p-8 border border-[#C8B79E]/35 shadow-sm space-y-5">
+        <div>
+          <h2 className="text-lg font-extrabold text-[#0D1B4C]">
+            {locale === 'ar' ? 'إعدادات SEO للصفحة الرئيسية' : 'Homepage SEO Settings'}
+          </h2>
+          <p className="text-xs text-neutral-500 mt-1">
+            {locale === 'ar'
+              ? 'تحديث عنوان الصفحة ووصف البحث ووسوم المشاركة تلقائياً في الصفحة الرئيسية.'
+              : 'Automatically updates document title, meta description, keywords, and Open Graph tags on the live homepage.'}
+          </p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+          <div>
+            <label className="block text-xs font-bold text-neutral-500 mb-1">SEO Title (EN)</label>
+            <input
+              value={settings.home_seo_title_en || ''}
+              onChange={(e) => setSettings((p) => ({ ...p, home_seo_title_en: e.target.value }))}
+              placeholder="Home Station | Luxury Bedding & Home Textiles"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F5EF] border border-[#C8B79E]"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-neutral-500 mb-1">عنوان SEO (AR)</label>
+            <input
+              dir="rtl"
+              value={settings.home_seo_title_ar || ''}
+              onChange={(e) => setSettings((p) => ({ ...p, home_seo_title_ar: e.target.value }))}
+              placeholder="هوم ستيشن | مفروشات السرير الفاخرة والمنسوجات المنزلية"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F5EF] border border-[#C8B79E]"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-neutral-500 mb-1">Meta Description (EN)</label>
+            <textarea
+              rows={2}
+              value={settings.home_seo_description_en || ''}
+              onChange={(e) => setSettings((p) => ({ ...p, home_seo_description_en: e.target.value }))}
+              placeholder="Shop organic cotton bed sheets, luxury quilts, ergonomic pillows..."
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F5EF] border border-[#C8B79E]"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-neutral-500 mb-1">وصف الميتا (AR)</label>
+            <textarea
+              rows={2}
+              dir="rtl"
+              value={settings.home_seo_description_ar || ''}
+              onChange={(e) => setSettings((p) => ({ ...p, home_seo_description_ar: e.target.value }))}
+              placeholder="تسوق ملايات القطن العضوي، الألحفة الفاخرة، والمخدات الطبية..."
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F5EF] border border-[#C8B79E]"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-neutral-500 mb-1">Keywords (EN)</label>
+            <input
+              value={settings.home_seo_keywords_en || ''}
+              onChange={(e) => setSettings((p) => ({ ...p, home_seo_keywords_en: e.target.value }))}
+              placeholder="bed sheets, quilts, pillows, home station, egypt"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F5EF] border border-[#C8B79E]"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-neutral-500 mb-1">الكلمات المفتاحية (AR)</label>
+            <input
+              dir="rtl"
+              value={settings.home_seo_keywords_ar || ''}
+              onChange={(e) => setSettings((p) => ({ ...p, home_seo_keywords_ar: e.target.value }))}
+              placeholder="ملايات سرير، ألحفة، مخدات، هوم ستيشن"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F5EF] border border-[#C8B79E]"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <MediaPickerField
+              label="Open Graph Social Share Image (og:image)"
+              value={settings.home_og_image || ''}
+              onChange={(url) => setSettings((p) => ({ ...p, home_og_image: url }))}
+            />
+          </div>
+        </div>
+        <button
+          type="submit"
+          disabled={savingSeo}
+          className="px-7 py-3 rounded-xl bg-[#0D1B4C] text-white font-bold text-sm disabled:opacity-60 cursor-pointer"
+        >
+          {savingSeo ? (locale === 'ar' ? 'جاري الحفظ...' : 'Saving...') : locale === 'ar' ? 'حفظ إعدادات SEO' : 'Save Homepage SEO'}
         </button>
       </form>
 
