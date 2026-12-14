@@ -130,14 +130,14 @@ export function HomePage() {
               key={activeSlide.image}
               src={activeSlide.image}
               alt="Home Station Luxury Bedding"
-              initial={{ opacity: 0.35, scale: 1.03 }}
-              animate={{ opacity: 0.55, scale: 1 }}
-              exit={{ opacity: 0.35 }}
+              initial={{ opacity: 0.5, scale: 1.03 }}
+              animate={{ opacity: 0.9, scale: 1 }}
+              exit={{ opacity: 0.5 }}
               transition={{ duration: 0.45 }}
               className="absolute inset-0 w-full h-full object-cover"
             />
           </AnimatePresence>
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0D1B4C]/95 via-[#0D1B4C]/65 to-transparent rtl:bg-gradient-to-l" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0D1B4C]/75 via-[#0d1b4c3b]/65 to-transparent rtl:bg-gradient-to-l" />
 
           <div className="relative z-10 max-w-2xl space-y-5 pt-2">
             <motion.span
