@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { Prisma } from '@prisma/client';
 import { prisma } from '../_lib/prisma.js';
 import { getAuthUser, hasRole, logAdminActivity } from '../_lib/auth.js';
 import {
@@ -94,8 +95,8 @@ async function handleUpdateProduct(idParam: string, req: VercelRequest, res: Ver
     }
     const data = parsed.data;
 
-    const updated = await prisma.$transaction(async (tx) => {
-      await tx.product.update({
+    const batchOps: Prisma.PrismaPromise<unknown>[] = [
+      prisma.product.update({
         where: { id },
         data: {
           slug: data.slug,
@@ -112,11 +113,9 @@ async function handleUpdateProduct(idParam: string, req: VercelRequest, res: Ver
           isNewArrival: data.isNewArrival,
           lowStockThreshold: data.lowStockThreshold,
         },
-      });
-
-      // Upsert translations
-      for (const locale of ['en', 'ar'] as const) {
-        await tx.productTranslation.upsert({
+      }),
+      ...(['en', 'ar'] as const).map((locale) =>
+        prisma.productTranslation.upsert({
           where: { productId_locale: { productId: id, locale } },
           update: {
             name: locale === 'en' ? data.nameEn : data.nameAr,
@@ -134,13 +133,14 @@ async function handleUpdateProduct(idParam: string, req: VercelRequest, res: Ver
             fullDescription: locale === 'en' ? data.fullDescriptionEn || null : data.fullDescriptionAr || null,
             specifications: locale === 'en' ? data.specificationsEn || null : data.specificationsAr || null,
           },
-        });
-      }
+        })
+      ),
+      prisma.productImage.deleteMany({ where: { productId: id } }),
+    ];
 
-      // Replace images cleanly
-      await tx.productImage.deleteMany({ where: { productId: id } });
-      if (data.images.length > 0) {
-        await tx.productImage.createMany({
+    if (data.images.length > 0) {
+      batchOps.push(
+        prisma.productImage.createMany({
           data: data.images.map((img, idx) => ({
             productId: id,
             url: img.url,
@@ -148,19 +148,23 @@ async function handleUpdateProduct(idParam: string, req: VercelRequest, res: Ver
             sortOrder: img.sortOrder ?? idx,
             isFeatured: img.isFeatured || idx === 0,
           })),
-        });
-      }
+        })
+      );
+    }
 
-      // Sync variants
-      const incomingIds = data.variants.filter((v) => v.id).map((v) => v.id as number);
-      await tx.productVariant.deleteMany({
+    const incomingIds = data.variants.filter((v) => v.id).map((v) => v.id as number);
+    batchOps.push(
+      prisma.productVariant.deleteMany({
         where: { productId: id, id: { notIn: incomingIds.length ? incomingIds : [-1] } },
-      });
+      })
+    );
 
-      for (const v of data.variants) {
-        if (v.id) {
-          const prevVar = existing.variants.find((ev) => ev.id === v.id);
-          await tx.productVariant.update({
+    const newVariants: typeof data.variants = [];
+    for (const v of data.variants) {
+      if (v.id) {
+        const prevVar = existing.variants.find((ev) => ev.id === v.id);
+        batchOps.push(
+          prisma.productVariant.update({
             where: { id: v.id },
             data: {
               sku: v.sku,
@@ -173,14 +177,16 @@ async function handleUpdateProduct(idParam: string, req: VercelRequest, res: Ver
               stockQuantity: v.stockQuantity,
               isDefault: v.isDefault,
             },
-          });
+          })
+        );
 
-          if (prevVar && prevVar.inventory && prevVar.stockQuantity !== v.stockQuantity) {
-            await tx.inventory.update({
+        if (prevVar && prevVar.inventory && prevVar.stockQuantity !== v.stockQuantity) {
+          batchOps.push(
+            prisma.inventory.update({
               where: { id: prevVar.inventory.id },
               data: { quantityOnHand: v.stockQuantity, lowStockThreshold: data.lowStockThreshold },
-            });
-            await tx.inventoryMovement.create({
+            }),
+            prisma.inventoryMovement.create({
               data: {
                 inventoryId: prevVar.inventory.id,
                 changeAmount: v.stockQuantity - prevVar.stockQuantity,
@@ -191,10 +197,20 @@ async function handleUpdateProduct(idParam: string, req: VercelRequest, res: Ver
                 note: 'Updated from Product Editor',
                 actorUserId: user.id,
               },
-            });
-          }
-        } else {
-          const createdVar = await tx.productVariant.create({
+            })
+          );
+        }
+      } else {
+        newVariants.push(v);
+      }
+    }
+
+    await prisma.$transaction(batchOps);
+
+    if (newVariants.length > 0) {
+      await prisma.$transaction(
+        newVariants.map((v) =>
+          prisma.productVariant.create({
             data: {
               productId: id,
               sku: v.sku,
@@ -206,27 +222,26 @@ async function handleUpdateProduct(idParam: string, req: VercelRequest, res: Ver
               salePrice: v.salePrice || null,
               stockQuantity: v.stockQuantity,
               isDefault: v.isDefault,
+              inventory: {
+                create: {
+                  productId: id,
+                  quantityOnHand: v.stockQuantity,
+                  lowStockThreshold: data.lowStockThreshold,
+                },
+              },
             },
-          });
-          await tx.inventory.create({
-            data: {
-              productId: id,
-              variantId: createdVar.id,
-              quantityOnHand: v.stockQuantity,
-              lowStockThreshold: data.lowStockThreshold,
-            },
-          });
-        }
-      }
+          })
+        )
+      );
+    }
 
-      return tx.product.findUnique({
-        where: { id },
-        include: {
-          translations: true,
-          images: { orderBy: { sortOrder: 'asc' } },
-          variants: true,
-        },
-      });
+    const updated = await prisma.product.findUnique({
+      where: { id },
+      include: {
+        translations: true,
+        images: { orderBy: { sortOrder: 'asc' } },
+        variants: true,
+      },
     });
 
     await logAdminActivity(req, user.id, 'UPDATE_PRODUCT', 'PRODUCT', id, `Updated ${data.sku}`);

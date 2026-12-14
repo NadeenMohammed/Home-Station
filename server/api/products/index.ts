@@ -164,59 +164,53 @@ async function handleCreateProduct(req: VercelRequest, res: VercelResponse) {
     const existingSku = await prisma.product.findUnique({ where: { sku: data.sku } });
     if (existingSku) return badRequest(res, 'A product with this SKU already exists');
 
-    const product = await prisma.$transaction(async (tx) => {
-      const p = await tx.product.create({
-        data: {
-          slug: data.slug,
-          sku: data.sku,
-          barcode: data.barcode || null,
-          categoryId: data.categoryId,
-          subcategoryId: data.subcategoryId || null,
-          regularPrice: data.regularPrice,
-          salePrice: data.salePrice || null,
-          videoUrl: data.videoUrl || null,
-          status: data.status,
-          isFeatured: data.isFeatured,
-          isBestSeller: data.isBestSeller,
-          isNewArrival: data.isNewArrival,
-          lowStockThreshold: data.lowStockThreshold,
-          translations: {
-            create: [
-              {
-                locale: 'en',
-                name: data.nameEn,
-                shortDescription: data.shortDescriptionEn || null,
-                fullDescription: data.fullDescriptionEn || null,
-                specifications: data.specificationsEn || null,
-                seoTitle: data.seoTitleEn || data.nameEn,
-                seoDescription: data.seoDescriptionEn || data.shortDescriptionEn || null,
-              },
-              {
-                locale: 'ar',
-                name: data.nameAr,
-                shortDescription: data.shortDescriptionAr || null,
-                fullDescription: data.fullDescriptionAr || null,
-                specifications: data.specificationsAr || null,
-                seoTitle: data.seoTitleAr || data.nameAr,
-                seoDescription: data.seoDescriptionAr || data.shortDescriptionAr || null,
-              },
-            ],
-          },
-          images: {
-            create: data.images.map((img, idx) => ({
-              url: img.url,
-              altText: img.altText || data.nameEn,
-              sortOrder: img.sortOrder ?? idx,
-              isFeatured: img.isFeatured || idx === 0,
-            })),
-          },
+    const createdProduct = await prisma.product.create({
+      data: {
+        slug: data.slug,
+        sku: data.sku,
+        barcode: data.barcode || null,
+        categoryId: data.categoryId,
+        subcategoryId: data.subcategoryId || null,
+        regularPrice: data.regularPrice,
+        salePrice: data.salePrice || null,
+        videoUrl: data.videoUrl || null,
+        status: data.status,
+        isFeatured: data.isFeatured,
+        isBestSeller: data.isBestSeller,
+        isNewArrival: data.isNewArrival,
+        lowStockThreshold: data.lowStockThreshold,
+        translations: {
+          create: [
+            {
+              locale: 'en',
+              name: data.nameEn,
+              shortDescription: data.shortDescriptionEn || null,
+              fullDescription: data.fullDescriptionEn || null,
+              specifications: data.specificationsEn || null,
+              seoTitle: data.seoTitleEn || data.nameEn,
+              seoDescription: data.seoDescriptionEn || data.shortDescriptionEn || null,
+            },
+            {
+              locale: 'ar',
+              name: data.nameAr,
+              shortDescription: data.shortDescriptionAr || null,
+              fullDescription: data.fullDescriptionAr || null,
+              specifications: data.specificationsAr || null,
+              seoTitle: data.seoTitleAr || data.nameAr,
+              seoDescription: data.seoDescriptionAr || data.shortDescriptionAr || null,
+            },
+          ],
         },
-      });
-
-      for (const v of data.variants) {
-        const variant = await tx.productVariant.create({
-          data: {
-            productId: p.id,
+        images: {
+          create: data.images.map((img, idx) => ({
+            url: img.url,
+            altText: img.altText || data.nameEn,
+            sortOrder: img.sortOrder ?? idx,
+            isFeatured: img.isFeatured || idx === 0,
+          })),
+        },
+        variants: {
+          create: data.variants.map((v) => ({
             sku: v.sku,
             size: v.size || null,
             colorNameEn: v.colorNameEn || null,
@@ -226,42 +220,44 @@ async function handleCreateProduct(req: VercelRequest, res: VercelResponse) {
             salePrice: v.salePrice || null,
             stockQuantity: v.stockQuantity,
             isDefault: v.isDefault,
-          },
-        });
-
-        const inv = await tx.inventory.create({
-          data: {
-            productId: p.id,
-            variantId: variant.id,
-            quantityOnHand: v.stockQuantity,
-            lowStockThreshold: data.lowStockThreshold,
-          },
-        });
-
-        await tx.inventoryMovement.create({
-          data: {
-            inventoryId: inv.id,
-            changeAmount: v.stockQuantity,
-            previousQty: 0,
-            newQty: v.stockQuantity,
-            reason: 'INITIAL_STOCK',
-            referenceType: 'MANUAL',
-            note: 'Created with product',
-            actorUserId: user.id,
-          },
-        });
-      }
-
-      return tx.product.findUnique({
-        where: { id: p.id },
-        include: {
-          translations: true,
-          images: true,
-          variants: true,
-          category: { include: { translations: true } },
+          })),
         },
-      });
+      },
+      include: {
+        translations: true,
+        images: true,
+        variants: true,
+        category: { include: { translations: true } },
+      },
     });
+
+    if (createdProduct.variants.length > 0) {
+      await prisma.$transaction(
+        createdProduct.variants.map((variant) =>
+          prisma.inventory.create({
+            data: {
+              productId: createdProduct.id,
+              variantId: variant.id,
+              quantityOnHand: variant.stockQuantity,
+              lowStockThreshold: data.lowStockThreshold,
+              movements: {
+                create: {
+                  changeAmount: variant.stockQuantity,
+                  previousQty: 0,
+                  newQty: variant.stockQuantity,
+                  reason: 'INITIAL_STOCK',
+                  referenceType: 'MANUAL',
+                  note: 'Created with product',
+                  actorUserId: user.id,
+                },
+              },
+            },
+          })
+        )
+      );
+    }
+
+    const product = createdProduct;
 
     await logAdminActivity(req, user.id, 'CREATE_PRODUCT', 'PRODUCT', product?.id, `Created ${data.sku}`);
     return created(res, { product });

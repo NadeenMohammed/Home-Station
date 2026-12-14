@@ -29,8 +29,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (!parsed.success) return badRequest(res, 'Invalid category payload', parsed.error.flatten());
       const d = parsed.data;
 
-      const updated = await prisma.$transaction(async (tx) => {
-        await tx.category.update({
+      await prisma.$transaction([
+        prisma.category.update({
           where: { id },
           data: {
             slug: d.slug,
@@ -39,21 +39,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             sortOrder: d.sortOrder,
             isActive: d.isActive,
           },
-        });
-
-        await tx.categoryTranslation.upsert({
+        }),
+        prisma.categoryTranslation.upsert({
           where: { categoryId_locale: { categoryId: id, locale: 'en' } },
           update: { name: d.nameEn, description: d.descriptionEn || null },
           create: { categoryId: id, locale: 'en', name: d.nameEn, description: d.descriptionEn || null },
-        });
-        await tx.categoryTranslation.upsert({
+        }),
+        prisma.categoryTranslation.upsert({
           where: { categoryId_locale: { categoryId: id, locale: 'ar' } },
           update: { name: d.nameAr, description: d.descriptionAr || null },
           create: { categoryId: id, locale: 'ar', name: d.nameAr, description: d.descriptionAr || null },
-        });
+        }),
+      ]);
 
-        return tx.category.findUnique({ where: { id }, include: { translations: true } });
-      });
+      const updated = await prisma.category.findUnique({ where: { id }, include: { translations: true } });
 
       await logAdminActivity(req, user.id, 'UPDATE_CATEGORY', 'CATEGORY', id, d.slug);
       return ok(res, { category: updated });

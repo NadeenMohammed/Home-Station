@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { Prisma } from '@prisma/client';
 import { prisma } from '../../_lib/prisma.js';
 import { getAuthUser, hasRole, logAdminActivity } from '../../_lib/auth.js';
-import { deductOrderStockTx, restoreOrderStockTx } from '../../_lib/inventory.js';
 import {
   ok,
   badRequest,
@@ -31,26 +31,83 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const { status, note, internalNotes, paymentStatus } = parsed.data;
 
-    const existing = await prisma.order.findUnique({ where: { id } });
+    const existing = await prisma.order.findUnique({
+      where: { id },
+      include: { items: true },
+    });
     if (!existing) return notFound(res, 'Order not found');
 
-    const updated = await prisma.$transaction(async (tx) => {
-      if (['CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED'].includes(status)) {
-        await deductOrderStockTx(tx, id, user.id);
-      } else if (['CANCELLED', 'REFUNDED'].includes(status)) {
-        await restoreOrderStockTx(tx, id, user.id);
-      }
+    const ops: Prisma.PrismaPromise<unknown>[] = [];
+    const shouldDeduct = ['CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED'].includes(status) && !existing.stockDeducted;
+    const shouldRestore = ['CANCELLED', 'REFUNDED'].includes(status) && existing.stockDeducted;
 
-      const order = await tx.order.update({
+    if (shouldDeduct || shouldRestore) {
+      const variantIds = existing.items.map((i) => i.variantId).filter((v): v is number => Boolean(v));
+      const variants = variantIds.length
+        ? await prisma.productVariant.findMany({
+            where: { id: { in: variantIds } },
+            include: { inventory: true },
+          })
+        : [];
+      const variantMap = new Map(variants.map((v) => [v.id, v]));
+
+      for (const item of existing.items) {
+        if (!item.variantId) continue;
+        const variant = variantMap.get(item.variantId);
+        if (!variant) {
+          if (shouldDeduct) return badRequest(res, `Variant not found for SKU ${item.sku}`);
+          continue;
+        }
+        if (shouldDeduct && variant.stockQuantity < item.quantity) {
+          return badRequest(res, `Insufficient stock for ${item.productName} (${item.sku})`);
+        }
+        const prevQty = variant.stockQuantity;
+        const newQty = shouldDeduct ? prevQty - item.quantity : prevQty + item.quantity;
+
+        ops.push(
+          prisma.productVariant.update({
+            where: { id: variant.id },
+            data: { stockQuantity: newQty },
+          })
+        );
+        if (variant.inventory) {
+          ops.push(
+            prisma.inventory.update({
+              where: { id: variant.inventory.id },
+              data: { quantityOnHand: newQty },
+            }),
+            prisma.inventoryMovement.create({
+              data: {
+                inventoryId: variant.inventory.id,
+                changeAmount: shouldDeduct ? -item.quantity : item.quantity,
+                previousQty: prevQty,
+                newQty,
+                reason: shouldDeduct ? 'ORDER_DEDUCTION' : 'ORDER_CANCEL_RESTORE',
+                referenceType: 'ORDER',
+                referenceId: existing.orderNumber,
+                note: shouldDeduct
+                  ? `Deducted for order ${existing.orderNumber}`
+                  : `Restored from cancelled/refunded order ${existing.orderNumber}`,
+                actorUserId: user.id,
+              },
+            })
+          );
+        }
+      }
+    }
+
+    ops.push(
+      prisma.order.update({
         where: { id },
         data: {
           status,
+          ...(shouldDeduct ? { stockDeducted: true } : {}),
+          ...(shouldRestore ? { stockDeducted: false } : {}),
           ...(internalNotes !== undefined ? { internalNotes } : {}),
           ...(paymentStatus ? { paymentStatus } : {}),
         },
-      });
-
-      await tx.orderStatusHistory.create({
+      }),
+      prisma.orderStatusHistory.create({
         data: {
           orderId: id,
           fromStatus: existing.status,
@@ -58,12 +115,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           note: note || `Status changed from ${existing.status} to ${status}`,
           changedById: user.id,
         },
-      });
+      })
+    );
 
-      return tx.order.findUnique({
-        where: { id },
-        include: { items: true, statusHistory: { orderBy: { createdAt: 'desc' } } },
-      });
+    await prisma.$transaction(ops);
+
+    const updated = await prisma.order.findUnique({
+      where: { id },
+      include: { items: true, statusHistory: { orderBy: { createdAt: 'desc' } } },
     });
 
     await logAdminActivity(

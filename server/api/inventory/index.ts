@@ -55,18 +55,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
       const changeAmount = targetQty - prevQty;
 
-      const updated = await prisma.$transaction(async (tx) => {
-        const u = await tx.inventory.update({
+      const [updated] = await prisma.$transaction([
+        prisma.inventory.update({
           where: { id: invId },
           data: { quantityOnHand: targetQty },
-        });
-        if (inv.variantId) {
-          await tx.productVariant.update({
-            where: { id: inv.variantId },
-            data: { stockQuantity: targetQty },
-          });
-        }
-        await tx.inventoryMovement.create({
+        }),
+        ...(inv.variantId
+          ? [
+              prisma.productVariant.update({
+                where: { id: inv.variantId },
+                data: { stockQuantity: targetQty },
+              }),
+            ]
+          : []),
+        prisma.inventoryMovement.create({
           data: {
             inventoryId: invId,
             changeAmount,
@@ -77,9 +79,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             note: note || 'Manual stock adjustment',
             actorUserId: user.id,
           },
-        });
-        return u;
-      });
+        }),
+      ]);
 
       await logAdminActivity(
         req,

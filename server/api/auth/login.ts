@@ -13,6 +13,7 @@ import {
   unauthorized,
   methodNotAllowed,
   serverError,
+  sendJson,
   checkRateLimit,
 } from '../_lib/http.js';
 import { loginSchema } from '../_lib/validation.js';
@@ -74,6 +75,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       token,
     });
   } catch (err) {
+    if (err instanceof Error && err.message.includes('JWT_SECRET')) {
+      return sendJson(res, 500, { error: err.message });
+    }
     return serverError(res, err);
   }
 }
