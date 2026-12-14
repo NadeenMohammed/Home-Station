@@ -238,6 +238,7 @@ model ProductVariant {
   colorHex       String?     @map("color_hex") @db.VarChar(16)
   price          Decimal     @db.Decimal(10, 2)
   salePrice      Decimal?    @map("sale_price") @db.Decimal(10, 2)
+  imageUrl       String?     @map("image_url") @db.LongText
   stockQuantity  Int         @default(0) @map("stock_quantity")
   isDefault      Boolean     @default(false) @map("is_default")
   createdAt      DateTime    @default(now()) @map("created_at")

@@ -174,6 +174,7 @@ async function handleUpdateProduct(idParam: string, req: VercelRequest, res: Ver
               colorHex: v.colorHex || null,
               price: v.price,
               salePrice: v.salePrice || null,
+              imageUrl: v.imageUrl || null,
               stockQuantity: v.stockQuantity,
               isDefault: v.isDefault,
             },
@@ -220,6 +221,7 @@ async function handleUpdateProduct(idParam: string, req: VercelRequest, res: Ver
               colorHex: v.colorHex || null,
               price: v.price,
               salePrice: v.salePrice || null,
+              imageUrl: v.imageUrl || null,
               stockQuantity: v.stockQuantity,
               isDefault: v.isDefault,
               inventory: {

@@ -34,6 +34,7 @@ export const productVariantInputSchema = z.object({
   colorHex: z.string().max(16).nullable().optional(),
   price: z.coerce.number().positive(),
   salePrice: z.coerce.number().positive().nullable().optional(),
+  imageUrl: z.string().nullable().optional(),
   stockQuantity: z.coerce.number().int().min(0).default(0),
   isDefault: z.boolean().default(false),
 });

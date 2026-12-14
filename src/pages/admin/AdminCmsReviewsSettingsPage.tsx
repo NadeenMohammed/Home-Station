@@ -7,8 +7,17 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { useToast } from '../../contexts/ToastContext';
 import { MediaPickerField } from '../../components/admin/MediaPickerField';
 
+interface ShippingZoneItem {
+  id: number;
+  governorate: string;
+  baseFee: number | string;
+  freeAbove: number | string | null;
+  estimatedDays: string | null;
+  isActive: boolean;
+}
+
 export function AdminContentPage() {
-  const { t } = useLanguage();
+  const { locale, t } = useLanguage();
   const { showToast } = useToast();
   const qc = useQueryClient();
 
@@ -18,10 +27,54 @@ export function AdminContentPage() {
   const [imageUrl, setImageUrl] = useState('/images/hero-bedroom.jpg');
   const [ctaLink, setCtaLink] = useState('/shop');
 
+  const [seo, setSeo] = useState<Record<string, string>>({
+    home_seo_title_en: '',
+    home_seo_title_ar: '',
+    home_seo_description_en: '',
+    home_seo_description_ar: '',
+    home_seo_keywords_en: '',
+    home_seo_keywords_ar: '',
+    home_og_image: '',
+  });
+  const [savingSeo, setSavingSeo] = useState(false);
+
   const { data } = useQuery({
     queryKey: ['admin-cms'],
-    queryFn: () => apiFetch<{ banners: Banner[] }>('/api/cms'),
+    queryFn: () => apiFetch<{ banners: Banner[]; settings: Record<string, string> }>('/api/cms'),
   });
+
+  useEffect(() => {
+    if (data?.settings) {
+      setSeo((prev) => ({
+        ...prev,
+        home_seo_title_en: data.settings.home_seo_title_en || '',
+        home_seo_title_ar: data.settings.home_seo_title_ar || '',
+        home_seo_description_en: data.settings.home_seo_description_en || '',
+        home_seo_description_ar: data.settings.home_seo_description_ar || '',
+        home_seo_keywords_en: data.settings.home_seo_keywords_en || '',
+        home_seo_keywords_ar: data.settings.home_seo_keywords_ar || '',
+        home_og_image: data.settings.home_og_image || '',
+      }));
+    }
+  }, [data]);
+
+  const handleSaveSeo = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingSeo(true);
+    try {
+      await apiFetch('/api/cms', {
+        method: 'PUT',
+        body: JSON.stringify({ type: 'settings', settings: seo }),
+      });
+      showToast(locale === 'ar' ? 'تم حفظ إعدادات SEO للصفحة الرئيسية' : 'Homepage SEO saved', 'success');
+      qc.invalidateQueries({ queryKey: ['admin-cms'] });
+      qc.invalidateQueries({ queryKey: ['cms-home'] });
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to save SEO', 'error');
+    } finally {
+      setSavingSeo(false);
+    }
+  };
 
   const handleAddBanner = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,6 +144,95 @@ export function AdminContentPage() {
           </div>
         ))}
       </div>
+
+      {/* Homepage SEO Settings */}
+      <form onSubmit={handleSaveSeo} className="bg-white rounded-2xl p-6 border border-[#C8B79E]/35 shadow-sm space-y-4">
+        <div>
+          <h2 className="font-bold text-base text-[#0D1B4C]">
+            {locale === 'ar' ? 'إعدادات SEO للصفحة الرئيسية' : 'Homepage SEO Settings'}
+          </h2>
+          <p className="text-xs text-neutral-500 mt-0.5">
+            {locale === 'ar'
+              ? 'تحديث عنوان الصفحة ووصف البحث ووسوم المشاركة تلقائياً في الصفحة الرئيسية.'
+              : 'Automatically updates document title, meta description, keywords, and Open Graph tags on the live homepage.'}
+          </p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+          <div>
+            <label className="block text-xs font-bold text-neutral-500 mb-1">SEO Title (EN)</label>
+            <input
+              value={seo.home_seo_title_en}
+              onChange={(e) => setSeo((p) => ({ ...p, home_seo_title_en: e.target.value }))}
+              placeholder="Home Station | Luxury Bedding & Home Textiles"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F5EF] border border-[#C8B79E]"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-neutral-500 mb-1">عنوان SEO (AR)</label>
+            <input
+              dir="rtl"
+              value={seo.home_seo_title_ar}
+              onChange={(e) => setSeo((p) => ({ ...p, home_seo_title_ar: e.target.value }))}
+              placeholder="هوم ستيشن | مفروشات السرير الفاخرة والمنسوجات المنزلية"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F5EF] border border-[#C8B79E]"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-neutral-500 mb-1">Meta Description (EN)</label>
+            <textarea
+              rows={2}
+              value={seo.home_seo_description_en}
+              onChange={(e) => setSeo((p) => ({ ...p, home_seo_description_en: e.target.value }))}
+              placeholder="Shop organic cotton bed sheets, luxury quilts, ergonomic pillows..."
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F5EF] border border-[#C8B79E]"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-neutral-500 mb-1">وصف الميتا (AR)</label>
+            <textarea
+              rows={2}
+              dir="rtl"
+              value={seo.home_seo_description_ar}
+              onChange={(e) => setSeo((p) => ({ ...p, home_seo_description_ar: e.target.value }))}
+              placeholder="تسوق ملايات القطن العضوي، الألحفة الفاخرة، والمخدات الطبية..."
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F5EF] border border-[#C8B79E]"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-neutral-500 mb-1">Keywords (EN)</label>
+            <input
+              value={seo.home_seo_keywords_en}
+              onChange={(e) => setSeo((p) => ({ ...p, home_seo_keywords_en: e.target.value }))}
+              placeholder="bed sheets, quilts, pillows, home station, egypt"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F5EF] border border-[#C8B79E]"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-neutral-500 mb-1">الكلمات المفتاحية (AR)</label>
+            <input
+              dir="rtl"
+              value={seo.home_seo_keywords_ar}
+              onChange={(e) => setSeo((p) => ({ ...p, home_seo_keywords_ar: e.target.value }))}
+              placeholder="ملايات سرير، ألحفة، مخدات، هوم ستيشن"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F5EF] border border-[#C8B79E]"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <MediaPickerField
+              label="Open Graph Social Share Image (og:image)"
+              value={seo.home_og_image}
+              onChange={(url) => setSeo((p) => ({ ...p, home_og_image: url }))}
+            />
+          </div>
+        </div>
+        <button
+          type="submit"
+          disabled={savingSeo}
+          className="px-6 py-2.5 rounded-xl bg-[#0D1B4C] text-white font-bold text-sm disabled:opacity-60 cursor-pointer"
+        >
+          {savingSeo ? (locale === 'ar' ? 'جاري الحفظ...' : 'Saving...') : locale === 'ar' ? 'حفظ إعدادات SEO' : 'Save Homepage SEO'}
+        </button>
+      </form>
     </div>
   );
 }
@@ -144,13 +286,22 @@ export function AdminReviewsPage() {
 }
 
 export function AdminSettingsPage() {
-  const { t } = useLanguage();
+  const { locale, t } = useLanguage();
   const { showToast } = useToast();
+  const qc = useQueryClient();
   const [settings, setSettings] = useState<Record<string, string>>({});
+
+  const [zoneId, setZoneId] = useState<number | null>(null);
+  const [zoneGov, setZoneGov] = useState('');
+  const [zoneFee, setZoneFee] = useState('65');
+  const [zoneFreeAbove, setZoneFreeAbove] = useState('3000');
+  const [zoneDays, setZoneDays] = useState('2-4 days');
+  const [zoneActive, setZoneActive] = useState(true);
 
   const { data } = useQuery({
     queryKey: ['admin-settings'],
-    queryFn: () => apiFetch<{ settings: Record<string, string> }>('/api/cms'),
+    queryFn: () =>
+      apiFetch<{ settings: Record<string, string>; shippingZones: ShippingZoneItem[] }>('/api/cms'),
   });
 
   useEffect(() => {
@@ -165,8 +316,51 @@ export function AdminSettingsPage() {
         body: JSON.stringify({ type: 'settings', settings }),
       });
       showToast('Store settings saved', 'success');
+      qc.invalidateQueries({ queryKey: ['admin-settings'] });
+      qc.invalidateQueries({ queryKey: ['cms-checkout'] });
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Save failed', 'error');
+    }
+  };
+
+  const handleSaveZone = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!zoneGov.trim()) return;
+    try {
+      await apiFetch('/api/cms', {
+        method: 'PUT',
+        body: JSON.stringify({
+          type: 'shipping_zone',
+          ...(zoneId ? { id: zoneId } : {}),
+          governorate: zoneGov.trim(),
+          baseFee: Number(zoneFee || 0),
+          freeAbove: zoneFreeAbove ? Number(zoneFreeAbove) : null,
+          estimatedDays: zoneDays.trim() || null,
+          isActive: zoneActive,
+        }),
+      });
+      showToast(locale === 'ar' ? 'تم حفظ سعر الشحن' : 'Shipping rate saved', 'success');
+      setZoneId(null);
+      setZoneGov('');
+      setZoneFee('65');
+      setZoneFreeAbove('3000');
+      setZoneDays('2-4 days');
+      setZoneActive(true);
+      qc.invalidateQueries({ queryKey: ['admin-settings'] });
+      qc.invalidateQueries({ queryKey: ['cms-checkout'] });
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to save shipping rate', 'error');
+    }
+  };
+
+  const handleDeleteZone = async (id: number) => {
+    try {
+      await apiFetch(`/api/cms?shippingZoneId=${id}`, { method: 'DELETE' });
+      showToast(locale === 'ar' ? 'تم حذف المنطقة' : 'Shipping location deleted', 'success');
+      qc.invalidateQueries({ queryKey: ['admin-settings'] });
+      qc.invalidateQueries({ queryKey: ['cms-checkout'] });
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Delete failed', 'error');
     }
   };
 
@@ -183,8 +377,10 @@ export function AdminSettingsPage() {
     ['instagram_url', 'Instagram URL'],
   ];
 
+  const shippingZones = data?.shippingZones || [];
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <h1 className="text-2xl font-extrabold text-[#0D1B4C]">{t.admin.settings}</h1>
       <form onSubmit={handleSave} className="bg-white rounded-3xl p-6 sm:p-8 border border-[#C8B79E]/35 shadow-sm space-y-5">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -199,10 +395,158 @@ export function AdminSettingsPage() {
             </div>
           ))}
         </div>
-        <button type="submit" className="px-7 py-3 rounded-xl bg-[#0D1B4C] text-white font-bold text-sm">
+        <button type="submit" className="px-7 py-3 rounded-xl bg-[#0D1B4C] text-white font-bold text-sm cursor-pointer">
           Save Settings
         </button>
       </form>
+
+      {/* Shipping Rates by Location */}
+      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#C8B79E]/35 shadow-sm space-y-6">
+        <div>
+          <h2 className="text-lg font-extrabold text-[#0D1B4C]">
+            {locale === 'ar' ? 'أسعار الشحن حسب المحافظة / المنطقة' : 'Shipping Rates by Location / Governorate'}
+          </h2>
+          <p className="text-xs text-neutral-500 mt-1">
+            {locale === 'ar'
+              ? 'يتم تطبيق سعر الشحن تلقائياً في صفحة الدفع عند اختيار العميل للمحافظة.'
+              : 'Automatically applied at Checkout when the customer selects their governorate/location.'}
+          </p>
+        </div>
+
+        <form onSubmit={handleSaveZone} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end text-sm bg-[#F8F5EF] p-4 rounded-2xl border border-[#C8B79E]/40">
+          <div className="lg:col-span-2">
+            <label className="block text-xs font-bold text-neutral-500 mb-1">
+              {locale === 'ar' ? 'المحافظة / المنطقة *' : 'Location / Governorate *'}
+            </label>
+            <input
+              required
+              value={zoneGov}
+              onChange={(e) => setZoneGov(e.target.value)}
+              placeholder="e.g. Cairo, Alexandria, Giza"
+              className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-neutral-500 mb-1">
+              {locale === 'ar' ? 'سعر الشحن (EGP) *' : 'Shipping Fee (EGP) *'}
+            </label>
+            <input
+              required
+              type="number"
+              min="0"
+              value={zoneFee}
+              onChange={(e) => setZoneFee(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-neutral-500 mb-1">
+              {locale === 'ar' ? 'شحن مجاني فوق' : 'Free Above (EGP)'}
+            </label>
+            <input
+              type="number"
+              min="0"
+              value={zoneFreeAbove}
+              onChange={(e) => setZoneFreeAbove(e.target.value)}
+              placeholder="3000"
+              className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-neutral-500 mb-1">
+              {locale === 'ar' ? 'مدة التوصيل' : 'Est. Delivery'}
+            </label>
+            <input
+              value={zoneDays}
+              onChange={(e) => setZoneDays(e.target.value)}
+              placeholder="2-4 days"
+              className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="submit"
+              className="flex-1 px-4 py-2 rounded-xl bg-[#0D1B4C] text-white font-bold text-xs cursor-pointer"
+            >
+              {zoneId ? (locale === 'ar' ? 'تحديث' : 'Update') : (locale === 'ar' ? 'إضافة' : 'Add Rate')}
+            </button>
+            {zoneId && (
+              <button
+                type="button"
+                onClick={() => {
+                  setZoneId(null);
+                  setZoneGov('');
+                }}
+                className="px-3 py-2 rounded-xl border border-[#C8B79E] text-xs font-bold cursor-pointer"
+              >
+                {locale === 'ar' ? 'إلغاء' : 'Cancel'}
+              </button>
+            )}
+          </div>
+        </form>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-left rtl:text-right border-b border-[#EEE6D9] text-xs text-neutral-500">
+                <th className="py-2.5 px-3">Location / Governorate</th>
+                <th className="py-2.5 px-3">Shipping Fee</th>
+                <th className="py-2.5 px-3">Free Above</th>
+                <th className="py-2.5 px-3">Est. Delivery</th>
+                <th className="py-2.5 px-3">Status</th>
+                <th className="py-2.5 px-3 text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EEE6D9]">
+              {shippingZones.map((z) => (
+                <tr key={z.id} className="hover:bg-[#F8F5EF]/60">
+                  <td className="py-2.5 px-3 font-bold text-[#0D1B4C]">{z.governorate}</td>
+                  <td className="py-2.5 px-3 font-semibold">{Number(z.baseFee).toLocaleString()} EGP</td>
+                  <td className="py-2.5 px-3 text-neutral-600">
+                    {z.freeAbove ? `${Number(z.freeAbove).toLocaleString()} EGP` : 'Default'}
+                  </td>
+                  <td className="py-2.5 px-3 text-neutral-600">{z.estimatedDays || '—'}</td>
+                  <td className="py-2.5 px-3">
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${z.isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-neutral-200 text-neutral-600'}`}>
+                      {z.isActive ? 'Active' : 'Inactive'}
+                    </span>
+                  </td>
+                  <td className="py-2.5 px-3 text-end space-x-2 rtl:space-x-reverse">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setZoneId(z.id);
+                        setZoneGov(z.governorate);
+                        setZoneFee(String(z.baseFee));
+                        setZoneFreeAbove(z.freeAbove ? String(z.freeAbove) : '');
+                        setZoneDays(z.estimatedDays || '');
+                        setZoneActive(z.isActive);
+                      }}
+                      className="text-xs font-bold text-[#0D1B4C] hover:text-[#D99B26] cursor-pointer"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteZone(z.id)}
+                      className="text-xs font-bold text-rose-600 hover:underline cursor-pointer"
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              ))}
+              {shippingZones.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="py-6 text-center text-xs text-neutral-500">
+                    No custom shipping locations configured yet. Add a location above.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   );
 }

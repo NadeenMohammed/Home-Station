@@ -218,6 +218,7 @@ async function handleCreateProduct(req: VercelRequest, res: VercelResponse) {
             colorHex: v.colorHex || null,
             price: v.price,
             salePrice: v.salePrice || null,
+            imageUrl: v.imageUrl || null,
             stockQuantity: v.stockQuantity,
             isDefault: v.isDefault,
           })),

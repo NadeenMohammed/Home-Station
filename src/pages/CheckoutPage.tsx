@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { Banknote, Building2, ShieldCheck } from 'lucide-react';
 import { useCart } from '../contexts/CartContext';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -44,8 +45,42 @@ export function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState<'COD' | 'BANK_TRANSFER'>('COD');
   const [submitting, setSubmitting] = useState(false);
 
+  const { data: cmsData } = useQuery({
+    queryKey: ['cms-checkout'],
+    queryFn: () =>
+      apiFetch<{
+        settings?: Record<string, string>;
+        shippingZones?: Array<{
+          id: number;
+          governorate: string;
+          baseFee: number | string;
+          freeAbove: number | string | null;
+          estimatedDays: string | null;
+          isActive: boolean;
+        }>;
+      }>('/api/cms'),
+  });
+
+  const activeZones = (cmsData?.shippingZones || []).filter((z) => z.isActive);
+  const governorateOptions =
+    activeZones.length > 0 ? activeZones.map((z) => z.governorate) : GOVERNORATES;
+
+  useEffect(() => {
+    if (activeZones.length > 0 && !activeZones.some((z) => z.governorate === governorate)) {
+      setGovernorate(activeZones[0].governorate);
+    }
+  }, [activeZones, governorate]);
+
+  const matchedZone = activeZones.find(
+    (z) => z.governorate.toLowerCase() === governorate.toLowerCase()
+  );
+  const defaultFee = Number(cmsData?.settings?.default_shipping_fee || 65);
+  const defaultFreeThreshold = Number(cmsData?.settings?.free_shipping_threshold || 3000);
+  const baseFee = matchedZone ? Number(matchedZone.baseFee) : defaultFee;
+  const freeThreshold = matchedZone?.freeAbove ? Number(matchedZone.freeAbove) : defaultFreeThreshold;
+
   const discountedSubtotal = Math.max(0, subtotal - discountAmount);
-  const shippingFee = discountedSubtotal >= 3000 ? 0 : governorate === 'Alexandria' ? 85 : 65;
+  const shippingFee = discountedSubtotal >= freeThreshold ? 0 : baseFee;
   const total = discountedSubtotal + shippingFee;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -160,7 +195,7 @@ export function CheckoutPage() {
                   onChange={(e) => setGovernorate(e.target.value)}
                   className="w-full px-4 py-3 rounded-xl bg-[#F8F5EF] border border-[#C8B79E] text-sm"
                 >
-                  {GOVERNORATES.map((g) => (
+                  {governorateOptions.map((g) => (
                     <option key={g} value={g}>{g}</option>
                   ))}
                 </select>

@@ -82,10 +82,23 @@ export function ProductDetailPage() {
     product.variants?.[0] ||
     null;
 
-  const images =
+  const baseImages =
     product.images?.length > 0
       ? product.images
       : [{ id: 0, productId: product.id, url: '/images/products/bedsheet-set.jpg', altText: '', sortOrder: 0, isFeatured: true }];
+
+  const variantImages = (product.variants || [])
+    .filter((v) => v.imageUrl && !baseImages.some((img) => img.url === v.imageUrl))
+    .map((v, idx) => ({
+      id: -1000 - idx,
+      productId: product.id,
+      url: v.imageUrl as string,
+      altText: [v.size, v.colorNameEn].filter(Boolean).join(' / '),
+      sortOrder: baseImages.length + idx,
+      isFeatured: false,
+    }));
+
+  const images = [...baseImages, ...variantImages];
 
   const activeImg = images[selectedImageIdx] || images[0];
   const name = getLocalizedText(product.translations, locale, 'name');
@@ -310,6 +323,10 @@ export function ProductDetailPage() {
                       onClick={() => {
                         setSelectedVariantId(v.id);
                         setQty(1);
+                        if (v.imageUrl) {
+                          const matchIdx = images.findIndex((img) => img.url === v.imageUrl);
+                          if (matchIdx >= 0) setSelectedImageIdx(matchIdx);
+                        }
                       }}
                       className={`px-4 py-2 rounded-xl text-xs font-semibold border transition-all flex items-center gap-2 ${
                         selected

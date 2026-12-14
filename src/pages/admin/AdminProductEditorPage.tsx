@@ -18,6 +18,7 @@ interface VariantRow {
   colorHex: string;
   price: string;
   salePrice: string;
+  imageUrl: string;
   stockQuantity: string;
   isDefault: boolean;
 }
@@ -66,6 +67,7 @@ export function AdminProductEditorPage() {
       colorHex: '#F8F5EF',
       price: '1500',
       salePrice: '',
+      imageUrl: '',
       stockQuantity: '15',
       isDefault: true,
     },
@@ -135,6 +137,7 @@ export function AdminProductEditorPage() {
           colorHex: v.colorHex || '#F8F5EF',
           price: String(v.price),
           salePrice: v.salePrice ? String(v.salePrice) : '',
+          imageUrl: v.imageUrl || '',
           stockQuantity: String(v.stockQuantity),
           isDefault: v.isDefault,
         }))
@@ -157,6 +160,7 @@ export function AdminProductEditorPage() {
         colorHex: '#C8B79E',
         price: regularPrice || '1500',
         salePrice: salePrice || '',
+        imageUrl: '',
         stockQuantity: '10',
         isDefault: false,
       },
@@ -224,6 +228,7 @@ export function AdminProductEditorPage() {
           colorHex: v.colorHex || null,
           price: Number(v.price),
           salePrice: v.salePrice ? Number(v.salePrice) : null,
+          imageUrl: v.imageUrl || null,
           stockQuantity: Number(v.stockQuantity || 0),
           isDefault: v.isDefault || idx === 0,
         })),
@@ -396,6 +401,13 @@ export function AdminProductEditorPage() {
                         <Trash2 className="w-4 h-4" />
                       </button>
                     )}
+                  </div>
+                  <div className="col-span-2 sm:col-span-4 pt-2 border-t border-[#C8B79E]/30">
+                    <MediaPickerField
+                      label={locale === 'ar' ? 'صورة هذا الاختيار (تظهر عند اختياره)' : 'Variant Image (switches gallery on selection)'}
+                      value={v.imageUrl}
+                      onChange={(url) => updateVariant(idx, 'imageUrl', url)}
+                    />
                   </div>
                 </div>
               ))}

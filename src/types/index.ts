@@ -42,6 +42,7 @@ export interface ProductVariant {
   colorHex: string | null;
   price: number | string;
   salePrice: number | string | null;
+  imageUrl?: string | null;
   stockQuantity: number;
   isDefault: boolean;
 }

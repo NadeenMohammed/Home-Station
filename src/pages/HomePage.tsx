@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -44,8 +44,43 @@ export function HomePage() {
 
   const { data: cmsData } = useQuery({
     queryKey: ['cms-home'],
-    queryFn: () => apiFetch<{ banners: Banner[] }>('/api/cms'),
+    queryFn: () => apiFetch<{ banners: Banner[]; settings?: Record<string, string> }>('/api/cms'),
   });
+
+  useEffect(() => {
+    const s = cmsData?.settings;
+    if (!s) return;
+
+    const title = locale === 'ar' ? s.home_seo_title_ar || s.home_seo_title_en : s.home_seo_title_en || s.home_seo_title_ar;
+    const desc =
+      locale === 'ar'
+        ? s.home_seo_description_ar || s.home_seo_description_en
+        : s.home_seo_description_en || s.home_seo_description_ar;
+    const keywords =
+      locale === 'ar'
+        ? s.home_seo_keywords_ar || s.home_seo_keywords_en
+        : s.home_seo_keywords_en || s.home_seo_keywords_ar;
+    const ogImage = s.home_og_image;
+
+    if (title) document.title = title;
+
+    const setMeta = (attr: 'name' | 'property', key: string, value?: string) => {
+      if (!value) return;
+      let el = document.querySelector(`meta[${attr}="${key}"]`);
+      if (!el) {
+        el = document.createElement('meta');
+        el.setAttribute(attr, key);
+        document.head.appendChild(el);
+      }
+      el.setAttribute('content', value);
+    };
+
+    setMeta('name', 'description', desc);
+    setMeta('name', 'keywords', keywords);
+    setMeta('property', 'og:title', title);
+    setMeta('property', 'og:description', desc);
+    setMeta('property', 'og:image', ogImage);
+  }, [cmsData?.settings, locale]);
 
   const categories = catData?.categories || [];
   const products = prodData?.products || [];

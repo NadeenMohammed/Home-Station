@@ -10,7 +10,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         prisma.banner.findMany({ orderBy: { sortOrder: 'asc' } }),
         prisma.homepageSection.findMany({ orderBy: { sortOrder: 'asc' } }),
         prisma.storeSetting.findMany(),
-        prisma.shippingZone.findMany({ where: { isActive: true } }),
+        prisma.shippingZone.findMany({ orderBy: { governorate: 'asc' } }),
       ]);
 
       const settings: Record<string, string> = {};
@@ -107,6 +107,28 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return ok(res, { banner });
       }
 
+      if (type === 'shipping_zone') {
+        const z = req.body;
+        if (!z.governorate || z.baseFee === undefined) {
+          return badRequest(res, 'Governorate/location and baseFee are required');
+        }
+        const gov = String(z.governorate).trim();
+        const zoneData = {
+          nameEn: z.nameEn ? String(z.nameEn).trim() : gov,
+          nameAr: z.nameAr ? String(z.nameAr).trim() : gov,
+          governorate: gov,
+          baseFee: Number(z.baseFee),
+          freeAbove: z.freeAbove !== '' && z.freeAbove !== null && z.freeAbove !== undefined ? Number(z.freeAbove) : null,
+          estimatedDays: z.estimatedDays ? String(z.estimatedDays).trim() : null,
+          isActive: z.isActive ?? true,
+        };
+        const shippingZone = z.id
+          ? await prisma.shippingZone.update({ where: { id: Number(z.id) }, data: zoneData })
+          : await prisma.shippingZone.create({ data: zoneData });
+        await logAdminActivity(req, user.id, 'UPSERT_SHIPPING_ZONE', 'SHIPPING_ZONE', shippingZone.id, zoneData.governorate);
+        return ok(res, { shippingZone });
+      }
+
       return badRequest(res, 'Unsupported CMS update type');
     } catch (err) {
       return serverError(res, err);
@@ -114,6 +136,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   if (req.method === 'DELETE') {
+    const shippingZoneId = req.query.shippingZoneId ? Number(req.query.shippingZoneId) : null;
+    if (shippingZoneId && Number.isInteger(shippingZoneId)) {
+      await prisma.shippingZone.delete({ where: { id: shippingZoneId } });
+      await logAdminActivity(req, user.id, 'DELETE_SHIPPING_ZONE', 'SHIPPING_ZONE', shippingZoneId);
+      return ok(res, { deleted: true });
+    }
     const id = Number(req.query.bannerId || req.body?.id);
     if (!Number.isInteger(id)) return badRequest(res, 'Valid banner ID required');
     await prisma.banner.delete({ where: { id } });
