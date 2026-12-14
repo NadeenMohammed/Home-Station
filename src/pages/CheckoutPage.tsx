@@ -55,7 +55,7 @@ export function CheckoutPage() {
           governorate: string;
           baseFee: number | string;
           freeAbove: number | string | null;
-          estimatedDays: string | null;
+          etaDays: string | null;
           isActive: boolean;
         }>;
       }>('/api/cms'),

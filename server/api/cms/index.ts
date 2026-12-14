@@ -119,7 +119,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           governorate: gov,
           baseFee: Number(z.baseFee),
           freeAbove: z.freeAbove !== '' && z.freeAbove !== null && z.freeAbove !== undefined ? Number(z.freeAbove) : null,
-          estimatedDays: z.estimatedDays ? String(z.estimatedDays).trim() : null,
+          etaDays: (z.etaDays || z.estimatedDays) ? String(z.etaDays || z.estimatedDays).trim() : null,
           isActive: z.isActive ?? true,
         };
         const shippingZone = z.id

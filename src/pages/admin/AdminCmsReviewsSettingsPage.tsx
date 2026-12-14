@@ -14,7 +14,7 @@ interface ShippingZoneItem {
   governorate: string;
   baseFee: number | string;
   freeAbove: number | string | null;
-  estimatedDays: string | null;
+  etaDays: string | null;
   isActive: boolean;
 }
 
@@ -389,7 +389,7 @@ export function AdminSettingsPage() {
           governorate: zoneGov.trim(),
           baseFee: Number(zoneFee || 0),
           freeAbove: zoneFreeAbove ? Number(zoneFreeAbove) : null,
-          estimatedDays: zoneDays.trim() || null,
+          etaDays: zoneDays.trim() || null,
           isActive: zoneActive,
         }),
       });
@@ -677,7 +677,7 @@ export function AdminSettingsPage() {
                   <td className="py-2.5 px-3 text-neutral-600">
                     {z.freeAbove ? `${Number(z.freeAbove).toLocaleString()} EGP` : 'Default'}
                   </td>
-                  <td className="py-2.5 px-3 text-neutral-600">{z.estimatedDays || '—'}</td>
+                  <td className="py-2.5 px-3 text-neutral-600">{z.etaDays || '—'}</td>
                   <td className="py-2.5 px-3">
                     <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${z.isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-neutral-200 text-neutral-600'}`}>
                       {z.isActive ? 'Active' : 'Inactive'}
@@ -691,7 +691,7 @@ export function AdminSettingsPage() {
                         setZoneGov(z.governorate);
                         setZoneFee(String(z.baseFee));
                         setZoneFreeAbove(z.freeAbove ? String(z.freeAbove) : '');
-                        setZoneDays(z.estimatedDays || '');
+                        setZoneDays(z.etaDays || '');
                         setZoneActive(z.isActive);
                       }}
                       className="text-xs font-bold text-[#0D1B4C] hover:text-[#D99B26] cursor-pointer"
