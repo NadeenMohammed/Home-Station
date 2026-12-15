@@ -32,13 +32,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         orderBy: { sortOrder: 'asc' },
         include: {
           translations: true,
-          _count: { select: { products: true } },
+          _count: { select: { products: { where: { status: 'PUBLISHED' } } } },
           children: {
             where: onlyActive ? { isActive: true } : undefined,
             orderBy: { sortOrder: 'asc' },
             include: {
               translations: true,
-              _count: { select: { subProducts: true } },
+              _count: { select: { subProducts: { where: { status: 'PUBLISHED' } } } },
             },
           },
         },
