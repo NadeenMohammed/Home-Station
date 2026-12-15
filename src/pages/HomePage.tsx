@@ -6,6 +6,8 @@ import {
   ArrowRight,
   Award,
   ChevronRight,
+  ExternalLink,
+  Facebook,
   Instagram,
   Play,
   ShieldCheck,
@@ -48,7 +50,7 @@ export function HomePage() {
 
   const { data: reviewsData } = useQuery({
     queryKey: ['home-reviews'],
-    queryFn: () => apiFetch<{ reviews: Review[] }>('/api/reviews'),
+    queryFn: () => apiFetch<{ reviews: Review[] }>('/api/reviews?home=true'),
   });
 
   useEffect(() => {
@@ -320,38 +322,119 @@ export function HomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-          {categories.map((cat) => {
-            const name = getLocalizedText(cat.translations, locale, 'name');
-            const count = cat._count?.products ?? 0;
-            return (
-              <Link
-                key={cat.id}
-                to={`/shop?category=${cat.slug}`}
-                className="group relative aspect-[4/5] rounded-xl overflow-hidden bg-[#E9E1D4] border border-[#C8B79E]/30 shadow-sm hover:shadow-xl transition-all duration-300"
-              >
-                <img
-                  src={cat.imageUrl || '/uploads/banners/hero-slide-1.jpg'}
-                  alt={name}
-                  loading="lazy"
-                  className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#101D46]/90 via-[#101D46]/20 to-transparent" />
-                <div className="relative z-10 h-full p-5 flex flex-col justify-end">
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D9A12E]">
-                    {count} {isAr ? 'منتجات' : 'Pieces'}
-                  </span>
-                  <div className="flex items-center justify-between gap-2 mt-1">
-                    <h3 className="text-lg sm:text-xl font-bold text-white leading-snug">
-                      {name}
-                    </h3>
-                    <ArrowRight className="w-4 h-4 text-white/80 group-hover:text-[#D9A12E] group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1 transition-all shrink-0" />
-                  </div>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
+        {/* Asymmetric Editorial Luxury Category Layout */}
+        {categories.length > 0 && (
+          <div className="space-y-5 sm:space-y-6">
+            {/* Top Editorial Row: 1 Large Featured + 2 Stacked Beside It */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+              {categories[0] && (() => {
+                const cat = categories[0];
+                const name = getLocalizedText(cat.translations, locale, 'name');
+                const count = cat._count?.products ?? 0;
+                return (
+                  <Link
+                    key={cat.id}
+                    to={`/shop?category=${cat.slug}`}
+                    className="lg:col-span-6 group relative min-h-[360px] sm:min-h-[440px] lg:min-h-[540px] rounded-xl overflow-hidden bg-[#E9E1D4] border border-[#C8B79E]/35 shadow-sm hover:shadow-xl transition-all duration-300"
+                  >
+                    <img
+                      src={cat.imageUrl || '/uploads/banners/hero-slide-1.jpg'}
+                      alt={name}
+                      loading="lazy"
+                      className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#101D46]/90 via-[#101D46]/25 to-transparent" />
+                    <div className="relative z-10 h-full p-6 sm:p-9 flex flex-col justify-between">
+                      <span className="inline-flex w-fit items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-[10px] font-semibold uppercase tracking-[0.2em] text-white">
+                        {isAr ? 'مجموعة مميزة' : 'Featured Collection'}
+                      </span>
+                      <div>
+                        <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D9A12E]">
+                          {count} {isAr ? 'منتجات' : 'Pieces'}
+                        </span>
+                        <div className="flex items-center justify-between gap-3 mt-1">
+                          <h3 className="text-2xl sm:text-3xl font-bold text-white leading-tight">
+                            {name}
+                          </h3>
+                          <ArrowRight className="w-5 h-5 text-white/85 group-hover:text-[#D9A12E] group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1 transition-all shrink-0" />
+                        </div>
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })()}
+
+              <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-5 sm:gap-6">
+                {categories.slice(1, 3).map((cat) => {
+                  const name = getLocalizedText(cat.translations, locale, 'name');
+                  const count = cat._count?.products ?? 0;
+                  return (
+                    <Link
+                      key={cat.id}
+                      to={`/shop?category=${cat.slug}`}
+                      className="group relative min-h-[220px] sm:min-h-[258px] rounded-xl overflow-hidden bg-[#E9E1D4] border border-[#C8B79E]/35 shadow-sm hover:shadow-xl transition-all duration-300"
+                    >
+                      <img
+                        src={cat.imageUrl || '/uploads/banners/hero-slide-2.jpg'}
+                        alt={name}
+                        loading="lazy"
+                        className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#101D46]/88 via-[#101D46]/25 to-transparent" />
+                      <div className="relative z-10 h-full p-6 sm:p-7 flex flex-col justify-end">
+                        <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D9A12E]">
+                          {count} {isAr ? 'منتجات' : 'Pieces'}
+                        </span>
+                        <div className="flex items-center justify-between gap-2 mt-1">
+                          <h3 className="text-xl sm:text-2xl font-bold text-white leading-snug">
+                            {name}
+                          </h3>
+                          <ArrowRight className="w-4 h-4 text-white/85 group-hover:text-[#D9A12E] group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1 transition-all shrink-0" />
+                        </div>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Lower Balanced Editorial Row for Remaining Categories */}
+            {categories.length > 3 && (
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                {categories.slice(3).map((cat) => {
+                  const name = getLocalizedText(cat.translations, locale, 'name');
+                  const count = cat._count?.products ?? 0;
+                  return (
+                    <Link
+                      key={cat.id}
+                      to={`/shop?category=${cat.slug}`}
+                      className="group relative aspect-[4/5] rounded-xl overflow-hidden bg-[#E9E1D4] border border-[#C8B79E]/35 shadow-sm hover:shadow-xl transition-all duration-300"
+                    >
+                      <img
+                        src={cat.imageUrl || '/uploads/banners/hero-slide-1.jpg'}
+                        alt={name}
+                        loading="lazy"
+                        className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#101D46]/90 via-[#101D46]/20 to-transparent" />
+                      <div className="relative z-10 h-full p-5 flex flex-col justify-end">
+                        <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D9A12E]">
+                          {count} {isAr ? 'منتجات' : 'Pieces'}
+                        </span>
+                        <div className="flex items-center justify-between gap-2 mt-1">
+                          <h3 className="text-lg sm:text-xl font-bold text-white leading-snug">
+                            {name}
+                          </h3>
+                          <ArrowRight className="w-4 h-4 text-white/80 group-hover:text-[#D9A12E] group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1 transition-all shrink-0" />
+                        </div>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
       </section>
 
       {/* 3. FEATURED PRODUCTS */}
@@ -660,57 +743,98 @@ export function HomePage() {
         </section>
       )}
 
-      {/* 9. VERIFIED CUSTOMER REVIEWS (Only shown when real approved reviews exist in DB) */}
-      {verifiedReviews.length > 0 && (
-        <section className="bg-white border-y border-[#E9E1D4] py-14 sm:py-20">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center max-w-xl mx-auto mb-10">
+      {/* 9. GENUINE CUSTOMER REVIEWS & FACEBOOK SOCIAL PROOF */}
+      <section className="bg-white border-y border-[#E9E1D4] py-14 sm:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#D9A12E] mb-2">
-                {isAr ? 'آراء عملائنا' : 'Verified Reviews'}
+                {isAr ? 'تقييمات عملائنا' : 'Customer Feedback'}
               </p>
               <h2 className="text-3xl sm:text-4xl font-bold text-[#101D46]">
                 {t.home.testimonialsTitle}
               </h2>
             </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {verifiedReviews.map((rev) => (
-                <div
-                  key={rev.id}
-                  className="bg-[#F8F6F1] rounded-xl p-6 border border-[#E9E1D4] flex flex-col justify-between gap-4"
-                >
-                  <div className="space-y-3">
-                    <div className="flex gap-1">
-                      {[1, 2, 3, 4, 5].map((s) => (
-                        <Star
-                          key={s}
-                          className={`w-4 h-4 ${
-                            s <= rev.rating
-                              ? 'fill-[#D9A12E] text-[#D9A12E]'
-                              : 'text-[#C8B79E]'
-                          }`}
-                        />
-                      ))}
-                    </div>
-                    <p className="text-sm text-[#292929]/85 leading-relaxed">"{rev.comment}"</p>
-                  </div>
-                  <div className="pt-2 border-t border-[#E9E1D4] flex items-center justify-between text-xs">
-                    <span className="font-bold text-[#101D46]">{rev.authorName}</span>
-                    {rev.product?.slug && (
-                      <Link
-                        to={`/product/${rev.product.slug}`}
-                        className="text-[#D9A12E] hover:underline font-medium truncate max-w-[150px]"
-                      >
-                        {getLocalizedText(rev.product.translations, locale, 'name')}
-                      </Link>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
+            <a
+              href="https://www.facebook.com/homestat1on/reviews"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#101D46] hover:bg-[#091338] text-white text-xs sm:text-sm font-semibold transition-colors w-fit"
+            >
+              <Facebook className="w-4 h-4 text-[#D9A12E]" />
+              <span>{isAr ? 'شاهد آراء عملائنا على فيسبوك' : 'See What Our Customers Say'}</span>
+              <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+            </a>
           </div>
-        </section>
-      )}
+
+          {verifiedReviews.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {verifiedReviews.map((rev) => {
+                const isFb = rev.source === 'FACEBOOK';
+                return (
+                  <div
+                    key={rev.id}
+                    className="bg-[#F8F6F1] rounded-xl p-6 border border-[#E9E1D4] flex flex-col justify-between gap-4"
+                  >
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex gap-1">
+                          {[1, 2, 3, 4, 5].map((s) => (
+                            <Star
+                              key={s}
+                              className={`w-4 h-4 ${
+                                s <= rev.rating
+                                  ? 'fill-[#D9A12E] text-[#D9A12E]'
+                                  : 'text-[#C8B79E]'
+                              }`}
+                            />
+                          ))}
+                        </div>
+                        {isFb && (
+                          <a
+                            href={rev.sourceUrl || 'https://www.facebook.com/homestat1on/reviews'}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1877F2] hover:underline"
+                          >
+                            <Facebook className="w-3 h-3" />
+                            <span>Facebook</span>
+                          </a>
+                        )}
+                      </div>
+                      <p className="text-sm text-[#292929]/85 leading-relaxed">"{rev.comment}"</p>
+                    </div>
+                    <div className="pt-3 border-t border-[#E9E1D4] flex items-center justify-between gap-2 text-xs">
+                      <div>
+                        <span className="font-bold text-[#101D46]">{rev.authorName}</span>
+                        {rev.reviewDate && (
+                          <span className="text-neutral-500 ms-2">• {rev.reviewDate}</span>
+                        )}
+                      </div>
+                      {rev.product?.slug && (
+                        <Link
+                          to={`/product/${rev.product.slug}`}
+                          className="text-[#D9A12E] hover:underline font-medium truncate max-w-[140px]"
+                        >
+                          {getLocalizedText(rev.product.translations, locale, 'name')}
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="bg-[#F8F6F1] rounded-xl p-8 border border-[#E9E1D4] text-center space-y-3">
+              <p className="text-sm text-[#292929]/80">
+                {isAr
+                  ? 'يمكنكم الاطلاع على تقييمات وآراء عملائنا الحقيقية مباشرة عبر صفحة هوم ستيشن الرسمية على فيسبوك.'
+                  : 'Read genuine customer reviews and recommendations directly on the official Home Station Facebook page.'}
+              </p>
+            </div>
+          )}
+        </div>
+      </section>
 
       {/* 10. INSTAGRAM LOOKBOOK & NEWSLETTER */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">

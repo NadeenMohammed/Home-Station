@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Trash2, X } from 'lucide-react';
+import { Check, ExternalLink, Eye, EyeOff, Facebook, Plus, Trash2, X } from 'lucide-react';
 import { apiFetch } from '../../services/api';
-import type { Banner, Review } from '../../types';
+import type { Banner, Product, Review } from '../../types';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { getLocalizedText } from '../../i18n/translations';
 import { useToast } from '../../contexts/ToastContext';
@@ -340,17 +340,43 @@ export function AdminContentPage() {
 
 export function AdminReviewsPage() {
   const { locale, t } = useLanguage();
+  const isAr = locale === 'ar';
   const { showToast } = useToast();
   const qc = useQueryClient();
+
+  const [showImport, setShowImport] = useState(false);
+  const [fbAuthor, setFbAuthor] = useState('');
+  const [fbRating, setFbRating] = useState(5);
+  const [fbComment, setFbComment] = useState('');
+  const [fbDate, setFbDate] = useState('');
+  const [fbUrl, setFbUrl] = useState('https://www.facebook.com/homestat1on/reviews');
+  const [fbProductId, setFbProductId] = useState<string>('');
+  const [fbShowOnHome, setFbShowOnHome] = useState(true);
+  const [importing, setImporting] = useState(false);
 
   const { data } = useQuery({
     queryKey: ['admin-reviews'],
     queryFn: () => apiFetch<{ reviews: Review[] }>('/api/reviews'),
   });
 
+  const { data: productsData } = useQuery({
+    queryKey: ['admin-reviews-products'],
+    queryFn: () => apiFetch<{ products: Product[] }>('/api/products?limit=50'),
+    enabled: showImport,
+  });
+
   const moderate = async (id: number, status: 'APPROVED' | 'REJECTED') => {
     await apiFetch('/api/reviews', { method: 'PATCH', body: JSON.stringify({ id, status }) });
     showToast(`Review ${status.toLowerCase()}`, 'success');
+    qc.invalidateQueries({ queryKey: ['admin-reviews'] });
+  };
+
+  const toggleShowOnHome = async (id: number, current: boolean) => {
+    await apiFetch('/api/reviews', {
+      method: 'PATCH',
+      body: JSON.stringify({ id, showOnHome: !current }),
+    });
+    showToast(!current ? 'Added to homepage' : 'Hidden from homepage', 'success');
     qc.invalidateQueries({ queryKey: ['admin-reviews'] });
   };
 
@@ -360,17 +386,212 @@ export function AdminReviewsPage() {
     qc.invalidateQueries({ queryKey: ['admin-reviews'] });
   };
 
+  const handleImportFacebook = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!fbAuthor.trim() || !fbComment.trim()) return;
+    setImporting(true);
+    try {
+      await apiFetch('/api/reviews', {
+        method: 'POST',
+        body: JSON.stringify({
+          source: 'FACEBOOK',
+          authorName: fbAuthor.trim(),
+          rating: fbRating,
+          comment: fbComment.trim(),
+          reviewDate: fbDate.trim(),
+          sourceUrl: fbUrl.trim() || 'https://www.facebook.com/homestat1on/reviews',
+          productId: fbProductId ? Number(fbProductId) : null,
+          showOnHome: fbShowOnHome,
+          status: 'APPROVED',
+        }),
+      });
+      showToast(isAr ? 'تم استيراد تقييم فيسبوك بنجاح' : 'Facebook review imported', 'success');
+      setFbAuthor('');
+      setFbComment('');
+      setFbDate('');
+      setFbProductId('');
+      setShowImport(false);
+      qc.invalidateQueries({ queryKey: ['admin-reviews'] });
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Import failed', 'error');
+    } finally {
+      setImporting(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-extrabold text-[#0D1B4C]">{t.admin.reviews}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-extrabold text-[#0D1B4C]">{t.admin.reviews}</h1>
+        <div className="flex items-center gap-2.5">
+          <a
+            href="https://www.facebook.com/homestat1on/reviews"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#C8B79E]/60 text-xs font-bold text-[#0D1B4C] hover:border-[#0D1B4C]"
+          >
+            <Facebook className="w-3.5 h-3.5 text-[#1877F2]" />
+            <span>{isAr ? 'فتح تقييمات فيسبوك' : 'Open Facebook Reviews'}</span>
+            <ExternalLink className="w-3 h-3" />
+          </a>
+          <button
+            type="button"
+            onClick={() => setShowImport((s) => !s)}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0D1B4C] text-white text-xs font-bold hover:bg-[#091338] cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>{isAr ? 'استيراد تقييم فيسبوك' : 'Import Facebook Review'}</span>
+          </button>
+        </div>
+      </div>
+
+      {showImport && (
+        <form
+          onSubmit={handleImportFacebook}
+          className="bg-white rounded-2xl p-6 border border-[#C8B79E]/45 shadow-sm space-y-4"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h2 className="text-base font-bold text-[#0D1B4C]">
+                {isAr ? 'استيراد تقييم حقيقي من صفحة فيسبوك' : 'Import Genuine Facebook Customer Review'}
+              </h2>
+              <p className="text-xs text-neutral-500 mt-0.5">
+                {isAr
+                  ? 'بسبب قيود تسجيل الدخول في فيسبوك، انسخ نص التقييم الأصلي كما ظهر تماماً على صفحة فيسبوك مع اسم العميل ورابط التقييم.'
+                  : 'Facebook reviews require login access. Paste the exact customer wording, display name, date, and source URL from facebook.com/homestat1on/reviews.'}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-xs font-bold text-neutral-600 mb-1">
+                {isAr ? 'اسم العميل كما يظهر في فيسبوك *' : 'Reviewer Display Name *'}
+              </label>
+              <input
+                required
+                value={fbAuthor}
+                onChange={(e) => setFbAuthor(e.target.value)}
+                placeholder="e.g. Nadia Hassan"
+                className="w-full px-3 py-2 rounded-xl border border-[#C8B79E]/60 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-neutral-600 mb-1">
+                {isAr ? 'التقييم *' : 'Rating *'}
+              </label>
+              <select
+                value={fbRating}
+                onChange={(e) => setFbRating(Number(e.target.value))}
+                className="w-full px-3 py-2 rounded-xl border border-[#C8B79E]/60 text-sm bg-white"
+              >
+                {[5, 4, 3, 2, 1].map((r) => (
+                  <option key={r} value={r}>
+                    {r} ★
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-neutral-600 mb-1">
+                {isAr ? 'تاريخ التقييم (اختياري)' : 'Original Date (Optional)'}
+              </label>
+              <input
+                value={fbDate}
+                onChange={(e) => setFbDate(e.target.value)}
+                placeholder="e.g. August 2026"
+                className="w-full px-3 py-2 rounded-xl border border-[#C8B79E]/60 text-sm"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-neutral-600 mb-1">
+              {isAr ? 'نص التقييم الأصلي (بدون تعديل) *' : 'Original Review Text (Preserve Exact Wording) *'}
+            </label>
+            <textarea
+              required
+              rows={3}
+              value={fbComment}
+              onChange={(e) => setFbComment(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl border border-[#C8B79E]/60 text-sm"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-bold text-neutral-600 mb-1">
+                {isAr ? 'رابط التقييم على فيسبوك' : 'Original Facebook Review URL'}
+              </label>
+              <input
+                type="url"
+                value={fbUrl}
+                onChange={(e) => setFbUrl(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-[#C8B79E]/60 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-neutral-600 mb-1">
+                {isAr ? 'ربط بمنتج (فقط إذا ذكره التقييم صراحة)' : 'Link to Product (Only if explicitly named)'}
+              </label>
+              <select
+                value={fbProductId}
+                onChange={(e) => setFbProductId(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-[#C8B79E]/60 text-sm bg-white"
+              >
+                <option value="">{isAr ? 'تقييم عام للمتجر (بدون منتج)' : 'General Store Review (No specific product)'}</option>
+                {(productsData?.products || []).map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {getLocalizedText(p.translations, locale, 'name')}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#0D1B4C] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={fbShowOnHome}
+                onChange={(e) => setFbShowOnHome(e.target.checked)}
+                className="rounded accent-[#0D1B4C] w-4 h-4"
+              />
+              <span>{isAr ? 'عرض في الصفحة الرئيسية' : 'Display on Homepage Customer Reviews'}</span>
+            </label>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setShowImport(false)}
+                className="px-4 py-2 rounded-xl border border-[#C8B79E] text-xs font-semibold"
+              >
+                {isAr ? 'إلغاء' : 'Cancel'}
+              </button>
+              <button
+                type="submit"
+                disabled={importing}
+                className="px-5 py-2 rounded-xl bg-[#0D1B4C] text-white text-xs font-bold hover:bg-[#091338] disabled:opacity-60"
+              >
+                {importing ? (isAr ? 'جاري الحفظ...' : 'Saving...') : isAr ? 'حفظ التقييم' : 'Save Imported Review'}
+              </button>
+            </div>
+          </div>
+        </form>
+      )}
+
       <div className="space-y-3">
         {(data?.reviews || []).map((r) => {
+          const isFb = r.source === 'FACEBOOK';
           const productName = r.product
             ? getLocalizedText(r.product.translations, locale, 'name') || r.product.sku
-            : `Product #${r.productId}`;
+            : r.productId
+              ? `Product #${r.productId}`
+              : isAr
+                ? 'تقييم عام للمتجر'
+                : 'General Store Review';
           return (
             <div key={r.id} className="bg-white rounded-2xl p-5 border border-[#C8B79E]/35 flex flex-wrap items-center justify-between gap-4">
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 max-w-2xl">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-bold text-[#0D1B4C]">{r.authorName}</span>
                   <span className="text-xs font-bold text-[#D99B26]">{r.rating} ★</span>
@@ -383,6 +604,24 @@ export function AdminReviewsPage() {
                   }`}>
                     {r.status}
                   </span>
+                  {isFb ? (
+                    <a
+                      href={r.sourceUrl || 'https://www.facebook.com/homestat1on/reviews'}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1877F2] bg-[#1877F2]/10 px-2.5 py-0.5 rounded-full hover:underline"
+                    >
+                      <Facebook className="w-3 h-3" />
+                      <span>Facebook</span>
+                    </a>
+                  ) : (
+                    <span className="text-[11px] font-semibold text-neutral-600 bg-neutral-100 px-2.5 py-0.5 rounded-full">
+                      Storefront
+                    </span>
+                  )}
+                  {r.reviewDate && (
+                    <span className="text-[11px] text-neutral-500">{r.reviewDate}</span>
+                  )}
                   {r.product?.slug ? (
                     <Link
                       to={`/product/${r.product.slug}`}
@@ -399,7 +638,20 @@ export function AdminReviewsPage() {
                 </div>
                 <p className="text-sm text-neutral-700">{r.comment}</p>
               </div>
-              <div className="flex gap-2">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => toggleShowOnHome(r.id, Boolean(r.showOnHome))}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer border ${
+                    r.showOnHome
+                      ? 'bg-[#0D1B4C] text-white border-[#0D1B4C]'
+                      : 'bg-white text-neutral-600 border-[#C8B79E]/60 hover:bg-[#F8F5EF]'
+                  }`}
+                  title={r.showOnHome ? 'Shown on Homepage' : 'Hidden on Homepage'}
+                >
+                  {r.showOnHome ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                  <span>{r.showOnHome ? (isAr ? 'بالرئيسية' : 'On Home') : isAr ? 'مخفي' : 'Hidden'}</span>
+                </button>
                 {r.status !== 'APPROVED' && (
                   <button
                     type="button"

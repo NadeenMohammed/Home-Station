@@ -140,3 +140,14 @@ export const reviewInputSchema = z.object({
   rating: z.coerce.number().int().min(1).max(5),
   comment: z.string().min(3).max(2000),
 });
+
+export const facebookReviewImportSchema = z.object({
+  authorName: z.string().min(2).max(120),
+  rating: z.coerce.number().int().min(1).max(5).default(5),
+  comment: z.string().min(3).max(2000),
+  sourceUrl: z.string().url().max(500).optional().or(z.literal('')),
+  reviewDate: z.string().max(60).optional().or(z.literal('')),
+  productId: z.coerce.number().int().positive().nullable().optional(),
+  showOnHome: z.boolean().default(true),
+  status: z.enum(['APPROVED', 'PENDING']).default('APPROVED'),
+});

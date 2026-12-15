@@ -526,19 +526,24 @@ model Payment {
 
 model Review {
   id           Int      @id @default(autoincrement())
-  productId    Int      @map("product_id")
+  productId    Int?     @map("product_id")
   userId       Int?     @map("user_id")
   authorName   String   @map("author_name") @db.VarChar(120)
   rating       Int
   comment      String   @db.Text
+  source       String   @default("STOREFRONT") @db.VarChar(30) // STOREFRONT, FACEBOOK
+  sourceUrl    String?  @map("source_url") @db.VarChar(500)
+  reviewDate   String?  @map("review_date") @db.VarChar(60)
+  showOnHome   Boolean  @default(false) @map("show_on_home")
   status       String   @default("PENDING") @db.VarChar(20) // PENDING, APPROVED, REJECTED
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
-  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-  user    User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  product Product? @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user    User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([productId, status])
+  @@index([status, showOnHome])
   @@map("reviews")
 }
 

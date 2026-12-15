@@ -49,13 +49,17 @@ export interface ProductVariant {
 
 export interface Review {
   id: number;
-  productId: number;
+  productId?: number | null;
   authorName: string;
   rating: number;
   comment: string;
+  source?: string;
+  sourceUrl?: string | null;
+  reviewDate?: string | null;
+  showOnHome?: boolean;
   status: 'PENDING' | 'APPROVED' | 'REJECTED';
   createdAt: string;
-  product?: Product;
+  product?: Product | null;
 }
 
 export interface Product {
