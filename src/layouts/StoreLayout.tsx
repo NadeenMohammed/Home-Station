@@ -1,13 +1,17 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, Outlet, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
+  Banknote,
+  Building2,
   ChevronDown,
   Globe,
   Heart,
   LayoutDashboard,
   Mail,
   Menu,
+  MessageCircle,
   Phone,
   Search,
   ShoppingBag,
@@ -28,13 +32,27 @@ export function StoreLayout() {
   const { locale, toggleLocale, t } = useLanguage();
   const { itemCount, openDrawer } = useCart();
   const { items: wishlistItems } = useWishlist();
-  const { isAdmin } = useAuth();
+  const { user, isAdmin } = useAuth();
   const navigate = useNavigate();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileShopOpen, setMobileShopOpen] = useState(false);
+  const [mobileCareOpen, setMobileCareOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [megaMenuOpen, setMegaMenuOpen] = useState(false);
+
+  useEffect(() => {
+    document.body.style.overflow = mobileMenuOpen ? 'hidden' : '';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    if (mobileMenuOpen) window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [mobileMenuOpen]);
 
   const { data: catData } = useQuery({
     queryKey: ['categories'],
@@ -72,11 +90,12 @@ export function StoreLayout() {
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
-              onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-xl text-[#0D1B4C] hover:bg-[#EEE6D9] shrink-0"
-              aria-label="Open menu"
+              onClick={() => setMobileMenuOpen((o) => !o)}
+              className="lg:hidden p-2 rounded-xl text-[#0D1B4C] hover:bg-[#EEE6D9] shrink-0 transition-colors cursor-pointer"
+              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileMenuOpen}
             >
-              <Menu className="w-6 h-6" />
+              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
             <BrandLogo variant="light" size="md" />
           </div>
@@ -264,72 +283,299 @@ export function StoreLayout() {
       </header>
 
       {/* Mobile Navigation Drawer */}
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm"
-            onClick={() => setMobileMenuOpen(false)}
-          />
-          <div className="relative w-80 max-w-[85vw] bg-[#F8F5EF] h-full shadow-2xl p-6 flex flex-col justify-between overflow-y-auto z-10">
-            <div className="space-y-6">
-              <div className="flex items-center justify-between">
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden flex">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              className="fixed inset-0 bg-black/55 backdrop-blur-sm"
+              onClick={() => setMobileMenuOpen(false)}
+            />
+            <motion.aside
+              initial={{ x: locale === 'ar' ? '100%' : '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: locale === 'ar' ? '100%' : '-100%' }}
+              transition={{ type: 'spring', damping: 28, stiffness: 300 }}
+              className="relative w-80 max-w-[86vw] bg-[#F8F5EF] h-full shadow-2xl flex flex-col z-10 border-e border-[#C8B79E]/40"
+              aria-label="Mobile Navigation"
+            >
+              {/* Drawer Header */}
+              <div className="px-5 py-4 bg-white border-b border-[#C8B79E]/35 flex items-center justify-between shrink-0">
                 <BrandLogo variant="light" size="sm" />
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="p-2 rounded-xl hover:bg-[#EEE6D9]"
+                  className="p-2 rounded-xl hover:bg-[#EEE6D9] text-[#0D1B4C] cursor-pointer"
+                  aria-label="Close menu"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <form onSubmit={handleSearch} className="flex gap-2">
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={t.nav.searchPlaceholder}
-                  className="flex-1 px-3 py-2 rounded-xl border border-[#C8B79E] bg-white text-sm"
-                />
-                <button
-                  type="submit"
-                  className="px-3 py-2 rounded-xl bg-[#0D1B4C] text-white text-xs font-semibold"
-                >
-                  <Search className="w-4 h-4" />
-                </button>
-              </form>
-
-              <nav className="flex flex-col gap-2 text-base font-semibold">
-                {[
-                  { to: '/', label: t.nav.home },
-                  { to: '/shop', label: t.nav.shop },
-                  { to: '/categories', label: locale === 'ar' ? 'الأقسام' : 'Categories' },
-                  { to: '/track-order', label: t.nav.trackOrder },
-                  { to: '/wishlist', label: t.nav.wishlist },
-                  { to: '/account', label: t.nav.account },
-                  { to: '/about', label: t.nav.about },
-                  { to: '/contact', label: t.nav.contact },
-                  ...(isAdmin ? [{ to: '/admin', label: t.nav.admin }] : []),
-                ].map((link) => (
-                  <Link
-                    key={link.to}
-                    to={link.to}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="px-4 py-2.5 rounded-xl hover:bg-[#EEE6D9] text-[#0D1B4C]"
+              {/* Drawer Scrollable Body */}
+              <div className="flex-1 overflow-y-auto p-5 space-y-5">
+                <form onSubmit={handleSearch} className="flex gap-2">
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={t.nav.searchPlaceholder}
+                    className="flex-1 px-3.5 py-2.5 rounded-xl border border-[#C8B79E] bg-white text-sm focus:outline-none focus:border-[#0D1B4C]"
+                  />
+                  <button
+                    type="submit"
+                    className="px-3.5 py-2.5 rounded-xl bg-[#0D1B4C] text-white text-xs font-semibold cursor-pointer"
+                    aria-label="Search"
                   >
-                    {link.label}
-                  </Link>
-                ))}
-              </nav>
-            </div>
+                    <Search className="w-4 h-4" />
+                  </button>
+                </form>
 
-            <div className="pt-4 border-t border-[#C8B79E]/40 text-xs text-[#282522]/75 space-y-2">
-              <p className="font-semibold text-[#0D1B4C]">01098336319</p>
-              <p>homestation158@gmail.com</p>
-            </div>
+                {/* Quick Cart & Wishlist Cards */}
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      openDrawer();
+                    }}
+                    className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#0D1B4C] text-white text-xs font-bold cursor-pointer"
+                  >
+                    <span className="inline-flex items-center gap-1.5">
+                      <ShoppingBag className="w-4 h-4 text-[#D99B26]" />
+                      {t.nav.cart}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-[#D99B26] text-[#0D1B4C] text-[11px]">
+                      {itemCount}
+                    </span>
+                  </button>
+                  <Link
+                    to="/wishlist"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white border border-[#C8B79E]/60 text-[#0D1B4C] text-xs font-bold"
+                  >
+                    <span className="inline-flex items-center gap-1.5">
+                      <Heart className="w-4 h-4 text-[#D99B26]" />
+                      {t.nav.wishlist}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-[#EEE6D9] text-[#0D1B4C] text-[11px]">
+                      {wishlistItems.length}
+                    </span>
+                  </Link>
+                </div>
+
+                {/* Primary Navigation + Accordions */}
+                <nav className="flex flex-col gap-1 text-sm font-bold text-[#0D1B4C]">
+                  <Link
+                    to="/"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="px-3.5 py-3 rounded-xl hover:bg-[#EEE6D9] transition-colors"
+                  >
+                    {t.nav.home}
+                  </Link>
+
+                  {/* Expandable Shop & Categories Accordion */}
+                  <div className="rounded-xl overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => setMobileShopOpen((s) => !s)}
+                      className="w-full px-3.5 py-3 flex items-center justify-between rounded-xl hover:bg-[#EEE6D9] transition-colors cursor-pointer"
+                    >
+                      <span>{t.nav.shop}</span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-[#D99B26] transition-transform duration-200 ${
+                          mobileShopOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                    <AnimatePresence initial={false}>
+                      {mobileShopOpen && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.22 }}
+                          className="overflow-hidden ps-4 space-y-1 pb-2"
+                        >
+                          <Link
+                            to="/shop"
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="block px-3 py-2 rounded-lg text-xs font-semibold text-[#D99B26] hover:bg-[#EEE6D9]"
+                          >
+                            {locale === 'ar' ? 'جميع المنتجات' : 'All Products'}
+                          </Link>
+                          <Link
+                            to="/categories"
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="block px-3 py-2 rounded-lg text-xs font-semibold text-[#0D1B4C] hover:bg-[#EEE6D9]"
+                          >
+                            {locale === 'ar' ? 'كل الأقسام' : 'All Categories'}
+                          </Link>
+                          {categories.map((cat) => (
+                            <div key={cat.id} className="space-y-0.5">
+                              <Link
+                                to={`/shop?category=${cat.slug}`}
+                                onClick={() => setMobileMenuOpen(false)}
+                                className="block px-3 py-1.5 rounded-lg text-xs font-bold text-[#0D1B4C] hover:bg-[#EEE6D9]"
+                              >
+                                {getLocalizedText(cat.translations, locale, 'name')}
+                              </Link>
+                              {cat.children && cat.children.length > 0 && (
+                                <div className="ps-3 border-s border-[#C8B79E]/50 ms-3 space-y-0.5">
+                                  {cat.children.map((sub) => (
+                                    <Link
+                                      key={sub.id}
+                                      to={`/shop?category=${sub.slug}`}
+                                      onClick={() => setMobileMenuOpen(false)}
+                                      className="block px-2 py-1 text-[11px] font-medium text-neutral-600 hover:text-[#0D1B4C]"
+                                    >
+                                      {getLocalizedText(sub.translations, locale, 'name')}
+                                    </Link>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+
+                  {/* Expandable Customer Care Accordion */}
+                  <div className="rounded-xl overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => setMobileCareOpen((s) => !s)}
+                      className="w-full px-3.5 py-3 flex items-center justify-between rounded-xl hover:bg-[#EEE6D9] transition-colors cursor-pointer"
+                    >
+                      <span>{locale === 'ar' ? 'خدمة العملاء' : 'Customer Care'}</span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-[#D99B26] transition-transform duration-200 ${
+                          mobileCareOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                    <AnimatePresence initial={false}>
+                      {mobileCareOpen && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.22 }}
+                          className="overflow-hidden ps-4 space-y-1 pb-2 text-xs font-semibold text-neutral-700"
+                        >
+                          <Link to="/faq" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg hover:bg-[#EEE6D9]">
+                            {t.footer.faq}
+                          </Link>
+                          <Link to="/shipping-policy" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg hover:bg-[#EEE6D9]">
+                            {t.footer.shippingPolicy}
+                          </Link>
+                          <Link to="/return-policy" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg hover:bg-[#EEE6D9]">
+                            {t.footer.returnPolicy}
+                          </Link>
+                          <Link to="/privacy-policy" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg hover:bg-[#EEE6D9]">
+                            {t.footer.privacyPolicy}
+                          </Link>
+                          <Link to="/terms" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg hover:bg-[#EEE6D9]">
+                            {t.footer.terms}
+                          </Link>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+
+                  <Link
+                    to="/track-order"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="px-3.5 py-3 rounded-xl hover:bg-[#EEE6D9] transition-colors"
+                  >
+                    {t.nav.trackOrder}
+                  </Link>
+                  <Link
+                    to="/about"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="px-3.5 py-3 rounded-xl hover:bg-[#EEE6D9] transition-colors"
+                  >
+                    {t.nav.about}
+                  </Link>
+                  <Link
+                    to="/contact"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="px-3.5 py-3 rounded-xl hover:bg-[#EEE6D9] transition-colors"
+                  >
+                    {t.nav.contact}
+                  </Link>
+                </nav>
+
+                {/* Auth / Account Section */}
+                <div className="pt-2 border-t border-[#C8B79E]/40 space-y-2">
+                  {user ? (
+                    <>
+                      <Link
+                        to="/account"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex items-center gap-3 px-3.5 py-3 rounded-xl bg-white border border-[#C8B79E]/50"
+                      >
+                        <User className="w-4 h-4 text-[#D99B26]" />
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-[#0D1B4C] truncate">{user.name}</p>
+                          <p className="text-[11px] text-neutral-500 truncate">{user.email}</p>
+                        </div>
+                      </Link>
+                      {isAdmin && (
+                        <Link
+                          to="/admin"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0D1B4C] text-white text-xs font-bold"
+                        >
+                          <LayoutDashboard className="w-4 h-4 text-[#D99B26]" />
+                          <span>{t.nav.admin}</span>
+                        </Link>
+                      )}
+                    </>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-2">
+                      <Link
+                        to="/login"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="py-2.5 px-3 rounded-xl bg-[#0D1B4C] text-white text-xs font-bold text-center"
+                      >
+                        {locale === 'ar' ? 'تسجيل الدخول' : 'Sign In'}
+                      </Link>
+                      <Link
+                        to="/register"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="py-2.5 px-3 rounded-xl border border-[#0D1B4C] text-[#0D1B4C] text-xs font-bold text-center"
+                      >
+                        {locale === 'ar' ? 'حساب جديد' : 'Register'}
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Drawer Footer */}
+              <div className="px-5 py-3.5 bg-white border-t border-[#C8B79E]/40 text-xs text-[#282522]/75 flex items-center justify-between shrink-0">
+                <a href="tel:01098336319" className="font-bold text-[#0D1B4C]" dir="ltr">
+                  01098336319
+                </a>
+                <a
+                  href="https://wa.me/201098336319"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-emerald-700 font-bold"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" />
+                  <span>WhatsApp</span>
+                </a>
+              </div>
+            </motion.aside>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
 
       {/* Main Content */}
       <main className="flex-1">
@@ -338,7 +584,14 @@ export function StoreLayout() {
 
       {/* Footer */}
       <footer className="bg-[#0D1B4C] text-white mt-16 border-t-4 border-[#D99B26]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.35 }}
+          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10"
+        >
+          {/* Column 1: Brand */}
           <div className="space-y-4">
             <BrandLogo variant="dark" size="lg" />
             <p className="text-sm text-white/75 leading-relaxed">{t.footer.aboutText}</p>
@@ -347,7 +600,7 @@ export function StoreLayout() {
                 href="https://www.facebook.com/homestat1on?rdid=uprXbXKtPeh29w5R"
                 target="_blank"
                 rel="noreferrer"
-                className="px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-[#D99B26] hover:text-[#0D1B4C] text-xs font-semibold transition-colors"
+                className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-[#D99B26] hover:text-[#0D1B4C] hover:-translate-y-0.5 text-xs font-semibold transition-all"
               >
                 Facebook
               </a>
@@ -355,7 +608,7 @@ export function StoreLayout() {
                 href="https://www.instagram.com/home.station23"
                 target="_blank"
                 rel="noreferrer"
-                className="px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-[#D99B26] hover:text-[#0D1B4C] text-xs font-semibold transition-colors"
+                className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-[#D99B26] hover:text-[#0D1B4C] hover:-translate-y-0.5 text-xs font-semibold transition-all"
               >
                 Instagram
               </a>
@@ -363,7 +616,7 @@ export function StoreLayout() {
                 href="https://www.threads.com/@home.station23?xmt=AQG0C1aPNMJJPBT7MjMnMPEo11TdE6b8JKYCb6bI1BfHNWQ"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-[#D99B26] hover:text-[#0D1B4C] text-xs font-semibold transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-[#D99B26] hover:text-[#0D1B4C] hover:-translate-y-0.5 text-xs font-semibold transition-all"
                 aria-label="Home Station on Threads"
               >
                 <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
@@ -374,40 +627,50 @@ export function StoreLayout() {
             </div>
           </div>
 
+          {/* Column 2: Quick Links */}
           <div>
             <h4 className="font-bold text-base text-[#D99B26] mb-4">{t.footer.quickLinks}</h4>
             <ul className="space-y-2.5 text-sm text-white/80">
-              <li><Link to="/shop" className="hover:text-white">{t.nav.shop}</Link></li>
-              <li><Link to="/about" className="hover:text-white">{t.footer.aboutUs}</Link></li>
-              <li><Link to="/contact" className="hover:text-white">{t.footer.contactUs}</Link></li>
-              <li><Link to="/track-order" className="hover:text-white">{t.nav.trackOrder}</Link></li>
-              <li><Link to="/faq" className="hover:text-white">{t.footer.faq}</Link></li>
+              <li><Link to="/" className="hover:text-white hover:underline underline-offset-4 transition-colors">{t.nav.home}</Link></li>
+              <li><Link to="/shop" className="hover:text-white hover:underline underline-offset-4 transition-colors">{t.nav.shop}</Link></li>
+              <li><Link to="/categories" className="hover:text-white hover:underline underline-offset-4 transition-colors">{locale === 'ar' ? 'الأقسام' : 'Categories'}</Link></li>
+              <li><Link to="/about" className="hover:text-white hover:underline underline-offset-4 transition-colors">{t.footer.aboutUs}</Link></li>
+              <li><Link to="/contact" className="hover:text-white hover:underline underline-offset-4 transition-colors">{t.footer.contactUs}</Link></li>
             </ul>
           </div>
 
+          {/* Column 3: Customer Care */}
           <div>
             <h4 className="font-bold text-base text-[#D99B26] mb-4">{t.footer.policies}</h4>
             <ul className="space-y-2.5 text-sm text-white/80">
-              <li><Link to="/shipping-policy" className="hover:text-white">{t.footer.shippingPolicy}</Link></li>
-              <li><Link to="/return-policy" className="hover:text-white">{t.footer.returnPolicy}</Link></li>
-              <li><Link to="/privacy-policy" className="hover:text-white">{t.footer.privacyPolicy}</Link></li>
-              <li><Link to="/terms" className="hover:text-white">{t.footer.terms}</Link></li>
+              <li><Link to="/shipping-policy" className="hover:text-white hover:underline underline-offset-4 transition-colors">{t.footer.shippingPolicy}</Link></li>
+              <li><Link to="/return-policy" className="hover:text-white hover:underline underline-offset-4 transition-colors">{t.footer.returnPolicy}</Link></li>
+              <li><Link to="/privacy-policy" className="hover:text-white hover:underline underline-offset-4 transition-colors">{t.footer.privacyPolicy}</Link></li>
+              <li><Link to="/terms" className="hover:text-white hover:underline underline-offset-4 transition-colors">{t.footer.terms}</Link></li>
+              <li><Link to="/faq" className="hover:text-white hover:underline underline-offset-4 transition-colors">{t.footer.faq}</Link></li>
             </ul>
           </div>
 
+          {/* Column 4: Contact Info */}
           <div>
             <h4 className="font-bold text-base text-[#D99B26] mb-4">{t.footer.contactInfo}</h4>
             <ul className="space-y-3 text-sm text-white/80">
               <li className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-[#D99B26] shrink-0" />
-                <a href="tel:01098336319" className="hover:text-white" dir="ltr">
+                <a href="tel:01098336319" className="hover:text-white transition-colors" dir="ltr">
                   01098336319
                 </a>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-[#D99B26] shrink-0" />
-                <a href="mailto:homestation158@gmail.com" className="hover:text-white">
-                  homestation158@gmail.com
+                <a href="mailto:info@homestation-eg.com" className="hover:text-white transition-colors">
+                  info@homestation-eg.com
+                </a>
+              </li>
+              <li className="flex items-center gap-2.5 text-xs text-white/65">
+                <Mail className="w-4 h-4 text-[#D99B26] shrink-0" />
+                <a href="mailto:orders@homestation-eg.com" className="hover:text-white transition-colors">
+                  orders@homestation-eg.com
                 </a>
               </li>
               <li className="pt-2">
@@ -415,17 +678,30 @@ export function StoreLayout() {
                   href="https://wa.me/201098336319"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#D99B26] text-[#0D1B4C] font-bold text-xs hover:bg-[#E8B857] transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#D99B26] text-[#0D1B4C] font-bold text-xs hover:bg-[#E8B857] transition-colors shadow-sm"
                 >
-                  {locale === 'ar' ? 'تواصل واتساب الآن' : 'Chat on WhatsApp'}
+                  <MessageCircle className="w-4 h-4" />
+                  <span>{locale === 'ar' ? 'تواصل واتساب الآن' : 'Chat on WhatsApp'}</span>
                 </a>
               </li>
             </ul>
           </div>
-        </div>
+        </motion.div>
 
-        <div className="border-t border-white/10 py-5 px-4 text-center text-xs text-white/60">
-          © {new Date().getFullYear()} Home Station — {t.footer.rights}
+        <div className="border-t border-white/10 py-5 px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/65">
+            <p>© {new Date().getFullYear()} Home Station — {t.footer.rights}</p>
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/10 text-white/85 font-semibold">
+                <Banknote className="w-3.5 h-3.5 text-[#D99B26]" />
+                {locale === 'ar' ? 'الدفع عند الاستلام' : 'Cash on Delivery'}
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/10 text-white/85 font-semibold">
+                <Building2 className="w-3.5 h-3.5 text-[#D99B26]" />
+                {locale === 'ar' ? 'تحويل بنكي' : 'Bank Transfer'}
+              </span>
+            </div>
+          </div>
         </div>
       </footer>
 

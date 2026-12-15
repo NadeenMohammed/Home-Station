@@ -158,6 +158,8 @@ export function App() {
                         <Route path="/track-order" element={<TrackOrderPage />} />
                         <Route path="/wishlist" element={<WishlistPage />} />
                         <Route path="/account" element={<AccountPage />} />
+                        <Route path="/login" element={<AccountPage defaultMode="login" />} />
+                        <Route path="/register" element={<AccountPage defaultMode="register" />} />
                         <Route path="/about" element={<AboutPage />} />
                         <Route path="/contact" element={<ContactPage />} />
                         <Route path="/faq" element={<FaqPage />} />
