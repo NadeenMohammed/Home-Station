@@ -1,0 +1,975 @@
+{
+  "timestamp": "2026-12-15T13:21:50.593Z",
+  "sourceDiscoveredProducts": 122,
+  "sourceUniqueImages": 560,
+  "cleanImportedProducts": 2,
+  "cleanImportedProductIds": [
+    120001,
+    120002
+  ],
+  "cleanImportedImages": 9,
+  "cleanMappedVariations": 9,
+  "rejectedWatermarkedProducts": 120,
+  "flaggedProducts": [
+    {
+      "sourceId": 20112,
+      "name": "لحاف أطفال دبل فيس 10 قطع فرو وقطيفة | ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d9%84%d8%ad%d9%81%d8%a9/kids-double-face-comforter-10-pieces/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 7,
+      "variationCount": 8
+    },
+    {
+      "sourceId": 20104,
+      "name": "لحاف قطيفة 6 قطع فايبر سوفت 220×240 | ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%b9%d8%b1%d8%b6-%d8%a7%d9%84%d8%a3%d8%b3%d8%a8%d9%88%d8%b9/velvet-comforter-6-pieces-220x240/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 6,
+      "variationCount": 6
+    },
+    {
+      "sourceId": 20079,
+      "name": "لحاف فرو سادة 4 قطع 240×260 | تصنيع ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d9%84%d8%ad%d9%81%d8%a9/%d9%84%d8%ad%d8%a7%d9%81-%d9%81%d8%b1%d9%88-%d8%b3%d8%a7%d8%af%d8%a9-4-%d9%82%d8%b7%d8%b9-240x260-%d8%aa%d8%b5%d9%86%d9%8a%d8%b9-%d8%b1%d9%8a%d8%b4-%d9%86%d8%b9%d8%a7%d9%85/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 3,
+      "variationCount": 3
+    },
+    {
+      "sourceId": 20072,
+      "name": "لحاف قطيفة فايبر سوفت 4 قطع 220×240 | ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d9%84%d8%ad%d9%81%d8%a9/velvet-soft-fiber-comforter-220x240/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 5,
+      "variationCount": 5
+    },
+    {
+      "sourceId": 20064,
+      "name": "لحاف قطيفة 4 قطع فايبر سوفت 220×240 | ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d9%84%d8%ad%d9%81%d8%a9/velvet-fiber-comforter-4-pieces-220x240/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 5,
+      "variationCount": 5
+    },
+    {
+      "sourceId": 20051,
+      "name": "لحاف قطيفة فرو شبابي 4 قطع 200×240 | ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%b9%d8%b1%d8%b6-%d8%a7%d9%84%d8%a3%d8%b3%d8%a8%d9%88%d8%b9/youth-fur-velvet-comforter-4-pieces/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 5,
+      "variationCount": 5
+    },
+    {
+      "sourceId": 19976,
+      "name": "بطانية دبل فيس فرو وقطيفة 220×240 | ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a8%d8%b7%d8%a7%d8%b7%d9%8a%d9%86/double-face-fur-velvet-blanket-220x240/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 6,
+      "variationCount": 6
+    },
+    {
+      "sourceId": 19853,
+      "name": "طقم ملاية استيك استرايب 120 – 3 قطع | ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d8%b7%d9%82%d9%85-%d8%b3%d8%b1%d9%8a%d8%b1/striped-fitted-bed-set-120/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 5,
+      "variationCount": 6
+    },
+    {
+      "sourceId": 19836,
+      "name": "طقم سرير استيك  160سادة واسترايب 4 قطع | ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d8%b7%d9%82%d9%85-%d8%b3%d8%b1%d9%8a%d8%b1/fitted-bed-set-160/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 15,
+      "variationCount": 15
+    },
+    {
+      "sourceId": 19821,
+      "name": "نص بطانية قطيفة سادة حفر 220×240 من ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%af%d9%81%d8%a7%d9%8a%d8%a7%d8%aa/plain-embossed-velvet-half-blanket-220x240/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 6,
+      "variationCount": 5
+    },
+    {
+      "sourceId": 19822,
+      "name": "دفاية قطيفة سادة حفر 220×240 من ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%af%d9%81%d8%a7%d9%8a%d8%a7%d8%aa/plain-embossed-velvet-blanket-220x240-2/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 5,
+      "variationCount": 5
+    },
+    {
+      "sourceId": 19807,
+      "name": "مفرش شتوي حفر 3 قطع من ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%af%d9%81%d8%a7%d9%8a%d8%a7%d8%aa/winter-velvet-bedspread-3-pieces/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 8,
+      "variationCount": 10
+    },
+    {
+      "sourceId": 19792,
+      "name": "مفرش شتوي شبابي 2 قطعة 180×220 من ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%af%d9%81%d8%a7%d9%8a%d8%a7%d8%aa/youth-winter-bedspread-2-pieces/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 10,
+      "variationCount": 10
+    },
+    {
+      "sourceId": 19784,
+      "name": "بشكير قطن 100% مقاس 65×140 سم | ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%81%d9%88%d8%b7/cotton-bath-towel-65x140/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 5,
+      "variationCount": 4
+    },
+    {
+      "sourceId": 19773,
+      "name": "كوفرتة كابتونيه بطقم سرير مشجر 5 قطع | ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d8%a7%d8%aa/quilted-coverlet-bed-set-5-pieces/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 8,
+      "variationCount": 8
+    },
+    {
+      "sourceId": 19734,
+      "name": "فوطة قطن 100% مقاس 50×100 فرداني وبوكس 4 قطع | ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%81%d9%88%d8%b7/cotton-towel-50x100/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 8,
+      "variationCount": 24
+    },
+    {
+      "sourceId": 19719,
+      "name": "طقم سرير قطن 240×260 مكون من 4 قطع | ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d8%b7%d9%82%d9%85-%d8%b3%d8%b1%d9%8a%d8%b1/cotton-bed-set-240x260-4-pieces/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 11,
+      "variationCount": 11
+    },
+    {
+      "sourceId": 19707,
+      "name": "طقم سرير قطن 240×270 مكون من 4 قطع | ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d8%b7%d9%82%d9%85-%d8%b3%d8%b1%d9%8a%d8%b1/cotton-bed-set-240x270-4-pieces/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 8,
+      "variationCount": 8
+    },
+    {
+      "sourceId": 19694,
+      "name": "طقم سرير قطن كبير 4 قطع نيو كولكشن | ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d8%b7%d9%82%d9%85-%d8%b3%d8%b1%d9%8a%d8%b1/large-cotton-bed-set-4-pieces/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 11,
+      "variationCount": 10
+    },
+    {
+      "sourceId": 19680,
+      "name": "طقم سرير قطن 4 قطع من النيو كولكشن | ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d8%b7%d9%82%d9%85-%d8%b3%d8%b1%d9%8a%d8%b1/cotton-bed-set-4-pieces/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 11,
+      "variationCount": 11
+    },
+    {
+      "sourceId": 19653,
+      "name": "طقم سرير أطفال 6 قطع مقاس 180×220 | ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d8%b7%d9%82%d9%85-%d8%b3%d8%b1%d9%8a%d8%b1/kids-bed-set-6-pieces/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 13,
+      "variationCount": 13
+    },
+    {
+      "sourceId": 19637,
+      "name": "ملايات استيك أطفال 120 مطبوعة 6 قطع | ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d8%b7%d9%82%d9%85-%d8%b3%d8%b1%d9%8a%d8%b1/kids-fitted-bed-set-120/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 13,
+      "variationCount": 13
+    },
+    {
+      "sourceId": 19625,
+      "name": "دفاية قطيفة سادة 220×240 قطعة واحدة | ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%af%d9%81%d8%a7%d9%8a%d8%a7%d8%aa/plain-velvet-blanket-220x240/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 9,
+      "variationCount": 10
+    },
+    {
+      "sourceId": 19612,
+      "name": "كوفرتة بطقم سرير قطن 5 قطع مشجر | ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d8%a7%d8%aa/cotton-coverlet-bed-set-5-pieces/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 11,
+      "variationCount": 11
+    },
+    {
+      "sourceId": 19565,
+      "name": "طقم سرير استيك 180 سادة واسترايب 4 قطع | ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d8%b7%d9%82%d9%85-%d8%b3%d8%b1%d9%8a%d8%b1/fitted-bed-set-180/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 15,
+      "variationCount": 15
+    },
+    {
+      "sourceId": 19537,
+      "name": "طقم سرير قطن مطرز 4 قطع قطن 100% | ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d8%b7%d9%82%d9%85-%d8%b3%d8%b1%d9%8a%d8%b1/cotton-embroidered-bed-set/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 6,
+      "variationCount": 8
+    },
+    {
+      "sourceId": 19014,
+      "name": "دواسة حمام 50&#215;70 سم – جودة فاخرة من ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a7%d9%84%d9%85%d9%86%d8%aa%d8%ac%d8%a7%d8%aa-%d8%a7%d9%84%d8%ac%d8%af%d9%8a%d8%af%d8%a9/dawasa-hammam-50x70/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 2,
+      "variationCount": 4
+    },
+    {
+      "sourceId": 18979,
+      "name": "طقم سرير قطن100 % بيور _ كورنيش الستان مقاس 240*260",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d8%b7%d9%82%d9%85-%d8%b3%d8%b1%d9%8a%d8%b1/taqm-sreer-qtn-byor-kornesh/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 2,
+      "variationCount": 1
+    },
+    {
+      "sourceId": 18973,
+      "name": "طقم سرير 7 قطع كوفرتة وكفر لحاف 2026 | ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a7%d9%84%d9%85%d9%86%d8%aa%d8%ac%d8%a7%d8%aa-%d8%a7%d9%84%d8%ac%d8%af%d9%8a%d8%af%d8%a9/taqm-sareer-7-qeta/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 5,
+      "variationCount": 4
+    },
+    {
+      "sourceId": 18966,
+      "name": "دفاية أطفال 200×180 كولكشن 2026 – ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a7%d9%84%d9%85%d9%86%d8%aa%d8%ac%d8%a7%d8%aa-%d8%a7%d9%84%d8%ac%d8%af%d9%8a%d8%af%d8%a9/dafayat-atfal-200x180/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 4,
+      "variationCount": 5
+    },
+    {
+      "sourceId": 18931,
+      "name": "طقم سرير تركي مشجر قطن 2026 – أكتر من 30 رسمة | ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d8%b7%d9%82%d9%85-%d8%b3%d8%b1%d9%8a%d8%b1/taqm-srir-turki-mushajar-qutn/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 12,
+      "variationCount": 32
+    },
+    {
+      "sourceId": 18923,
+      "name": "كوفرتة فلافي سوفت شراشيب دبل فيس قطن 100% – 240×220",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a7%d9%84%d9%85%d9%86%d8%aa%d8%ac%d8%a7%d8%aa-%d8%a7%d9%84%d8%ac%d8%af%d9%8a%d8%af%d8%a9/koverta-fluffy-soft-sharasheeb-double-face-2/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 6,
+      "variationCount": 5
+    },
+    {
+      "sourceId": 18914,
+      "name": "كوفرتة فلافي سوفت شراشيب دبل فيس قطن 100% – 240×220",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d8%a7%d8%aa/koverta-fluffy-soft-sharasheeb-double-face/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 8,
+      "variationCount": 6
+    },
+    {
+      "sourceId": 18759,
+      "name": "فوط تركي هاند ميد 2026 – بوكس 4 قطع قطن %100",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a7%d9%84%d9%85%d9%86%d8%aa%d8%ac%d8%a7%d8%aa-%d8%a7%d9%84%d8%ac%d8%af%d9%8a%d8%af%d8%a9/foat-turki-handmade-pastel/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 8,
+      "variationCount": 24
+    },
+    {
+      "sourceId": 18745,
+      "name": "دفايه كاروه شراشيب قطن أكريليك 215×180 – ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%af%d9%81%d8%a7%d9%8a%d8%a7%d8%aa/%d8%af%d9%81%d8%a7%d9%8a%d9%87-%d9%83%d8%a7%d8%b1%d9%88%d9%87-%d8%b4%d8%b1%d8%a7%d8%b4%d9%8a%d8%a8-%d9%82%d8%b7%d9%86-%d8%a3%d9%83%d8%b1%d9%8a%d9%84%d9%8a%d9%83-215x180-%d8%b1%d9%8a/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 7,
+      "variationCount": 12
+    },
+    {
+      "sourceId": 18731,
+      "name": "برنص تركي دبل 6 قطع 2026 – خامة فاخرة بسعر منافس",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a7%d9%84%d9%85%d9%86%d8%aa%d8%ac%d8%a7%d8%aa-%d8%a7%d9%84%d8%ac%d8%af%d9%8a%d8%af%d8%a9/%d8%a8%d8%b1%d9%86%d8%b5-%d8%aa%d8%b1%d9%83%d9%8a-%d8%af%d8%a8%d9%84-6-%d9%82%d8%b7%d8%b9-2026-%d8%ae%d8%a7%d9%85%d8%a9-%d9%81%d8%a7%d8%ae%d8%b1%d8%a9-%d8%a8%d8%b3%d8%b9%d8%b1-%d9%85%d9%86/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 6,
+      "variationCount": 12
+    },
+    {
+      "sourceId": 18710,
+      "name": "طقم سرير مشجر بجوبير 2026 – فخامة وألوان صيفية مبهجة",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d8%b7%d9%82%d9%85-%d8%b3%d8%b1%d9%8a%d8%b1/%d8%b7%d9%82%d9%85-%d8%b3%d8%b1%d9%8a%d8%b1-%d9%85%d8%b4%d8%ac%d8%b1/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 6,
+      "variationCount": 17
+    },
+    {
+      "sourceId": 18685,
+      "name": "فوط تركي قطن 100% – علبة 2 قطعة بشكير وفوطة 2026",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a7%d9%84%d9%85%d9%86%d8%aa%d8%ac%d8%a7%d8%aa-%d8%a7%d9%84%d8%ac%d8%af%d9%8a%d8%af%d8%a9/fouta-turki-cotton-set-2-pieces/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 8,
+      "variationCount": 22
+    },
+    {
+      "sourceId": 18666,
+      "name": "برنص تركي دبل 6 قطع قطن فاخر 2026",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a7%d9%84%d9%85%d9%86%d8%aa%d8%ac%d8%a7%d8%aa-%d8%a7%d9%84%d8%ac%d8%af%d9%8a%d8%af%d8%a9/turkish-double-bathrobe-set-2026/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 5,
+      "variationCount": 6
+    },
+    {
+      "sourceId": 18661,
+      "name": "مفرش زفاف 6 قطع ستان فاخر 2026",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%85%d9%81%d8%a7%d8%b1%d8%b4-%d8%b2%d9%81%d8%a7%d9%81/%d9%85%d9%81%d8%b1%d8%b4-%d8%b2%d9%81%d8%a7%d9%81-6-%d9%82%d8%b7%d8%b9-%d8%b3%d8%aa%d8%a7%d9%86-%d9%81%d8%a7%d8%ae%d8%b1-2026/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 4,
+      "variationCount": 3
+    },
+    {
+      "sourceId": 18649,
+      "name": "بوكس فوط تركي 4 قطع قطن 100% نيو كولكشن 2026",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%81%d9%88%d8%b7/turkish-towel-box-2026/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 6,
+      "variationCount": 10
+    },
+    {
+      "sourceId": 18628,
+      "name": "كوفرتة بطقم سرير 5 قطع نيو كولكشن 2026",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a7%d9%84%d9%85%d9%86%d8%aa%d8%ac%d8%a7%d8%aa-%d8%a7%d9%84%d8%ac%d8%af%d9%8a%d8%af%d8%a9/kofrta-bed-set-2026/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 7,
+      "variationCount": 19
+    },
+    {
+      "sourceId": 18613,
+      "name": "بوكس فوط تركي هاند ميد 3 قطع – مقاس 50×90 قطن %100",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a7%d9%84%d9%85%d9%86%d8%aa%d8%ac%d8%a7%d8%aa-%d8%a7%d9%84%d8%ac%d8%af%d9%8a%d8%af%d8%a9/%d8%a8%d9%88%d9%83%d8%b3-%d9%81%d9%88%d8%b7-%d8%aa%d8%b1%d9%83%d9%8a-%d9%87%d8%a7%d9%86%d8%af-%d9%85%d9%8a%d8%af-3-%d9%82%d8%b7%d8%b9-%d9%85%d9%82%d8%a7%d8%b3-50x90-%d9%82%d8%b7%d9%86/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 5,
+      "variationCount": 7
+    },
+    {
+      "sourceId": 18602,
+      "name": "دفاية قطيفة 240×220 – تشكيلة ريش نعام الفاخرة",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a7%d9%84%d9%85%d9%86%d8%aa%d8%ac%d8%a7%d8%aa-%d8%a7%d9%84%d8%ac%d8%af%d9%8a%d8%af%d8%a9/dafaya-qateefa-240x220/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 6,
+      "variationCount": 8
+    },
+    {
+      "sourceId": 18594,
+      "name": "برنص تركي دبل 6 قطع 2026 – خامة فاخرة بسعر منافس",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a7%d9%84%d9%85%d9%86%d8%aa%d8%ac%d8%a7%d8%aa-%d8%a7%d9%84%d8%ac%d8%af%d9%8a%d8%af%d8%a9/barns-torki-double-6-pieces/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 5,
+      "variationCount": 6
+    },
+    {
+      "sourceId": 18579,
+      "name": "دفاية قطيفة 240×220 – ريش نعام | فخامة ودفا في قطعة واحدة",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a7%d9%84%d9%85%d9%86%d8%aa%d8%ac%d8%a7%d8%aa-%d8%a7%d9%84%d8%ac%d8%af%d9%8a%d8%af%d8%a9/dafaya-qatifa-220x240/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 6,
+      "variationCount": 11
+    },
+    {
+      "sourceId": 18566,
+      "name": "برنص تركي دبل 6 قطع 2026 | ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a8%d8%b1%d8%a7%d9%86%d8%b5/bornoz-turki-double-6-pieces/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 6,
+      "variationCount": 11
+    },
+    {
+      "sourceId": 18281,
+      "name": "دواسة حمام ريش نعام 2026 – حماية وأناقة في خطوة",
+      "permalink": "https://www.reeshn3am.com/المتجر/uncategorized/%d8%af%d9%88%d8%a7%d8%b3%d8%a9-%d8%ad%d9%85%d8%a7%d9%85-%d8%b1%d9%8a%d8%b4-%d9%86%d8%b9%d8%a7%d9%85-2026-%d8%ad%d9%85%d8%a7%d9%8a%d8%a9-%d9%88%d8%a3%d9%86%d8%a7%d9%82%d8%a9-%d9%81%d9%8a/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 3,
+      "variationCount": 20
+    },
+    {
+      "sourceId": 18274,
+      "name": "بطانية دبل فيس فرو وقطيفة 260×240 – 3 قطع | ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a7%d9%84%d9%85%d9%86%d8%aa%d8%ac%d8%a7%d8%aa-%d8%a7%d9%84%d8%ac%d8%af%d9%8a%d8%af%d8%a9/bata%d0%bd%d0%b5%d1%8f-double-face-faro-velvet/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 5,
+      "variationCount": 6
+    },
+    {
+      "sourceId": 18206,
+      "name": "فوطة قطن 100% ناعمة وعالية الامتصاص",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%81%d9%88%d8%b7/pampoo-towels/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 8,
+      "variationCount": 6
+    },
+    {
+      "sourceId": 18125,
+      "name": "طقم سرير قطن سوفت 7 قطع كولكشن 2026 – ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d8%a7%d8%aa/taem-sereer-coton-soft-7-pieces/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 11,
+      "variationCount": 6
+    },
+    {
+      "sourceId": 18107,
+      "name": "طقم ملاية استك سادة فاخر 3 قطع – ريش نعام 120 سم",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d8%b7%d9%82%d9%85-%d8%b3%d8%b1%d9%8a%d8%b1/taqm-mlaya-elastic-sada/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 6,
+      "variationCount": 16
+    },
+    {
+      "sourceId": 18100,
+      "name": "ملاية استيك استرايب 160 – طقم 4 قطع | ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d8%b7%d9%82%d9%85-%d8%b3%d8%b1%d9%8a%d8%b1/malaya-elastic-stripe-160/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 3,
+      "variationCount": 5
+    },
+    {
+      "sourceId": 18084,
+      "name": "كوفرتة قطن ناعمة 5 قطع – طقم سرير ريش نعام 2025",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d8%a7%d8%aa/koforta-cotton-set-5-pieces/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 8,
+      "variationCount": 12
+    },
+    {
+      "sourceId": 18030,
+      "name": "طقم مفارش سفرة قطيفة مطرز 16 قطعة هاند ميد",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%85%d9%81%d8%a7%d8%b1%d8%b4-%d8%b3%d9%81%d8%b1%d8%a9/taqm-mafresh-sofra-qateefa-motarraz/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 5,
+      "variationCount": 15
+    },
+    {
+      "sourceId": 18012,
+      "name": "كوفرتة كابتونيه مطرزة قطن ستان 240×260 – ريش نعام 2026",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d8%a7%d8%aa/koverteh-kapitoneh-motaraza-qotn-satin/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 6,
+      "variationCount": 14
+    },
+    {
+      "sourceId": 17968,
+      "name": "طقم كوفرتة قطن 100% جوبير شيك 3 قطع | ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d8%a7%d8%aa/taqm-kofirta-qutn/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 5,
+      "variationCount": 6
+    },
+    {
+      "sourceId": 17957,
+      "name": "طقم سرير قطن مشجر سوفت 2026 – 5 قطع فاخرة",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d8%a7%d8%aa/taqm-sreer-qtn-mshjar/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 4,
+      "variationCount": 9
+    },
+    {
+      "sourceId": 17927,
+      "name": "مفرش سفرة قطيفة وتل  – طقم 5 قطع فاخر من ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%85%d9%81%d8%a7%d8%b1%d8%b4-%d8%b3%d9%81%d8%b1%d8%a9/mafrash-sofra-qateefa-tel/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 6,
+      "variationCount": 20
+    },
+    {
+      "sourceId": 17887,
+      "name": "طقم كورنيش قطن ستان  – ناعم وأنيق لغرفة نومك مقاس240*260",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d8%b7%d9%82%d9%85-%d8%b3%d8%b1%d9%8a%d8%b1/taqm-kornish-qotn-satin/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 6,
+      "variationCount": 15
+    },
+    {
+      "sourceId": 17846,
+      "name": "طقم مفرش سفرة مربع 2026 – 5 قطع تركي فاخر",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%85%d9%81%d8%a7%d8%b1%d8%b4-%d8%b3%d9%81%d8%b1%d8%a9/%d8%b7%d9%82%d9%85-%d9%85%d9%81%d8%b1%d8%b4-%d8%b3%d9%81%d8%b1%d8%a9-%d9%85%d8%b1%d8%a8%d8%b9-2026-5-%d9%82%d8%b7%d8%b9-%d8%aa%d8%b1%d9%83%d9%8a-%d9%81%d8%a7%d8%ae%d8%b1/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 5,
+      "variationCount": 7
+    },
+    {
+      "sourceId": 17804,
+      "name": "طقم سرير مطرز قطن 100% – مقاس 240×260 | ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d8%b7%d9%82%d9%85-%d8%b3%d8%b1%d9%8a%d8%b1/%d8%b7%d9%82%d9%85-%d8%b3%d8%b1%d9%8a%d8%b1-%d9%85%d8%b7%d8%b1%d8%b2-%d9%82%d8%b7%d9%86-100-%d9%85%d9%82%d8%a7%d8%b3-240x260-%d8%b1%d9%8a%d8%b4-%d9%86%d8%b9%d8%a7%d9%85/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 2,
+      "variationCount": 7
+    },
+    {
+      "sourceId": 17791,
+      "name": "كوفرتة سرير قطن 100% مقاس 220×240 من ريش نعام – طقم 3 قطع",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d8%a7%d8%aa/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d8%a9-%d8%b3%d8%b1%d9%8a%d8%b1-%d9%82%d8%b7%d9%86-100-%d9%85%d9%82%d8%a7%d8%b3-220x240-%d9%85%d9%86-%d8%b1%d9%8a%d8%b4-%d9%86%d8%b9%d8%a7%d9%85-%d8%b7/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 6,
+      "variationCount": 11
+    },
+    {
+      "sourceId": 17815,
+      "name": "طقم سرير مطرز قطن 100% – مقاس 240×260 | ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d8%b7%d9%82%d9%85-%d8%b3%d8%b1%d9%8a%d8%b1/taqm-sareer-motarraz-qutn/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 2,
+      "variationCount": 3
+    },
+    {
+      "sourceId": 17820,
+      "name": "طقم سرير مشجر ناعم 240×260 – 4 قطع | ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d8%b7%d9%82%d9%85-%d8%b3%d8%b1%d9%8a%d8%b1/taqm-sareer-moshagar/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 5,
+      "variationCount": 19
+    },
+    {
+      "sourceId": 17861,
+      "name": "برنص دبل 6 قطع – خامة ناعمة وتقفيل متقن",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a8%d8%b1%d8%a7%d9%86%d8%b5/barns-double-6-pieces/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 4,
+      "variationCount": 6
+    },
+    {
+      "sourceId": 17678,
+      "name": "لحاف قطيفة 240×260 طقم 3 قطع | ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d9%84%d8%ad%d9%81%d8%a9/%d9%84%d8%ad%d8%a7%d9%81-%d9%82%d8%b7%d9%8a%d9%81%d8%a9-240x260-%d8%b7%d9%82%d9%85-3-%d9%82%d8%b7%d8%b9-%d8%b1%d9%8a%d8%b4-%d9%86%d8%b9%d8%a7%d9%85/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 10,
+      "variationCount": 13
+    },
+    {
+      "sourceId": 17234,
+      "name": "طقم سرير قطن ستان 2026 | 4 قطع من ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d8%b7%d9%82%d9%85-%d8%b3%d8%b1%d9%8a%d8%b1/cotton-satin-bedding-set-4pcs/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 7,
+      "variationCount": 13
+    },
+    {
+      "sourceId": 17251,
+      "name": "كوفرتة سرير سوفت 5 قطع | ريش نعام 2026",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d8%a7%d8%aa/kovrta-sareer-soft-5-pieces/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 6,
+      "variationCount": 9
+    },
+    {
+      "sourceId": 17289,
+      "name": "دفاية بابلز كبير 2025 | دفء وفخامة لشتاء مريح",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%af%d9%81%d8%a7%d9%8a%d8%a7%d8%aa/dafaya-bablez/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 6,
+      "variationCount": 9
+    },
+    {
+      "sourceId": 17326,
+      "name": "كوفرتة اطفال كابتونيه قطن 6 قطع | ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d8%a7%d8%aa/kids-coverlet/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 7,
+      "variationCount": 15
+    },
+    {
+      "sourceId": 17343,
+      "name": "طقم سرير قطن كينج سايز 2026 | ريش نعام مصر",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d8%b7%d9%82%d9%85-%d8%b3%d8%b1%d9%8a%d8%b1/cotton-bedsheet/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 1,
+      "variationCount": 4
+    },
+    {
+      "sourceId": 17369,
+      "name": "بطانية فرو 3 قطع 2026 | من ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a8%d8%b7%d8%a7%d8%b7%d9%8a%d9%86/bataneya-faro-3-pieces/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 5,
+      "variationCount": 4
+    },
+    {
+      "sourceId": 17360,
+      "name": "بطانية فرو قطعة واحدة 2026 | ريش نعام للمفروشات",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a8%d8%b7%d8%a7%d8%b7%d9%8a%d9%86/winter-bedding/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 7,
+      "variationCount": 6
+    },
+    {
+      "sourceId": 17306,
+      "name": "طقم سرير استك قطن 100%",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d8%b7%d9%82%d9%85-%d8%b3%d8%b1%d9%8a%d8%b1/cotton-bedding-set/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 6,
+      "variationCount": 44
+    },
+    {
+      "sourceId": 17268,
+      "name": "علبة فوط قطن 4 قطع 60×120 &#8211; ريش نعام 2025",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%81%d9%88%d8%b7/cotton-towels-box-4pcs/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 6,
+      "variationCount": 10
+    },
+    {
+      "sourceId": 17225,
+      "name": "لحاف فرو فايبر سوفت حراري 2026 | 4 قطع 240×260",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d9%84%d8%ad%d9%81%d8%a9/lihaf-farw-fiber-soft-7arari/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 4,
+      "variationCount": 3
+    },
+    {
+      "sourceId": 17106,
+      "name": "دفاية شتوي قطيفة استيك 200×180",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%af%d9%81%d8%a7%d9%8a%d8%a7%d8%aa/winter-velvet-blanket-200x180/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 2,
+      "variationCount": 7
+    },
+    {
+      "sourceId": 17169,
+      "name": "بطانية قطيفة طبقتين 220×240",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a8%d8%b7%d8%a7%d8%b7%d9%8a%d9%86/velvet-blanket-double-layer-220x240/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 3,
+      "variationCount": 4
+    },
+    {
+      "sourceId": 17071,
+      "name": "دفاية استيك 4 قطع &#8211; مقاسات 160 و180",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%af%d9%81%d8%a7%d9%8a%d8%a7%d8%aa/dafaya-estik-4-pieces/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 6,
+      "variationCount": 28
+    },
+    {
+      "sourceId": 17062,
+      "name": "كوفرتة ساده مقلم 3 قطع &#8211; ريش نعام 2026",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d8%a7%d8%aa/kofrta-sadh-moqalm-3-pieces/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 4,
+      "variationCount": 4
+    },
+    {
+      "sourceId": 17032,
+      "name": "بشكير قطن 100% مقاس 70×140 &#8211; ريش نعام 2026",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%81%d9%88%d8%b7/%d9%81%d9%88%d8%b7%d8%a9/beshkir-cotton-100-70x140/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 4,
+      "variationCount": 5
+    },
+    {
+      "sourceId": 17033,
+      "name": "كوفرته كابتونيه مشجره 3 قطع | ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d8%a7%d8%aa/koverta-kabtonia-moshagara/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 5,
+      "variationCount": 11
+    },
+    {
+      "sourceId": 16771,
+      "name": "لحاف قطيفة فايبر سوبر سوفت 3 قطع &#8211; موديلات 2026",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d9%84%d8%ad%d9%81%d8%a9/%d9%84%d8%ad%d8%a7%d9%81-%d9%82%d8%b7%d9%8a%d9%81%d8%a9-%d9%81%d8%a7%d9%8a%d8%a8%d8%b1-%d8%b3%d9%88%d8%a8%d8%b1-%d8%b3%d9%88%d9%81%d8%aa-3-%d9%82%d8%b7%d8%b9-%d9%85%d9%88%d8%af%d9%8a%d9%84%d8%a7/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 7,
+      "variationCount": 12
+    },
+    {
+      "sourceId": 16736,
+      "name": "مفارش زفاف فاخرة &#8211; كولكشن 2026",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%85%d9%81%d8%a7%d8%b1%d8%b4-%d8%b2%d9%81%d8%a7%d9%81/%d9%85%d9%81%d8%a7%d8%b1%d8%b4-%d8%b2%d9%81%d8%a7%d9%81-%d9%81%d8%a7%d8%ae%d8%b1%d8%a9-%d9%83%d9%88%d9%84%d9%83%d8%b4%d9%86-2026/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 6,
+      "variationCount": 20
+    },
+    {
+      "sourceId": 16723,
+      "name": "كوفرتة قطيفة مشجر كولكشن 2026 – 3 قطع (250×230) تصنيع ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d8%a7%d8%aa/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d8%a9-%d9%82%d8%b7%d9%8a%d9%81%d8%a9-%d9%85%d8%b4%d8%ac%d8%b1-%d9%83%d9%88%d9%84%d9%83%d8%b4%d9%86-2026-3-%d9%82%d8%b7%d8%b9-250x230-%d8%aa%d8%b5%d9%86/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 4,
+      "variationCount": 10
+    },
+    {
+      "sourceId": 16713,
+      "name": "كوفرتة كرانيش قطن 100% من ريش نعام &#8211; 5 قطع بتصميم فخم ومريح للسرير الكبير",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d8%a7%d8%aa/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d8%a9-%d9%83%d8%b1%d8%a7%d9%86%d9%8a%d8%b4-%d9%82%d8%b7%d9%86-100-%d9%85%d9%86-%d8%b1%d9%8a%d8%b4-%d9%86%d8%b9%d8%a7%d9%85-5-%d9%82%d8%b7%d8%b9-%d8%a8%d8%aa%d8%b5/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 4,
+      "variationCount": 7
+    },
+    {
+      "sourceId": 16708,
+      "name": "كوفرتة قطن سوفت 5 قطع – طقم كوفرتة فاخر مع ملاية ومخدات بتصميم أنيق لغرف النوم",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d8%a7%d8%aa/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d8%a9-%d9%82%d8%b7%d9%86-%d8%b3%d9%88%d9%81%d8%aa-5-%d9%82%d8%b7%d8%b9-%d8%b7%d9%82%d9%85-%d9%83%d9%88%d9%81%d8%b1%d8%aa%d8%a9-%d9%81%d8%a7%d8%ae%d8%b1-%d9%85/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 5,
+      "variationCount": 3
+    },
+    {
+      "sourceId": 16563,
+      "name": "كوفرته شراشيب قطن — عملية وأنيقة",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d8%a7%d8%aa/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d9%87-%d8%b4%d8%b1%d8%a7%d8%b4%d9%8a%d8%a8-%d9%82%d8%b7%d9%86-%d8%b9%d9%85%d9%84%d9%8a%d8%a9-%d9%88%d8%a3%d9%86%d9%8a%d9%82%d8%a9/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 4,
+      "variationCount": 7
+    },
+    {
+      "sourceId": 16521,
+      "name": "طقم ملاية استيك مشجر",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d8%b7%d9%82%d9%85-%d8%b3%d8%b1%d9%8a%d8%b1/%d8%b7%d9%82%d9%85-%d9%85%d9%84%d8%a7%d9%8a%d8%a9-%d8%a7%d8%b3%d8%aa%d9%8a%d9%83-%d9%85%d8%b4%d8%ac%d8%b1/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 5,
+      "variationCount": 19
+    },
+    {
+      "sourceId": 16190,
+      "name": "دفايات سرير قطيفة",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%af%d9%81%d8%a7%d9%8a%d8%a7%d8%aa/%d8%af%d9%81%d8%a7%d9%8a%d8%a9-%d9%82%d8%b7%d9%8a%d9%81%d8%a9-%d8%aa%d9%82%d9%8a%d9%84%d8%a9/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 5,
+      "variationCount": 10
+    },
+    {
+      "sourceId": 15148,
+      "name": "مفرش سفرة مطرز استيراد 12 قطعة",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%85%d9%81%d8%a7%d8%b1%d8%b4-%d8%b3%d9%81%d8%b1%d8%a9/%d9%86%d9%8a%d8%b4-12-%d9%82/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 1,
+      "variationCount": 16
+    },
+    {
+      "sourceId": 15114,
+      "name": "كوفرتة قطيفة مودرن 3 قطع",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d8%a7%d8%aa/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d8%a9-%d9%82%d8%b7%d9%8a%d9%81%d8%a9-%d9%85%d9%88%d8%af%d8%b1%d9%86-3-%d9%82%d8%b7%d8%b9/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 1,
+      "variationCount": 15
+    },
+    {
+      "sourceId": 15104,
+      "name": "كوفرتة قطن شراشيب 3 قطع",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d8%a7%d8%aa/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d8%a9-%d9%82%d8%b7%d9%86-%d8%b4%d8%b1%d8%a7%d8%b4%d9%8a%d8%a8-3-%d9%82%d8%b7%d8%b9/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 1,
+      "variationCount": 4
+    },
+    {
+      "sourceId": 14696,
+      "name": "فوطة قطن 400 جرام – مقاس 60×120 سم – إنتاج ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%81%d9%88%d8%b7/%d9%81%d9%88%d8%b7%d8%a9-%d9%82%d8%b7%d9%86-400-%d8%ac%d8%b1%d8%a7%d9%85/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 1,
+      "variationCount": 25
+    },
+    {
+      "sourceId": 14671,
+      "name": "طقم فوط قطن 100% – 3 قطع – مقاس 60×120 سم",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%81%d9%88%d8%b7/%d8%b7%d9%82%d9%85-%d9%81%d9%88%d8%b7-%d9%82%d8%b7%d9%86-100/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 1,
+      "variationCount": 11
+    },
+    {
+      "sourceId": 14585,
+      "name": "كوفرتة سوفت بشراشيب – 3 قطع – 220×240 سم",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d8%a7%d8%aa/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d8%a9-%d8%b3%d9%88%d9%81%d8%aa-%d8%a8%d8%b4%d8%b1%d8%a7%d8%b4%d9%8a%d8%a8-3-%d9%82%d8%b7%d8%b9-220x240-%d8%b3%d9%85-2/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 1,
+      "variationCount": 7
+    },
+    {
+      "sourceId": 14542,
+      "name": "كوفرتة تريكو تركي قطعة واحدة – 220×240 سم",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d8%a7%d8%aa/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d8%a9-%d8%aa%d8%b1%d9%8a%d9%83%d9%88-%d8%aa%d8%b1%d9%83%d9%8a-%d9%82%d8%b7%d8%b9%d8%a9-%d9%88%d8%a7%d8%ad%d8%af%d8%a9-220x240-%d8%b3%d9%85/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 1,
+      "variationCount": 3
+    },
+    {
+      "sourceId": 13211,
+      "name": "مفرش بطانية مع طقم سرير قطن – 6 قطع",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d8%a7%d8%aa/%d9%85%d9%81%d8%b1%d8%b4-%d8%a8%d8%b7%d8%a7%d9%86%d9%8a%d8%a9-%d9%85%d8%b9-%d8%b7%d9%82%d9%85-%d8%b3%d8%b1%d9%8a%d8%b1-%d9%82%d8%b7%d9%86-6-%d9%82%d8%b7%d8%b9/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 1,
+      "variationCount": 2
+    },
+    {
+      "sourceId": 13191,
+      "name": "مفرش بطانية فرو – 3 قطع",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a8%d8%b7%d8%a7%d8%b7%d9%8a%d9%86/%d9%85%d9%81%d8%b1%d8%b4-%d8%a8%d8%b7%d8%a7%d9%86%d9%8a%d8%a9-%d9%81%d8%b1%d9%88-3-%d9%82%d8%b7%d8%b9-2/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 1,
+      "variationCount": 5
+    },
+    {
+      "sourceId": 13180,
+      "name": "مفرش بطانية فرو – 4 قطع",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a8%d8%b7%d8%a7%d8%b7%d9%8a%d9%86/%d9%85%d9%81%d8%b1%d8%b4-%d8%a8%d8%b7%d8%a7%d9%86%d9%8a%d8%a9-%d9%81%d8%b1%d9%88-4-%d9%82%d8%b7%d8%b9/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 1,
+      "variationCount": 5
+    },
+    {
+      "sourceId": 13174,
+      "name": "مفرش بطانية فرو – 3 قطع",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a8%d8%b7%d8%a7%d8%b7%d9%8a%d9%86/%d9%85%d9%81%d8%b1%d8%b4-%d8%a8%d8%b7%d8%a7%d9%86%d9%8a%d8%a9-%d9%81%d8%b1%d9%88-3-%d9%82%d8%b7%d8%b9/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 1,
+      "variationCount": 5
+    },
+    {
+      "sourceId": 13156,
+      "name": "دفاية قطيفه – قطعه",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%af%d9%81%d8%a7%d9%8a%d8%a7%d8%aa/%d8%af%d9%81%d8%a7%d9%8a%d8%a9-%d9%82%d8%b7%d9%8a%d9%81%d9%87-%d9%82%d8%b7%d8%b9%d9%87-3/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 1,
+      "variationCount": 8
+    },
+    {
+      "sourceId": 13065,
+      "name": "مفرش طاولة مستطيلة شيك &#8211; قطعة واحدة",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%85%d9%81%d8%a7%d8%b1%d8%b4-%d8%b3%d9%81%d8%b1%d8%a9/%d9%85%d9%81%d8%b1%d8%b4-%d8%b3%d9%81%d8%b1%d8%a9-%d8%b4%d9%8a%d9%83-%d9%82%d8%b7%d8%b9%d8%a9-%d9%88%d8%a7%d8%ad%d8%af%d8%a9/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 1,
+      "variationCount": 3
+    },
+    {
+      "sourceId": 13047,
+      "name": "دفايات سرير اطفال من ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%af%d9%81%d8%a7%d9%8a%d8%a7%d8%aa/%d8%af%d9%81%d8%a7%d9%8a%d8%a9-%d8%a3%d8%b7%d9%81%d8%a7%d9%84-%d9%82%d8%b7%d8%b9%d9%87/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 1,
+      "variationCount": 2
+    },
+    {
+      "sourceId": 12966,
+      "name": "مفرش سفرة تركي مطرز فاخر – 16 قطعة",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%85%d9%81%d8%a7%d8%b1%d8%b4-%d8%b3%d9%81%d8%b1%d8%a9/%d9%85%d9%81%d8%b1%d8%b4-%d8%b3%d9%81%d8%b1%d8%a9-%d8%aa%d8%b1%d9%83%d9%8a-%d9%85%d8%b7%d8%b1%d8%b2-%d9%81%d8%a7%d8%ae%d8%b1-16-%d9%82%d8%b7%d8%b9%d8%a9/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 1,
+      "variationCount": 20
+    },
+    {
+      "sourceId": 12923,
+      "name": "باكدج لحاف أطفال 6 قطع – Double Face مع فايبر سوفت",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d9%84%d8%ad%d9%81%d8%a9/%d8%a8%d8%a7%d9%83%d8%af%d8%ac-%d9%84%d8%ad%d8%a7%d9%81-%d8%a3%d8%b7%d9%81%d8%a7%d9%84-6-%d9%82%d8%b7%d8%b9-double-face-%d9%85%d8%b9-%d9%81%d8%a7%d9%8a%d8%a8%d8%b1-%d8%b3%d9%88%d9%81%d8%aa/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 1,
+      "variationCount": 13
+    },
+    {
+      "sourceId": 12071,
+      "name": "لحاف كبير",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d9%84%d8%ad%d9%81%d8%a9/%d9%84%d8%ad%d8%a7%d9%81-%d9%83%d8%a8%d9%8a%d8%b1-3/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 1,
+      "variationCount": 18
+    },
+    {
+      "sourceId": 10815,
+      "name": "لحاف قطيفة وش فرو شبابي – 4 قطع",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d9%84%d8%ad%d9%81%d8%a9/%d9%84%d8%ad%d8%a7%d9%81-%d9%82%d8%b7%d9%8a%d9%81%d8%a9-%d9%88%d8%b4-%d9%81%d8%b1%d9%88-%d8%b4%d8%a8%d8%a7%d8%a8%d9%8a-4-%d9%82%d8%b7%d8%b9/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 3,
+      "variationCount": 6
+    },
+    {
+      "sourceId": 10814,
+      "name": "لحاف قطيفة فاخر – 3 قطع",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d9%84%d8%ad%d9%81%d8%a9/%d9%84%d8%ad%d8%a7%d9%81-%d9%82%d8%b7%d9%8a%d9%81%d8%a9-%d9%81%d8%a7%d8%ae%d8%b1-3-%d9%82%d8%b7%d8%b9/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 2,
+      "variationCount": 6
+    },
+    {
+      "sourceId": 10782,
+      "name": "مفرش سفرة رانر جوبير – قطعة واحدة",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%85%d9%81%d8%a7%d8%b1%d8%b4-%d8%b3%d9%81%d8%b1%d8%a9/%d9%85%d9%81%d8%b1%d8%b4-%d8%b3%d9%81%d8%b1%d8%a9-%d8%b1%d8%a7%d9%86%d8%b1-%d8%ac%d9%88%d8%a8%d9%8a%d8%b1-%d9%82%d8%b7%d8%b9%d8%a9-%d9%88%d8%a7%d8%ad%d8%af%d8%a9/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 1,
+      "variationCount": 9
+    },
+    {
+      "sourceId": 10780,
+      "name": "طقم سرير مطرز – 4 قطع",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d8%b7%d9%82%d9%85-%d8%b3%d8%b1%d9%8a%d8%b1/%d8%b7%d9%82%d9%85-%d8%b3%d8%b1%d9%8a%d8%b1-%d9%85%d8%b7%d8%b1%d8%b2-4-%d9%82%d8%b7%d8%b9/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 2,
+      "variationCount": 9
+    },
+    {
+      "sourceId": 10666,
+      "name": "لحاف فرو فاخر – 3 قطع بخامة دافئة وكثيفة",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d9%84%d8%ad%d9%81%d8%a9/%d9%84%d8%ad%d8%a7%d9%81-%d9%81%d8%b1%d9%88-%d9%81%d8%a7%d8%ae%d8%b1-3-%d9%82%d8%b7%d8%b9-%d8%a8%d8%ae%d8%a7%d9%85%d8%a9-%d8%af%d8%a7%d9%81%d8%a6%d8%a9-%d9%88%d9%83%d8%ab%d9%8a%d9%81%d8%a9/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 4,
+      "variationCount": 3
+    },
+    {
+      "sourceId": 10483,
+      "name": "لحاف أطفال دبل فيس فايبر سوفت – 6 قطع",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d9%84%d8%ad%d9%81%d8%a9/%d9%84%d8%ad%d8%a7%d9%81-%d8%a3%d8%b7%d9%81%d8%a7%d9%84-%d8%af%d8%a8%d9%84-%d9%81%d9%8a%d8%b3-%d9%81%d8%a7%d9%8a%d8%a8%d8%b1-%d8%b3%d9%88%d9%81%d8%aa-6-%d9%82%d8%b7%d8%b9/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 2,
+      "variationCount": 10
+    },
+    {
+      "sourceId": 10452,
+      "name": "كفر لحاف فرو – قطعة واحدة لتجديد اللحاف وحمايته",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d9%84%d8%ad%d9%81%d8%a9/%d9%83%d9%81%d8%b1-%d9%84%d8%ad%d8%a7%d9%81-%d9%81%d8%b1%d9%88-%d9%82%d8%b7%d8%b9%d8%a9-%d9%88%d8%a7%d8%ad%d8%af%d8%a9-%d9%84%d8%aa%d8%ac%d8%af%d9%8a%d8%af-%d8%a7%d9%84%d9%84%d8%ad%d8%a7/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 3,
+      "variationCount": 4
+    },
+    {
+      "sourceId": 10421,
+      "name": "لحاف فرو وقطيفة دبل فيس – كبير وأطفال",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d9%84%d8%ad%d9%81%d8%a9/double-face-fur-velvet-comforter/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 3,
+      "variationCount": 7
+    },
+    {
+      "sourceId": 6336,
+      "name": "فوط أطفال قطن 100% – طقم 3 قطع – مقاس 40×80 سم",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%81%d9%88%d8%b7/%d9%81%d9%88%d8%b7-%d8%a3%d8%b7%d9%81%d8%a7%d9%84-%d9%82%d8%b7%d9%86-100-%d8%b7%d9%82%d9%85-3-%d9%82%d8%b7%d8%b9-%d9%85%d9%82%d8%a7%d8%b3-40x80-%d8%b3%d9%85/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 1,
+      "variationCount": 9
+    },
+    {
+      "sourceId": 6023,
+      "name": "طقم كوفرته كابتونيه مع ملاية – 4 قطع",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d8%a7%d8%aa/%d8%b7%d9%82%d9%85-%d9%83%d9%88%d9%81%d8%b1%d8%aa%d9%87-%d9%83%d8%a7%d8%a8%d8%aa%d9%88%d9%86%d9%8a%d9%87-%d9%85%d8%b9-%d9%85%d9%84%d8%a7%d9%8a%d8%a9-4-%d9%82%d8%b7%d8%b9/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 1,
+      "variationCount": 11
+    },
+    {
+      "sourceId": 5844,
+      "name": "طقم السرير مطرز من ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d8%a3%d8%b7%d9%82%d9%85-%d8%b3%d8%b1%d9%8a%d8%b1/%d8%b7%d9%82%d9%85-%d8%a7%d9%84%d8%b3%d8%b1%d9%8a%d8%b1-%d9%85%d8%b7%d8%b1%d8%b2-%d9%85%d9%86-%d8%b1%d9%8a%d8%b4-%d9%86%d8%b9%d8%a7%d9%85/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 3,
+      "variationCount": 19
+    },
+    {
+      "sourceId": 5828,
+      "name": "كوفرته كابتونية بطقم سرير قطن 100% حصرية من ريش نعام",
+      "permalink": "https://www.reeshn3am.com/المتجر/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d8%a7%d8%aa/%d9%83%d9%88%d9%81%d8%b1%d8%aa%d9%87-%d9%83%d8%a7%d8%a8%d8%aa%d9%88%d9%86%d9%8a%d8%a9-%d8%a8%d8%b7%d9%82%d9%85-%d8%b3%d8%b1%d9%8a%d8%b1-%d9%82%d8%b7%d9%86-100-%d8%ad%d8%b5%d8%b1%d9%8a%d8%a9-%d9%85/",
+      "reason": "WATERMARKED_SOURCE_IMAGES (Contains baked-in Reesh Naam feather / REESHN3AM.COM / @reesh.n3am watermark)",
+      "imageCount": 3,
+      "variationCount": 5
+    }
+  ]
+}
