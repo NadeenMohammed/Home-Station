@@ -366,9 +366,18 @@ export const translations = {
 } as const;
 
 export function getLocalizedText(
-  records: Array<{ locale: string; name?: string; description?: string | null; shortDescription?: string | null; fullDescription?: string | null; specifications?: string | null }> | undefined,
+  records: Array<{
+    locale: string;
+    name?: string;
+    description?: string | null;
+    shortDescription?: string | null;
+    fullDescription?: string | null;
+    specifications?: string | null;
+    seoTitle?: string | null;
+    seoDescription?: string | null;
+  }> | undefined,
   locale: Locale,
-  field: 'name' | 'description' | 'shortDescription' | 'fullDescription' | 'specifications' = 'name'
+  field: 'name' | 'description' | 'shortDescription' | 'fullDescription' | 'specifications' | 'seoTitle' | 'seoDescription' = 'name'
 ): string {
   if (!records || records.length === 0) return '';
   const match = records.find((r) => r.locale === locale) || records.find((r) => r.locale === 'en') || records[0];

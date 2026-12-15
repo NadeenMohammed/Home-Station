@@ -8,6 +8,7 @@ import { CartProvider } from './contexts/CartContext';
 import { WishlistProvider } from './contexts/WishlistContext';
 import { StoreLayout } from './layouts/StoreLayout';
 import { AdminLayout } from './layouts/AdminLayout';
+import { PageTitleManager } from './components/common/PageTitleManager';
 
 const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })));
 const CategoriesPage = lazy(() =>
@@ -140,6 +141,7 @@ export function App() {
             <CartProvider>
               <WishlistProvider>
                 <BrowserRouter>
+                  <PageTitleManager />
                   <ScrollToTop />
                   <Suspense fallback={<PageLoader />}>
                     <Routes>

@@ -66,7 +66,9 @@ export function ProductDetailPage() {
   useEffect(() => {
     if (!product) return;
     const pName = getLocalizedText(product.translations, locale, 'name');
-    const seoTitle = getLocalizedText(product.translations, locale, 'seoTitle') || `${pName} | Home Station`;
+    const seoTitle =
+      getLocalizedText(product.translations, locale, 'seoTitle') ||
+      `${pName} | ${locale === 'ar' ? 'هوم ستيشن' : 'Home Station'}`;
     const seoDesc = getLocalizedText(product.translations, locale, 'seoDescription') || getLocalizedText(product.translations, locale, 'shortDescription');
     document.title = seoTitle;
     const metaDesc = document.querySelector('meta[name="description"]');

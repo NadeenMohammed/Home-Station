@@ -64,6 +64,11 @@ export function AccountPage({ defaultMode = 'login' }: AccountPageProps) {
           : locale === 'ar'
             ? 'إنشاء حساب | هوم ستيشن'
             : 'Create Account | Home Station';
+    } else if (user.name) {
+      document.title =
+        locale === 'ar'
+          ? `${user.name} | حسابي - هوم ستيشن`
+          : `${user.name} | My Account - Home Station`;
     }
   }, [mode, locale, user]);
 
