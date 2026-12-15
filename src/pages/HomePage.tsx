@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
   Award,
+  ChevronLeft,
   ChevronRight,
   ExternalLink,
   Facebook,
@@ -32,6 +33,7 @@ export function HomePage() {
   const [submittingNewsletter, setSubmittingNewsletter] = useState(false);
   const [heroIdx, setHeroIdx] = useState(0);
   const [curatedTab, setCuratedTab] = useState<'bestsellers' | 'new'>('bestsellers');
+  const reviewsSliderRef = useRef<HTMLDivElement | null>(null);
 
   const { data: catData } = useQuery({
     queryKey: ['categories'],
@@ -91,7 +93,7 @@ export function HomePage() {
   const categories = catData?.categories || [];
   const products = prodData?.products || [];
   const banners = cmsData?.banners || [];
-  const verifiedReviews = (reviewsData?.reviews || []).slice(0, 3);
+  const verifiedReviews = reviewsData?.reviews || [];
 
   const heroBanner = banners.find((b) => b.placement === 'HERO' && b.isActive);
   const promoBanner = banners.find((b) => b.placement === 'PROMO_MID' && b.isActive);
@@ -755,26 +757,62 @@ export function HomePage() {
                 {t.home.testimonialsTitle}
               </h2>
             </div>
-            <a
-              href="https://www.facebook.com/homestat1on/reviews"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#101D46] hover:bg-[#091338] text-white text-xs sm:text-sm font-semibold transition-colors w-fit"
-            >
-              <Facebook className="w-4 h-4 text-[#D9A12E]" />
-              <span>{isAr ? 'شاهد آراء عملائنا على فيسبوك' : 'See What Our Customers Say'}</span>
-              <ExternalLink className="w-3.5 h-3.5 opacity-80" />
-            </a>
+            <div className="flex items-center gap-3">
+              {verifiedReviews.length > 1 && (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      reviewsSliderRef.current?.scrollBy({
+                        left: isAr ? 380 : -380,
+                        behavior: 'smooth',
+                      })
+                    }
+                    aria-label={isAr ? 'التقييم السابق' : 'Previous reviews'}
+                    className="w-9 h-9 rounded-lg bg-[#F8F6F1] border border-[#C8B79E]/70 text-[#101D46] hover:bg-[#101D46] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      reviewsSliderRef.current?.scrollBy({
+                        left: isAr ? -380 : 380,
+                        behavior: 'smooth',
+                      })
+                    }
+                    aria-label={isAr ? 'التقييم التالي' : 'Next reviews'}
+                    className="w-9 h-9 rounded-lg bg-[#F8F6F1] border border-[#C8B79E]/70 text-[#101D46] hover:bg-[#101D46] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <ChevronRight className="w-4 h-4 rtl:rotate-180" />
+                  </button>
+                </div>
+              )}
+              <a
+                href="https://www.facebook.com/homestat1on/reviews"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#101D46] hover:bg-[#091338] text-white text-xs sm:text-sm font-semibold transition-colors w-fit"
+              >
+                <Facebook className="w-4 h-4 text-[#D9A12E]" />
+                <span>{isAr ? 'شاهد آراء عملائنا على فيسبوك' : 'See What Our Customers Say'}</span>
+                <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+              </a>
+            </div>
           </div>
 
           {verifiedReviews.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div
+              ref={reviewsSliderRef}
+              className="flex gap-5 overflow-x-auto scroll-smooth snap-x snap-mandatory no-scrollbar pb-2"
+            >
               {verifiedReviews.map((rev) => {
                 const isFb = rev.source === 'FACEBOOK';
+                const cleanComment = rev.comment.replace(/^"+|"+$/g, '').trim();
                 return (
                   <div
                     key={rev.id}
-                    className="bg-[#F8F6F1] rounded-xl p-6 border border-[#E9E1D4] flex flex-col justify-between gap-4"
+                    className="shrink-0 w-[86%] sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.833rem)] snap-start bg-[#F8F6F1] rounded-xl p-6 border border-[#E9E1D4] flex flex-col justify-between gap-4"
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2">
@@ -802,7 +840,7 @@ export function HomePage() {
                           </a>
                         )}
                       </div>
-                      <p className="text-sm text-[#292929]/85 leading-relaxed">"{rev.comment}"</p>
+                      <p className="text-sm text-[#292929]/85 leading-relaxed">"{cleanComment}"</p>
                     </div>
                     <div className="pt-3 border-t border-[#E9E1D4] flex items-center justify-between gap-2 text-xs">
                       <div>
