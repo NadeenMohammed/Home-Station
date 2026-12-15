@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { z } from 'zod';
 import { prisma } from '../_lib/prisma.js';
 import { getAuthUser, hasRole, logAdminActivity } from '../_lib/auth.js';
+import { sendContactEmails } from '../_lib/email.js';
 import {
   ok,
   created,
@@ -33,18 +34,49 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return badRequest(res, 'Please complete all required fields', parsed.error.flatten());
       }
       const d = parsed.data;
+      const emailNorm = d.email.trim().toLowerCase();
+      const subjectTrim = d.subject.trim();
+      const messageTrim = d.message.trim();
+
+      // Prevent duplicate submissions within 2 minutes
+      const twoMinutesAgo = new Date(Date.now() - 2 * 60_000);
+      const duplicate = await prisma.contactMessage.findFirst({
+        where: {
+          email: emailNorm,
+          subject: subjectTrim,
+          message: messageTrim,
+          createdAt: { gte: twoMinutesAgo },
+        },
+      });
+      if (duplicate) {
+        return ok(res, { message: duplicate, duplicate: true });
+      }
+
       const msg = await prisma.contactMessage.create({
         data: {
           fullName: d.fullName.trim(),
-          email: d.email.trim().toLowerCase(),
+          email: emailNorm,
           phone: d.phone?.trim() || null,
           orderNumber: d.orderNumber?.trim() || null,
-          subject: d.subject.trim(),
-          message: d.message.trim(),
+          subject: subjectTrim,
+          message: messageTrim,
           status: 'NEW',
         },
       });
-      return created(res, { message: msg });
+
+      const emailResult = await sendContactEmails({
+        fullName: msg.fullName,
+        email: msg.email,
+        phone: msg.phone,
+        orderNumber: msg.orderNumber,
+        subject: msg.subject,
+        message: msg.message,
+      });
+
+      return created(res, {
+        message: msg,
+        emailDelivered: emailResult.adminResult.sent,
+      });
     } catch (err) {
       return serverError(res, err);
     }

@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../../_lib/prisma.js';
 import { getAuthUser, hasRole, logAdminActivity } from '../../_lib/auth.js';
+import { sendOrderStatusEmail, type OrderEmailPayload } from '../../_lib/email.js';
 import {
   ok,
   badRequest,
@@ -133,6 +134,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       id,
       `${existing.status} -> ${status}`
     );
+
+    if (updated && existing.status !== status) {
+      try {
+        await sendOrderStatusEmail(updated as OrderEmailPayload);
+      } catch (emailErr) {
+        console.error('[Order Status Email Error]', emailErr);
+      }
+    }
 
     return ok(res, { order: updated });
   } catch (err) {

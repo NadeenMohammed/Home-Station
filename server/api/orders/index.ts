@@ -3,6 +3,7 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from '../_lib/prisma.js';
 import { getAuthUser, hasRole } from '../_lib/auth.js';
 import { resolveCart } from '../cart/index.js';
+import { sendOrderEmails, type OrderEmailPayload } from '../_lib/email.js';
 import {
   ok,
   created,
@@ -355,6 +356,12 @@ async function handleCreateOrder(req: VercelRequest, res: VercelResponse) {
           email: data.customerEmail?.trim().toLowerCase() || null,
         },
       });
+    }
+
+    try {
+      await sendOrderEmails(createdOrder as OrderEmailPayload);
+    } catch (emailErr) {
+      console.error('[Order Email Error]', emailErr);
     }
 
     return created(res, { order: createdOrder });

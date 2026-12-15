@@ -107,6 +107,39 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return ok(res, { banner });
       }
 
+      if (type === 'instagram_gallery' && Array.isArray(req.body.items)) {
+        const items = req.body.items as Array<{
+          titleEn?: string;
+          ctaLink?: string;
+          imageUrl?: string;
+        }>;
+        const validItems = items
+          .filter((it) => it && typeof it.imageUrl === 'string' && it.imageUrl.trim().length > 0)
+          .slice(0, 8);
+
+        await prisma.$transaction([
+          prisma.banner.deleteMany({ where: { placement: 'INSTAGRAM' } }),
+          ...(validItems.length > 0
+            ? [
+                prisma.banner.createMany({
+                  data: validItems.map((it, idx) => ({
+                    placement: 'INSTAGRAM',
+                    titleEn: (it.titleEn || `Home Station ${idx + 1}`).trim(),
+                    titleAr: (it.titleEn || `هوم ستيشن ${idx + 1}`).trim(),
+                    ctaLink: (it.ctaLink || 'https://www.instagram.com/home.station23').trim(),
+                    imageUrl: (it.imageUrl || '').trim(),
+                    sortOrder: idx,
+                    isActive: true,
+                  })),
+                }),
+              ]
+            : []),
+        ]);
+
+        await logAdminActivity(req, user.id, 'UPDATE_INSTAGRAM_GALLERY', 'BANNER', null, `${validItems.length} photos`);
+        return ok(res, { success: true, count: validItems.length });
+      }
+
       if (type === 'shipping_zone') {
         const z = req.body;
         if (!z.governorate || z.baseFee === undefined) {

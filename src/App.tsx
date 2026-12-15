@@ -37,8 +37,20 @@ const AboutPage = lazy(() => import('./pages/InfoPages').then((m) => ({ default:
 const ContactPage = lazy(() =>
   import('./pages/InfoPages').then((m) => ({ default: m.ContactPage }))
 );
-const PolicyPage = lazy(() =>
-  import('./pages/InfoPages').then((m) => ({ default: m.PolicyPage }))
+const FaqPage = lazy(() =>
+  import('./pages/CustomerCarePages').then((m) => ({ default: m.FaqPage }))
+);
+const ShippingPolicyPage = lazy(() =>
+  import('./pages/CustomerCarePages').then((m) => ({ default: m.ShippingPolicyPage }))
+);
+const ReturnPolicyPage = lazy(() =>
+  import('./pages/CustomerCarePages').then((m) => ({ default: m.ReturnPolicyPage }))
+);
+const PrivacyPolicyPage = lazy(() =>
+  import('./pages/CustomerCarePages').then((m) => ({ default: m.PrivacyPolicyPage }))
+);
+const TermsPage = lazy(() =>
+  import('./pages/CustomerCarePages').then((m) => ({ default: m.TermsPage }))
 );
 
 // Admin Pages
@@ -148,85 +160,11 @@ export function App() {
                         <Route path="/account" element={<AccountPage />} />
                         <Route path="/about" element={<AboutPage />} />
                         <Route path="/contact" element={<ContactPage />} />
-                        <Route
-                          path="/faq"
-                          element={
-                            <PolicyPage
-                              titleEn="Frequently Asked Questions"
-                              titleAr="الأسئلة الشائعة"
-                              bodyEn={[
-                                'Q: Are your bed sheets 100% Egyptian cotton? Yes, our luxury collections are woven from long-staple Egyptian cotton.',
-                                'Q: How long does delivery take? 1-2 business days in Cairo & Giza, and 2-5 business days across other governorates.',
-                                'Q: Can I pay on delivery? Yes, Cash on Delivery (COD) and Bank Transfer are available.',
-                              ]}
-                              bodyAr={[
-                                'س: هل الملايات قطن مصري 100%؟ نعم، مجموعاتنا الفاخرة منسوجة من القطن المصري طويل التيلة.',
-                                'س: كم تستغرق مدة التوصيل؟ من 1-2 يوم عمل في القاهرة والجيزة، و2-5 أيام لباقي المحافظات.',
-                                'س: هل يتوفر الدفع عند الاستلام؟ نعم، يتوفر الدفع عند الاستلام والتحويل البنكي.',
-                              ]}
-                            />
-                          }
-                        />
-                        <Route
-                          path="/shipping-policy"
-                          element={
-                            <PolicyPage
-                              titleEn="Shipping Policy"
-                              titleAr="سياسة الشحن والتوصيل"
-                              bodyEn={[
-                                'Orders are processed within 24 hours. Cairo & Giza deliveries arrive in 1-2 business days (65 EGP). Free shipping applies on orders above 3,000 EGP.',
-                              ]}
-                              bodyAr={[
-                                'يتم تجهيز الطلبات خلال 24 ساعة. التوصيل داخل القاهرة والجيزة خلال 1-2 يوم عمل (65 ج.م)، والشحن مجاني للطلبات فوق 3,000 ج.م.',
-                              ]}
-                            />
-                          }
-                        />
-                        <Route
-                          path="/return-policy"
-                          element={
-                            <PolicyPage
-                              titleEn="Return & Refund Policy"
-                              titleAr="سياسة الاسترجاع والاستبدال"
-                              bodyEn={[
-                                'You may exchange or return unused items in original packaging within 14 days of delivery. Contact us on WhatsApp at 01098336319.',
-                              ]}
-                              bodyAr={[
-                                'يمكنك استبدال أو استرجاع المنتجات غير المستخدمة بحالتها وتغليفها الأصلي خلال 14 يوماً من الاستلام عبر واتساب 01098336319.',
-                              ]}
-                            />
-                          }
-                        />
-                        <Route
-                          path="/privacy-policy"
-                          element={
-                            <PolicyPage
-                              titleEn="Privacy Policy"
-                              titleAr="سياسة الخصوصية"
-                              bodyEn={[
-                                'Home Station respects your privacy and uses your contact and delivery details solely to fulfill your orders and improve your shopping experience.',
-                              ]}
-                              bodyAr={[
-                                'تحترم هوم ستيشن خصوصيتك وتستخدم بيانات الاتصال والتوصيل فقط لتنفيذ طلباتك وتحسين تجربتك.',
-                              ]}
-                            />
-                          }
-                        />
-                        <Route
-                          path="/terms"
-                          element={
-                            <PolicyPage
-                              titleEn="Terms & Conditions"
-                              titleAr="الشروط والأحكام"
-                              bodyEn={[
-                                'All prices are listed in Egyptian Pounds (EGP). Orders are subject to stock availability and confirmation.',
-                              ]}
-                              bodyAr={[
-                                'جميع الأسعار بالجنيه المصري وتخضع الطلبات لتوافر المخزون والتأكيد.',
-                              ]}
-                            />
-                          }
-                        />
+                        <Route path="/faq" element={<FaqPage />} />
+                        <Route path="/shipping-policy" element={<ShippingPolicyPage />} />
+                        <Route path="/return-policy" element={<ReturnPolicyPage />} />
+                        <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+                        <Route path="/terms" element={<TermsPage />} />
                       </Route>
 
                       {/* Admin Dashboard */}

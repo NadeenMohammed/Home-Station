@@ -29,6 +29,15 @@ export function AdminContentPage() {
   const [imageUrl, setImageUrl] = useState('/images/hero-bedroom.jpg');
   const [ctaLink, setCtaLink] = useState('/shop');
 
+  const defaultIgSlots = [
+    { titleEn: 'Morning Linen', ctaLink: 'https://www.instagram.com/home.station23', imageUrl: '/images/hero-bedroom.jpg' },
+    { titleEn: 'Egyptian Cotton', ctaLink: 'https://www.instagram.com/home.station23', imageUrl: '/images/products/bedsheet-set.jpg' },
+    { titleEn: 'Gold Piped Duvet', ctaLink: 'https://www.instagram.com/home.station23', imageUrl: '/images/products/duvet-set.jpg' },
+    { titleEn: 'Spa Collection', ctaLink: 'https://www.instagram.com/home.station23', imageUrl: '/images/products/towels-bathrobe.jpg' },
+  ];
+  const [igSlots, setIgSlots] = useState(defaultIgSlots);
+  const [savingIg, setSavingIg] = useState(false);
+
   const [seo, setSeo] = useState<Record<string, string>>({
     home_seo_title_en: '',
     home_seo_title_ar: '',
@@ -59,6 +68,40 @@ export function AdminContentPage() {
       }));
     }
   }, [data]);
+
+  useEffect(() => {
+    const existingIg = (data?.banners || []).filter((b) => b.placement === 'INSTAGRAM');
+    if (existingIg.length > 0) {
+      setIgSlots(
+        [0, 1, 2, 3].map((idx) => ({
+          titleEn: existingIg[idx]?.titleEn || defaultIgSlots[idx].titleEn,
+          ctaLink: existingIg[idx]?.ctaLink || 'https://www.instagram.com/home.station23',
+          imageUrl: existingIg[idx]?.imageUrl || defaultIgSlots[idx].imageUrl,
+        }))
+      );
+    }
+  }, [data]);
+
+  const handleSaveInstagramGallery = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingIg(true);
+    try {
+      await apiFetch('/api/cms', {
+        method: 'PUT',
+        body: JSON.stringify({ type: 'instagram_gallery', items: igSlots }),
+      });
+      showToast(
+        locale === 'ar' ? 'تم حفظ صور معرض إنستجرام بنجاح' : 'Instagram gallery updated!',
+        'success'
+      );
+      qc.invalidateQueries({ queryKey: ['admin-cms'] });
+      qc.invalidateQueries({ queryKey: ['cms-home'] });
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to save gallery', 'error');
+    } finally {
+      setSavingIg(false);
+    }
+  };
 
   const handleSaveSeo = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -111,6 +154,62 @@ export function AdminContentPage() {
   return (
     <div className="space-y-8">
       <h1 className="text-2xl font-extrabold text-[#0D1B4C]">{t.admin.content}</h1>
+
+      {/* Instagram Gallery Manager (@home.station23) */}
+      <form onSubmit={handleSaveInstagramGallery} className="bg-white rounded-2xl p-6 border border-[#C8B79E]/35 shadow-sm space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-bold text-base text-[#0D1B4C]">
+              {locale === 'ar' ? 'معرض صور إنستجرام (@home.station23)' : 'Instagram Gallery (@home.station23 — 4 Photos)'}
+            </h2>
+            <p className="text-xs text-neutral-500 mt-0.5">
+              {locale === 'ar'
+                ? 'ارفع أو اختر 4 صور تظهر في قسم Follow @home.station23 بالصفحة الرئيسية.'
+                : 'Upload or select the 4 photos displayed in the Follow @home.station23 section on the homepage.'}
+            </p>
+          </div>
+          <button
+            type="submit"
+            disabled={savingIg}
+            className="px-5 py-2.5 rounded-xl bg-[#0D1B4C] text-white font-bold text-xs sm:text-sm cursor-pointer disabled:opacity-60"
+          >
+            {savingIg ? (locale === 'ar' ? 'جاري الحفظ...' : 'Saving...') : locale === 'ar' ? 'حفظ معرض الصور' : 'Save Instagram Gallery'}
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {igSlots.map((slot, idx) => (
+            <div key={idx} className="p-3.5 rounded-2xl bg-[#F8F5EF] border border-[#C8B79E]/40 space-y-3">
+              <p className="text-xs font-extrabold text-[#0D1B4C]">
+                {locale === 'ar' ? `صورة ${idx + 1}` : `Photo ${idx + 1}`}
+              </p>
+              <MediaPickerField
+                label={locale === 'ar' ? 'الصورة' : 'Image'}
+                value={slot.imageUrl}
+                onChange={(url) =>
+                  setIgSlots((prev) => prev.map((s, i) => (i === idx ? { ...s, imageUrl: url } : s)))
+                }
+              />
+              <input
+                value={slot.titleEn}
+                onChange={(e) =>
+                  setIgSlots((prev) => prev.map((s, i) => (i === idx ? { ...s, titleEn: e.target.value } : s)))
+                }
+                placeholder="Caption / Alt"
+                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E] text-xs"
+              />
+              <input
+                value={slot.ctaLink}
+                onChange={(e) =>
+                  setIgSlots((prev) => prev.map((s, i) => (i === idx ? { ...s, ctaLink: e.target.value } : s)))
+                }
+                placeholder="Instagram Post URL"
+                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E] text-xs"
+              />
+            </div>
+          ))}
+        </div>
+      </form>
 
       <form onSubmit={handleAddBanner} className="bg-white rounded-2xl p-6 border border-[#C8B79E]/35 shadow-sm space-y-4">
         <h2 className="font-bold text-base text-[#0D1B4C]">Add / Update Banner</h2>
