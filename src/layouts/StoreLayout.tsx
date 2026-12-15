@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Link, Outlet, useNavigate } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -34,13 +34,50 @@ export function StoreLayout() {
   const { items: wishlistItems } = useWishlist();
   const { user, isAdmin } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const headerRef = useRef<HTMLElement | null>(null);
 
+  const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileShopOpen, setMobileShopOpen] = useState(false);
   const [mobileCareOpen, setMobileCareOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [megaMenuOpen, setMegaMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMegaMenuOpen(false);
+        setSearchOpen(false);
+        setMobileMenuOpen(false);
+      }
+    };
+    const onMouseDown = (e: MouseEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setMegaMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('mousedown', onMouseDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onMouseDown);
+    };
+  }, []);
+
+  useEffect(() => {
+    setMegaMenuOpen(false);
+    setSearchOpen(false);
+    setMobileMenuOpen(false);
+  }, [location.pathname, location.search]);
 
   useEffect(() => {
     document.body.style.overflow = mobileMenuOpen ? 'hidden' : '';
@@ -82,10 +119,19 @@ export function StoreLayout() {
 
       {/* Main Sticky Header */}
       <header
-        className="sticky top-0 z-40 glass-panel border-b border-[#C8B79E]/35"
+        ref={headerRef}
+        className={`sticky top-0 z-40 transition-all duration-300 border-b ${
+          scrolled
+            ? 'bg-white/95 backdrop-blur-md shadow-md border-[#C8B79E]/45'
+            : 'glass-panel border-[#C8B79E]/35'
+        }`}
         onMouseLeave={() => setMegaMenuOpen(false)}
       >
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
+        <div
+          className={`max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4 transition-all duration-300 ${
+            scrolled ? 'h-14 sm:h-16' : 'h-16 sm:h-20'
+          }`}
+        >
           {/* Left: Mobile Menu + Brand Logo */}
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
@@ -106,17 +152,27 @@ export function StoreLayout() {
               {t.nav.home}
             </Link>
             <div
-              className="relative"
+              className="relative flex items-center"
               onMouseEnter={() => setMegaMenuOpen(true)}
             >
               <Link
                 to="/shop"
                 onClick={() => setMegaMenuOpen(false)}
-                className="inline-flex items-center gap-1 hover:text-[#0D1B4C] transition-colors whitespace-nowrap py-6"
+                className={`inline-flex items-center gap-1 hover:text-[#0D1B4C] transition-colors whitespace-nowrap py-5 ${
+                  location.pathname === '/shop' ? 'text-[#0D1B4C] font-bold' : ''
+                }`}
               >
                 <span>{t.nav.shop}</span>
-                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${megaMenuOpen ? 'rotate-180' : ''}`} />
               </Link>
+              <button
+                type="button"
+                onClick={() => setMegaMenuOpen((o) => !o)}
+                className="p-1 text-[#0D1B4C] hover:text-[#D99B26] transition-colors cursor-pointer"
+                aria-label="Toggle shop categories menu"
+                aria-expanded={megaMenuOpen}
+              >
+                <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${megaMenuOpen ? 'rotate-180' : ''}`} />
+              </button>
             </div>
             <Link to="/shop?category=bed-sheet" className="hover:text-[#0D1B4C] transition-colors whitespace-nowrap">
               {locale === 'ar' ? 'ملايات السرير' : 'Bed Sheet'}
@@ -200,86 +256,115 @@ export function StoreLayout() {
         </div>
 
         {/* Full-Width Shop Mega Menu (anchored cleanly to header bottom with zero hover gap) */}
-        {megaMenuOpen && categories.length > 0 && (
-          <div
-            onMouseEnter={() => setMegaMenuOpen(true)}
-            className="hidden lg:block absolute inset-x-0 top-full bg-white border-b border-[#C8B79E]/40 shadow-2xl z-50"
-          >
-            <div className="max-w-7xl mx-auto px-6 lg:px-8 py-7">
-              <div className="flex items-center justify-between border-b border-[#EEE6D9] pb-3 mb-5">
-                <span className="text-xs font-extrabold uppercase tracking-widest text-[#0D1B4C]">
-                  {t.home.shopByCategory}
-                </span>
-                <Link
-                  to="/categories"
-                  onClick={() => setMegaMenuOpen(false)}
-                  className="text-xs font-bold text-[#D99B26] hover:underline"
-                >
-                  {locale === 'ar' ? 'عرض جميع الأقسام ←' : 'View All Categories →'}
-                </Link>
-              </div>
-              <div className="grid grid-cols-3 lg:grid-cols-6 gap-6">
-                {categories.map((cat) => (
-                  <div key={cat.id} className="space-y-2.5">
+        <AnimatePresence>
+          {megaMenuOpen && categories.length > 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2 }}
+              onMouseEnter={() => setMegaMenuOpen(true)}
+              className="hidden lg:block absolute inset-x-0 top-full bg-white border-b border-[#C8B79E]/40 shadow-2xl z-50"
+            >
+              <div className="max-w-7xl mx-auto px-6 lg:px-8 py-7">
+                <div className="flex items-center justify-between border-b border-[#EEE6D9] pb-3 mb-5">
+                  <span className="text-xs font-extrabold uppercase tracking-widest text-[#0D1B4C]">
+                    {t.home.shopByCategory}
+                  </span>
+                  <div className="flex items-center gap-5">
                     <Link
-                      to={`/shop?category=${cat.slug}`}
+                      to="/shop"
                       onClick={() => setMegaMenuOpen(false)}
-                      className="group block space-y-2"
+                      className="text-xs font-bold text-[#0D1B4C] hover:text-[#D99B26] transition-colors"
                     >
-                      <div className="aspect-[4/3] rounded-xl overflow-hidden bg-[#F8F5EF] border border-[#EEE6D9]">
-                        <img
-                          src={cat.imageUrl || '/images/products/bedsheet-set.jpg'}
-                          alt=""
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-                      </div>
-                      <p className="font-bold text-xs text-[#0D1B4C] group-hover:text-[#D99B26] transition-colors">
-                        {getLocalizedText(cat.translations, locale, 'name')}
-                      </p>
+                      {locale === 'ar' ? 'عرض جميع المنتجات ←' : 'View All Products →'}
                     </Link>
-                    {cat.children && cat.children.length > 0 && (
-                      <ul className="space-y-1 border-s border-[#EEE6D9] ps-2.5">
-                        {cat.children.map((sub) => (
-                          <li key={sub.id}>
-                            <Link
-                              to={`/shop?category=${sub.slug}`}
-                              onClick={() => setMegaMenuOpen(false)}
-                              className="text-[11px] font-medium text-neutral-500 hover:text-[#0D1B4C] block leading-snug"
-                            >
-                              {getLocalizedText(sub.translations, locale, 'name')}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
+                    <Link
+                      to="/categories"
+                      onClick={() => setMegaMenuOpen(false)}
+                      className="text-xs font-bold text-[#D99B26] hover:underline"
+                    >
+                      {locale === 'ar' ? 'عرض جميع الأقسام ←' : 'View All Categories →'}
+                    </Link>
                   </div>
-                ))}
+                </div>
+                <div className="grid grid-cols-3 lg:grid-cols-6 gap-6">
+                  {categories
+                    .filter((cat) => cat.isActive)
+                    .map((cat) => (
+                      <div key={cat.id} className="space-y-2.5">
+                        <Link
+                          to={`/shop?category=${cat.slug}`}
+                          onClick={() => setMegaMenuOpen(false)}
+                          className="group block space-y-2"
+                        >
+                          <div className="aspect-[4/3] rounded-xl overflow-hidden bg-[#F8F5EF] border border-[#EEE6D9]">
+                            <img
+                              src={cat.imageUrl || '/uploads/products/aurelia-percale-sheet-set.webp'}
+                              alt=""
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            />
+                          </div>
+                          <p className="font-bold text-xs text-[#0D1B4C] group-hover:text-[#D99B26] transition-colors">
+                            {getLocalizedText(cat.translations, locale, 'name')}
+                          </p>
+                        </Link>
+                        {cat.children && cat.children.length > 0 && (
+                          <ul className="space-y-1 border-s border-[#EEE6D9] ps-2.5">
+                            {cat.children
+                              .filter((sub) => sub.isActive)
+                              .map((sub) => (
+                                <li key={sub.id}>
+                                  <Link
+                                    to={`/shop?category=${sub.slug}`}
+                                    onClick={() => setMegaMenuOpen(false)}
+                                    className="text-[11px] font-medium text-neutral-500 hover:text-[#0D1B4C] block leading-snug transition-colors"
+                                  >
+                                    {getLocalizedText(sub.translations, locale, 'name')}
+                                  </Link>
+                                </li>
+                              ))}
+                          </ul>
+                        )}
+                      </div>
+                    ))}
+                </div>
               </div>
-            </div>
-          </div>
-        )}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Expandable Search Bar */}
-        {searchOpen && (
-          <div className="border-t border-[#C8B79E]/30 bg-white/95 py-3 px-4">
-            <form onSubmit={handleSearch} className="max-w-2xl mx-auto flex gap-2">
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={t.nav.searchPlaceholder}
-                autoFocus
-                className="flex-1 px-4 py-2.5 rounded-xl border border-[#C8B79E] bg-[#F8F5EF] text-sm focus:outline-none focus:border-[#0D1B4C]"
-              />
-              <button
-                type="submit"
-                className="px-5 py-2.5 rounded-xl bg-[#0D1B4C] text-white text-sm font-semibold hover:bg-[#091338]"
-              >
-                {locale === 'ar' ? 'بحث' : 'Search'}
-              </button>
-            </form>
-          </div>
-        )}
+        <AnimatePresence>
+          {searchOpen && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="overflow-hidden border-t border-[#C8B79E]/30 bg-white/95"
+            >
+              <div className="py-3 px-4">
+                <form onSubmit={handleSearch} className="max-w-2xl mx-auto flex gap-2">
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={t.nav.searchPlaceholder}
+                    autoFocus
+                    className="flex-1 px-4 py-2.5 rounded-xl border border-[#C8B79E] bg-[#F8F5EF] text-sm focus:outline-none focus:border-[#0D1B4C]"
+                  />
+                  <button
+                    type="submit"
+                    className="px-5 py-2.5 rounded-xl bg-[#0D1B4C] text-white text-sm font-semibold hover:bg-[#091338] cursor-pointer"
+                  >
+                    {locale === 'ar' ? 'بحث' : 'Search'}
+                  </button>
+                </form>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </header>
 
       {/* Mobile Navigation Drawer */}
@@ -689,8 +774,19 @@ export function StoreLayout() {
         </motion.div>
 
         <div className="border-t border-white/10 py-5 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/65">
-            <p>© {new Date().getFullYear()} Home Station — {t.footer.rights}</p>
+          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/75 text-center sm:text-start">
+            <p>
+              © {new Date().getFullYear()} Home Station. All Rights Reserved. Developed by{' '}
+              <a
+                href="https://marketingpixel.net/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-[#D99B26] hover:text-[#E8B857] underline underline-offset-4 transition-colors"
+              >
+                Marketing Pixel
+              </a>
+              .
+            </p>
             <div className="flex items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/10 text-white/85 font-semibold">
                 <Banknote className="w-3.5 h-3.5 text-[#D99B26]" />
