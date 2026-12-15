@@ -5,9 +5,9 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
   Award,
-  ChevronLeft,
   ChevronRight,
   Instagram,
+  Play,
   ShieldCheck,
   Sparkles,
   Star,
@@ -136,6 +136,7 @@ export function HomePage() {
   ];
 
   const activeSlide = heroSlides[heroIdx % heroSlides.length];
+  const nextSlide = heroSlides[(heroIdx + 1) % heroSlides.length];
 
   const handleNewsletter = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -166,134 +167,122 @@ export function HomePage() {
 
   return (
     <div className="bg-[#F8F6F1] text-[#292929]">
-      {/* 1. CINEMATIC EDITORIAL HERO */}
-      <section className="relative bg-[#101D46] text-white overflow-hidden">
-        <div className="relative min-h-[540px] sm:min-h-[600px] lg:min-h-[680px] flex items-center">
+      {/* 1. HERO SLIDER SECTION (Classic Slider Style with Adjusted Wide Presentation) */}
+      <section className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 pt-5 pb-10">
+        <div className="relative rounded-2xl sm:rounded-[2rem] overflow-hidden bg-[#0D1B4C] text-white shadow-2xl min-h-[500px] sm:min-h-[560px] lg:min-h-[620px] flex flex-col justify-between p-6 sm:p-12 lg:p-16">
           <AnimatePresence mode="wait">
             <motion.img
               key={activeSlide.image}
               src={activeSlide.image}
               alt={isAr ? activeSlide.titleAr : activeSlide.titleEn}
-              initial={{ opacity: 0.45, scale: 1.04 }}
-              animate={{ opacity: 0.88, scale: 1 }}
-              exit={{ opacity: 0.45 }}
-              transition={{ duration: 0.65, ease: 'easeOut' }}
+              initial={{ opacity: 0.5, scale: 1.03 }}
+              animate={{ opacity: 0.9, scale: 1 }}
+              exit={{ opacity: 0.5 }}
+              transition={{ duration: 0.45 }}
               className="absolute inset-0 w-full h-full object-cover"
             />
           </AnimatePresence>
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0D1B4C]/80 via-[#0d1b4c3b]/65 to-transparent rtl:bg-gradient-to-l" />
 
-          {/* Editorial Scrim */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#101D46]/88 via-[#101D46]/55 to-[#101D46]/15 rtl:bg-gradient-to-l" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#101D46]/70 via-transparent to-transparent" />
+          <div className="relative z-10 max-w-2xl space-y-5 pt-2">
+            <motion.span
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-[#D99B26]/50 text-[#E8B857] text-xs font-bold tracking-widest uppercase"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              {t.home.heroBadge}
+            </motion.span>
 
-          <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-            <div className="max-w-2xl space-y-6">
-              <motion.p
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4 }}
-                className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-[0.22em] uppercase text-[#D9A12E]"
+            <h1 className="text-3xl sm:text-5xl lg:text-[3.5rem] font-extrabold leading-[1.12] tracking-tight">
+              {isAr ? activeSlide.titleAr : activeSlide.titleEn}
+            </h1>
+
+            <p className="text-sm sm:text-base text-white/85 max-w-xl leading-relaxed">
+              {isAr ? activeSlide.subtitleAr : activeSlide.subtitleEn}
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3.5 pt-1">
+              <Link
+                to="/shop"
+                className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#D99B26] hover:bg-[#E8B857] text-[#0D1B4C] font-bold text-sm shadow-lg transition-all"
               >
-                <span className="w-6 h-px bg-[#D9A12E]" />
-                <span>{isAr ? 'هوم ستيشن — للمفروشات والبياضات' : 'Home Station — Bedding & Linens'}</span>
-              </motion.p>
-
-              <motion.h1
-                key={`title-${heroIdx}`}
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45 }}
-                className="text-4xl sm:text-5xl lg:text-[3.75rem] font-bold leading-[1.1] tracking-tight text-white"
+                <span>{isAr ? 'استكشف المجموعة' : 'Explore Collection'}</span>
+                <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+              </Link>
+              <Link
+                to="/about"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/30 text-white font-semibold text-sm transition-all"
               >
-                {isAr ? activeSlide.titleAr : activeSlide.titleEn}
-              </motion.h1>
-
-              <motion.p
-                key={`sub-${heroIdx}`}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-                className="text-sm sm:text-base lg:text-lg text-white/85 max-w-xl leading-relaxed font-light"
-              >
-                {isAr ? activeSlide.subtitleAr : activeSlide.subtitleEn}
-              </motion.p>
-
-              <div className="flex flex-wrap items-center gap-4 pt-2">
-                <Link
-                  to="/shop"
-                  className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-lg bg-[#D9A12E] hover:bg-[#E8B857] text-[#101D46] font-bold text-sm tracking-wide transition-all shadow-lg"
-                >
-                  <span>{isAr ? 'استكشف المجموعة' : 'Explore Collection'}</span>
-                  <ArrowRight className="w-4 h-4 rtl:rotate-180" />
-                </Link>
-                <Link
-                  to="/about"
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-lg bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/35 text-white font-semibold text-sm tracking-wide transition-all"
-                >
-                  <span>{isAr ? 'اكتشف هوم ستيشن' : 'Discover Home Station'}</span>
-                </Link>
-              </div>
+                <span>{isAr ? 'اكتشف هوم ستيشن' : 'Discover Home Station'}</span>
+              </Link>
             </div>
           </div>
 
-          {/* Bottom Editorial Slide Controls */}
-          <div className="absolute bottom-5 inset-x-0 z-10">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-              {activeSlide.product ? (
-                <Link
-                  to={`/product/${activeSlide.product.slug}`}
-                  className="hidden sm:inline-flex items-center gap-3 px-4 py-2 rounded-lg bg-[#101D46]/75 backdrop-blur-md border border-white/15 hover:border-[#D9A12E]/60 transition-colors"
-                >
-                  <span className="text-[11px] uppercase tracking-widest text-[#D9A12E] font-semibold">
-                    {isAr ? 'مميز' : 'Featured'}
-                  </span>
-                  <span className="w-px h-3.5 bg-white/20" />
-                  <span className="text-xs font-medium text-white truncate max-w-[200px]">
+          {/* Bottom Slider Controls ("Next Up" + Thumbnail Switchers) */}
+          <div className="relative z-10 flex flex-wrap items-end justify-between gap-4 pt-8">
+            {activeSlide.product ? (
+              <Link
+                to={`/product/${activeSlide.product.slug}`}
+                className="hidden sm:flex items-center gap-3 glass-navy rounded-2xl px-3.5 py-2.5 border border-white/15 hover:border-[#D99B26] transition-colors"
+              >
+                <span className="w-8 h-8 rounded-full bg-white/90 text-[#0D1B4C] flex items-center justify-center shrink-0">
+                  <Play className="w-3.5 h-3.5 fill-current" />
+                </span>
+                <div>
+                  <p className="text-xs font-bold text-white line-clamp-1 max-w-[180px]">
                     {getLocalizedText(activeSlide.product.translations, locale, 'name')}
-                  </span>
-                  <span className="text-xs font-bold text-[#D9A12E]">
+                  </p>
+                  <p className="text-xs font-extrabold text-[#D99B26]">
                     {Number(activeSlide.product.salePrice ?? activeSlide.product.regularPrice).toLocaleString()}{' '}
                     {t.currency}
-                  </span>
-                </Link>
-              ) : (
-                <div />
-              )}
+                  </p>
+                </div>
+              </Link>
+            ) : (
+              <div />
+            )}
 
-              <div className="flex items-center gap-3 ms-auto">
-                <div className="flex items-center gap-1.5">
-                  {heroSlides.map((_, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => setHeroIdx(idx)}
-                      aria-label={`Slide ${idx + 1}`}
-                      className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                        idx === heroIdx % heroSlides.length
-                          ? 'w-7 bg-[#D9A12E]'
-                          : 'w-2.5 bg-white/40 hover:bg-white/70'
-                      }`}
-                    />
-                  ))}
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setHeroIdx((i) => (i + 1) % heroSlides.length)}
+                className="flex items-center gap-3 ps-2 pe-3 py-1.5 rounded-full bg-[#091338]/90 backdrop-blur-md border border-white/15 hover:border-[#D99B26] transition-all shadow-xl cursor-pointer"
+              >
+                <img
+                  src={nextSlide.image}
+                  alt=""
+                  className="w-11 h-8 rounded-full object-cover"
+                />
+                <div className="text-start">
+                  <p className="text-[10px] uppercase tracking-wider text-[#D99B26] font-bold">
+                    {isAr ? 'التالي' : 'Next Up'}
+                  </p>
+                  <p className="text-xs font-bold text-white line-clamp-1 max-w-[140px]">
+                    {isAr ? nextSlide.titleAr : nextSlide.titleEn}
+                  </p>
                 </div>
-                <div className="flex items-center gap-1.5">
+                <span className="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center text-white">
+                  <ChevronRight className="w-4 h-4 rtl:rotate-180" />
+                </span>
+              </button>
+
+              <div className="flex items-center gap-1.5">
+                {heroSlides.map((s, idx) => (
                   <button
+                    key={idx}
                     type="button"
-                    onClick={() => setHeroIdx((i) => (i - 1 + heroSlides.length) % heroSlides.length)}
-                    aria-label="Previous slide"
-                    className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 flex items-center justify-center text-white transition-colors"
+                    onClick={() => setHeroIdx(idx)}
+                    aria-label={`Slide ${idx + 1}`}
+                    className={`w-10 h-10 rounded-full overflow-hidden border-2 transition-all cursor-pointer ${
+                      idx === heroIdx % heroSlides.length
+                        ? 'border-[#D99B26] scale-110 shadow-lg'
+                        : 'border-white/40 opacity-75 hover:opacity-100'
+                    }`}
                   >
-                    <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
+                    <img src={s.image} alt="" className="w-full h-full object-cover" />
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setHeroIdx((i) => (i + 1) % heroSlides.length)}
-                    aria-label="Next slide"
-                    className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 flex items-center justify-center text-white transition-colors"
-                  >
-                    <ChevronRight className="w-4 h-4 rtl:rotate-180" />
-                  </button>
-                </div>
+                ))}
               </div>
             </div>
           </div>
