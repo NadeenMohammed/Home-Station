@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { SlidersHorizontal, X } from 'lucide-react';
@@ -8,14 +8,18 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { getLocalizedText } from '../i18n/translations';
 import { ProductCard } from '../components/common/ProductCard';
 import { QuickViewModal } from '../components/common/QuickViewModal';
+import { ShopFilterSidebar } from '../components/shop/ShopFilterSidebar';
+import { SubcategoryTabs } from '../components/shop/SubcategoryTabs';
 
 export function ShopPage() {
   const { locale, t } = useLanguage();
+  const isAr = locale === 'ar';
   const [searchParams, setSearchParams] = useSearchParams();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
 
-  const category = searchParams.get('category') || '';
+  const rawCategory = searchParams.get('category') || '';
+  const rawSubcategory = searchParams.get('subcategory') || '';
   const search = searchParams.get('search') || '';
   const sort = searchParams.get('sort') || 'newest';
   const maxPrice = searchParams.get('maxPrice') || '';
@@ -25,6 +29,51 @@ export function ShopPage() {
   const sale = searchParams.get('sale') === 'true';
   const page = Number(searchParams.get('page') || 1);
 
+  const { data: catData } = useQuery({
+    queryKey: ['categories'],
+    queryFn: () => apiFetch<{ categories: Category[] }>('/api/categories'),
+  });
+
+  const categories = catData?.categories || [];
+
+  // Resolve active main category and subcategory whether URL uses
+  // ?category=<main>&subcategory=<sub> OR ?category=<sub>
+  const { activeMainCategory, activeMainSlug, activeSubSlug } = useMemo(() => {
+    if (!rawCategory) {
+      return {
+        activeMainCategory: null as Category | null,
+        activeMainSlug: '',
+        activeSubSlug: rawSubcategory,
+      };
+    }
+
+    const directMain = categories.find((c) => c.slug === rawCategory);
+    if (directMain) {
+      return {
+        activeMainCategory: directMain,
+        activeMainSlug: directMain.slug,
+        activeSubSlug: rawSubcategory,
+      };
+    }
+
+    for (const parent of categories) {
+      const child = (parent.children || []).find((sub) => sub.slug === rawCategory);
+      if (child) {
+        return {
+          activeMainCategory: parent,
+          activeMainSlug: parent.slug,
+          activeSubSlug: child.slug,
+        };
+      }
+    }
+
+    return {
+      activeMainCategory: null as Category | null,
+      activeMainSlug: rawCategory,
+      activeSubSlug: rawSubcategory,
+    };
+  }, [categories, rawCategory, rawSubcategory]);
+
   const updateFilter = (key: string, value: string | null) => {
     const next = new URLSearchParams(searchParams);
     if (!value) next.delete(key);
@@ -33,18 +82,40 @@ export function ShopPage() {
     setSearchParams(next);
   };
 
-  const clearAll = () => setSearchParams({});
+  const selectMainCategory = (slug: string | null) => {
+    const next = new URLSearchParams(searchParams);
+    if (!slug) {
+      next.delete('category');
+    } else {
+      next.set('category', slug);
+    }
+    next.delete('subcategory');
+    next.set('page', '1');
+    setSearchParams(next);
+  };
 
-  const { data: catData } = useQuery({
-    queryKey: ['categories'],
-    queryFn: () => apiFetch<{ categories: Category[] }>('/api/categories'),
-  });
+  const selectSubcategory = (subSlug: string | null) => {
+    const next = new URLSearchParams(searchParams);
+    if (activeMainSlug) {
+      next.set('category', activeMainSlug);
+    }
+    if (!subSlug) {
+      next.delete('subcategory');
+    } else {
+      next.set('subcategory', subSlug);
+    }
+    next.set('page', '1');
+    setSearchParams(next);
+  };
+
+  const clearAll = () => setSearchParams({});
 
   const queryString = new URLSearchParams({
     page: String(page),
     limit: '12',
     sort,
-    ...(category ? { category } : {}),
+    ...(activeMainSlug ? { category: activeMainSlug } : {}),
+    ...(activeSubSlug ? { subcategory: activeSubSlug } : {}),
     ...(search ? { search } : {}),
     ...(maxPrice ? { maxPrice } : {}),
     ...(color ? { color } : {}),
@@ -62,166 +133,19 @@ export function ShopPage() {
       }>(`/api/products?${queryString}`),
   });
 
-  const categories = catData?.categories || [];
   const products = data?.products || [];
   const pagination = data?.pagination || { page: 1, total: 0, totalPages: 1 };
 
-  const FilterPanel = () => (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h3 className="font-bold text-base text-[#0D1B4C]">{t.shop.filters}</h3>
-        <button
-          type="button"
-          onClick={clearAll}
-          className="text-xs font-semibold text-[#D99B26] hover:underline"
-        >
-          {t.shop.clearAll}
-        </button>
-      </div>
-
-      {/* Category Filter */}
-      <div className="space-y-2">
-        <p className="text-xs font-bold uppercase tracking-wider text-neutral-500">
-          {t.shop.category}
-        </p>
-        <div className="space-y-1.5">
-          <button
-            type="button"
-            onClick={() => updateFilter('category', null)}
-            className={`w-full text-start px-3 py-1.5 rounded-lg text-sm transition-colors ${
-              !category
-                ? 'bg-[#0D1B4C] text-white font-semibold'
-                : 'hover:bg-[#EEE6D9] text-[#282522]'
-            }`}
-          >
-            {t.shop.allCategories}
-          </button>
-          {categories.map((cat) => (
-            <div key={cat.id} className="space-y-1">
-              <button
-                type="button"
-                onClick={() => updateFilter('category', cat.slug)}
-                className={`w-full text-start px-3 py-1.5 rounded-lg text-sm transition-colors ${
-                  category === cat.slug
-                    ? 'bg-[#0D1B4C] text-white font-semibold'
-                    : 'hover:bg-[#EEE6D9] text-[#282522]'
-                }`}
-              >
-                {getLocalizedText(cat.translations, locale, 'name')}
-              </button>
-              {cat.children && cat.children.length > 0 && (
-                <div className="ps-3 space-y-0.5">
-                  {cat.children.map((sub) => (
-                    <button
-                      key={sub.id}
-                      type="button"
-                      onClick={() => updateFilter('category', sub.slug)}
-                      className={`w-full text-start px-2.5 py-1 rounded-lg text-xs transition-colors ${
-                        category === sub.slug
-                          ? 'bg-[#D99B26]/20 text-[#0D1B4C] font-bold'
-                          : 'text-neutral-600 hover:text-[#0D1B4C]'
-                      }`}
-                    >
-                      • {getLocalizedText(sub.translations, locale, 'name')}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Price Filter */}
-      <div className="space-y-2 pt-3 border-t border-[#C8B79E]/30">
-        <p className="text-xs font-bold uppercase tracking-wider text-neutral-500">
-          {t.shop.priceRange}
-        </p>
-        <input
-          type="range"
-          min={500}
-          max={5000}
-          step={250}
-          value={maxPrice || 5000}
-          onChange={(e) => updateFilter('maxPrice', e.target.value === '5000' ? null : e.target.value)}
-          className="w-full accent-[#0D1B4C]"
-        />
-        <div className="flex justify-between text-xs font-medium text-neutral-600">
-          <span>500 {t.currency}</span>
-          <span>{maxPrice || '5,000+'} {t.currency}</span>
-        </div>
-      </div>
-
-      {/* Color Filter */}
-      <div className="space-y-2 pt-3 border-t border-[#C8B79E]/30">
-        <p className="text-xs font-bold uppercase tracking-wider text-neutral-500">
-          {t.shop.color}
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {[
-            { label: 'Ivory', hex: '#F8F5EF' },
-            { label: 'White', hex: '#FFFFFF' },
-            { label: 'Beige', hex: '#C8B79E' },
-            { label: 'Navy', hex: '#0D1B4C' },
-            { label: 'Charcoal', hex: '#282522' },
-          ].map((c) => (
-            <button
-              key={c.label}
-              type="button"
-              onClick={() => updateFilter('color', color === c.label ? null : c.label)}
-              title={c.label}
-              className={`w-7 h-7 rounded-full border-2 transition-transform ${
-                color === c.label ? 'border-[#D99B26] scale-110' : 'border-[#C8B79E]'
-              }`}
-              style={{ backgroundColor: c.hex }}
-            />
-          ))}
-        </div>
-      </div>
-
-      {/* Size Filter */}
-      <div className="space-y-2 pt-3 border-t border-[#C8B79E]/30">
-        <p className="text-xs font-bold uppercase tracking-wider text-neutral-500">
-          {t.shop.size}
-        </p>
-        <div className="flex flex-wrap gap-1.5">
-          {['King', 'Queen', 'Single', 'L / XL', '50x70'].map((sz) => (
-            <button
-              key={sz}
-              type="button"
-              onClick={() => updateFilter('size', size === sz ? null : sz)}
-              className={`px-2.5 py-1 rounded-lg text-xs font-medium border ${
-                size === sz
-                  ? 'bg-[#0D1B4C] text-white border-[#0D1B4C]'
-                  : 'bg-white border-[#C8B79E]/50 text-[#282522]'
-              }`}
-            >
-              {sz}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Availability */}
-      <div className="space-y-2 pt-3 border-t border-[#C8B79E]/30">
-        <label className="flex items-center gap-2.5 text-sm font-medium cursor-pointer">
-          <input
-            type="checkbox"
-            checked={inStock}
-            onChange={(e) => updateFilter('inStock', e.target.checked ? 'true' : null)}
-            className="rounded accent-[#0D1B4C] w-4 h-4"
-          />
-          <span>{t.shop.inStockOnly}</span>
-        </label>
-      </div>
-    </div>
-  );
+  const headingTitle = activeMainCategory
+    ? getLocalizedText(activeMainCategory.translations, locale, 'name')
+    : t.shop.title;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* Shop Page Heading */}
+      <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0D1B4C]">{t.shop.title}</h1>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0D1B4C]">{headingTitle}</h1>
           <p className="text-sm text-neutral-500 mt-1">
             {t.shop.showing} {products.length} / {pagination.total} {t.shop.results}
           </p>
@@ -231,7 +155,7 @@ export function ShopPage() {
           <button
             type="button"
             onClick={() => setMobileFiltersOpen(true)}
-            className="lg:hidden inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-[#C8B79E] text-sm font-semibold text-[#0D1B4C]"
+            className="lg:hidden inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-[#C8B79E] text-sm font-semibold text-[#0D1B4C] shadow-sm"
           >
             <SlidersHorizontal className="w-4 h-4" />
             <span>{t.shop.filters}</span>
@@ -240,7 +164,8 @@ export function ShopPage() {
           <select
             value={sort}
             onChange={(e) => updateFilter('sort', e.target.value)}
-            className="px-4 py-2 rounded-xl bg-white border border-[#C8B79E]/70 text-sm font-semibold text-[#0D1B4C] focus:outline-none"
+            aria-label={isAr ? 'ترتيب حسب' : 'Sort by'}
+            className="px-4 py-2 rounded-xl bg-white border border-[#C8B79E]/70 text-sm font-semibold text-[#0D1B4C] focus:outline-none focus:border-[#0D1B4C] shadow-sm"
           >
             <option value="newest">{t.shop.sortNewest}</option>
             <option value="popular">{t.shop.sortPopular}</option>
@@ -251,17 +176,39 @@ export function ShopPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-        {/* Desktop Sidebar */}
-        <aside className="hidden lg:block bg-white rounded-2xl p-6 border border-[#C8B79E]/30 shadow-sm h-fit sticky top-24">
-          <FilterPanel />
+        {/* Desktop Sidebar (Main Categories ONLY + Collapsible Filters) */}
+        <aside className="hidden lg:block bg-white rounded-2xl p-6 border border-[#C8B79E]/35 shadow-sm h-fit sticky top-24">
+          <ShopFilterSidebar
+            categories={categories}
+            activeMainSlug={activeMainSlug}
+            maxPrice={maxPrice}
+            color={color}
+            size={size}
+            inStock={inStock}
+            sale={sale}
+            onSelectMainCategory={selectMainCategory}
+            onUpdateFilter={updateFilter}
+            onClearAll={clearAll}
+          />
         </aside>
 
-        {/* Product Grid */}
-        <div className="lg:col-span-3 space-y-8">
+        {/* Main Content: Horizontal Subcategory Tabs + Product Grid */}
+        <div className="lg:col-span-3 space-y-6 min-w-0">
+          {activeMainCategory && (
+            <SubcategoryTabs
+              mainCategory={activeMainCategory}
+              activeSubSlug={activeSubSlug}
+              onSelectSubcategory={selectSubcategory}
+            />
+          )}
+
           {isLoading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+            <div className="grid grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
               {[1, 2, 3, 4, 5, 6].map((i) => (
-                <div key={i} className="bg-white rounded-2xl p-4 border border-[#C8B79E]/30 animate-pulse space-y-3">
+                <div
+                  key={i}
+                  className="bg-white rounded-2xl p-4 border border-[#C8B79E]/30 animate-pulse space-y-3"
+                >
                   <div className="aspect-square bg-[#EEE6D9] rounded-xl" />
                   <div className="h-4 bg-[#EEE6D9] rounded w-3/4" />
                   <div className="h-4 bg-[#EEE6D9] rounded w-1/2" />
@@ -274,13 +221,13 @@ export function ShopPage() {
               <button
                 type="button"
                 onClick={clearAll}
-                className="px-5 py-2.5 rounded-xl bg-[#0D1B4C] text-white text-sm font-semibold"
+                className="px-5 py-2.5 rounded-xl bg-[#0D1B4C] text-white text-sm font-semibold hover:bg-[#162a6e] transition-colors"
               >
                 {t.shop.clearAll}
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+            <div className="grid grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
               {products.map((product) => (
                 <ProductCard
                   key={product.id}
@@ -301,7 +248,7 @@ export function ShopPage() {
                   onClick={() => updateFilter('page', String(p))}
                   className={`w-10 h-10 rounded-xl font-bold text-sm transition-colors ${
                     p === pagination.page
-                      ? 'bg-[#0D1B4C] text-white'
+                      ? 'bg-[#0D1B4C] text-white shadow-sm'
                       : 'bg-white border border-[#C8B79E]/50 text-[#282522] hover:bg-[#EEE6D9]'
                   }`}
                 >
@@ -320,17 +267,30 @@ export function ShopPage() {
             className="fixed inset-0 bg-black/50 backdrop-blur-sm"
             onClick={() => setMobileFiltersOpen(false)}
           />
-          <div className="relative w-80 max-w-[85vw] bg-white h-full p-6 overflow-y-auto z-10">
+          <div className="relative w-80 max-w-[85vw] bg-white h-full p-6 overflow-y-auto z-10 shadow-2xl">
             <div className="flex justify-end mb-2">
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(false)}
-                className="p-2 rounded-lg hover:bg-[#EEE6D9]"
+                aria-label={isAr ? 'إغلاق الفلاتر' : 'Close filters'}
+                className="p-2 rounded-lg hover:bg-[#EEE6D9] transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <FilterPanel />
+            <ShopFilterSidebar
+              categories={categories}
+              activeMainSlug={activeMainSlug}
+              maxPrice={maxPrice}
+              color={color}
+              size={size}
+              inStock={inStock}
+              sale={sale}
+              onSelectMainCategory={selectMainCategory}
+              onUpdateFilter={updateFilter}
+              onClearAll={clearAll}
+              onMobileClose={() => setMobileFiltersOpen(false)}
+            />
           </div>
         </div>
       )}
