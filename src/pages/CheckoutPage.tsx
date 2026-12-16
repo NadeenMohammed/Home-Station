@@ -12,7 +12,7 @@ import type { Order } from '../types';
 
 export function CheckoutPage() {
   const { locale, t } = useLanguage();
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const { items, subtotal, couponCode, discountAmount, applyCoupon, removeCoupon, clearCart } = useCart();
   const { showToast } = useToast();
   const navigate = useNavigate();
@@ -361,7 +361,7 @@ export function CheckoutPage() {
                         <div className="flex items-center gap-2 font-bold text-sm text-[#0D1B4C]">
                           <CreditCard className="w-4 h-4 text-[#D99B26]" />
                           <span>
-                            {locale === 'ar' ? 'الدفع الإلكتروني — Paymob' : 'Online Payment — Paymob'}
+                            {locale === 'ar' ? 'الدفع الإلكتروني عبر Paymob' : 'Pay Online with Paymob'}
                           </span>
                         </div>
                         <span className="text-[11px] font-bold text-[#D99B26]">
@@ -406,6 +406,22 @@ export function CheckoutPage() {
                       )}
                     </div>
                   )}
+                </div>
+              )}
+              {isAdmin && !paymobReady && (
+                <div className="sm:col-span-2 p-4 rounded-2xl border border-amber-300 bg-amber-50 text-xs text-amber-900 space-y-1">
+                  <p className="font-bold">
+                    {locale === 'ar'
+                      ? 'تنبيه للمشرف: بوابة Paymob مخفية عن العملاء لعدم اكتمال الإعدادات.'
+                      : 'Admin Notice: Paymob is hidden from customers until configuration is complete.'}
+                  </p>
+                  <p>
+                    {locale === 'ar' ? 'الحقول المطلوبة:' : 'Missing:'}{' '}
+                    <span className="font-mono font-semibold">
+                      {cmsData?.settings?.paymob_missing_fields ||
+                        'PAYMOB_SECRET_KEY, PAYMOB_PUBLIC_KEY, PAYMOB_HMAC_SECRET, PAYMOB_CARD_INTEGRATION_ID'}
+                    </span>
+                  </p>
                 </div>
               )}
             </div>
@@ -527,7 +543,15 @@ export function CheckoutPage() {
             className="w-full py-3.5 rounded-xl bg-[#0D1B4C] hover:bg-[#091338] disabled:bg-neutral-400 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition-colors cursor-pointer disabled:cursor-not-allowed"
           >
             <ShieldCheck className="w-4 h-4 text-[#D99B26]" />
-            <span>{submitting ? '...' : t.checkout.placeOrder}</span>
+            <span>
+              {submitting
+                ? '...'
+                : paymentMethod === 'PAYMOB'
+                  ? locale === 'ar'
+                    ? 'ادفع الآن'
+                    : 'Pay Now'
+                  : t.checkout.placeOrder}
+            </span>
           </button>
         </div>
       </form>

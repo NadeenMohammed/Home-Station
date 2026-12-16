@@ -6,6 +6,7 @@ import {
   Banknote,
   Building2,
   ChevronDown,
+  CreditCard,
   Globe,
   Heart,
   LayoutDashboard,
@@ -95,6 +96,12 @@ export function StoreLayout() {
     queryKey: ['categories'],
     queryFn: () => apiFetch<{ categories: Category[] }>('/api/categories'),
   });
+
+  const { data: cmsData } = useQuery({
+    queryKey: ['cms-home'],
+    queryFn: () => apiFetch<{ settings?: Record<string, string> }>('/api/cms'),
+  });
+  const paymobReady = cmsData?.settings?.paymob_ready === 'true';
   const categories = catData?.categories || [];
 
   const handleSearch = (e: React.FormEvent) => {
@@ -796,6 +803,12 @@ export function StoreLayout() {
                 <Building2 className="w-3.5 h-3.5 text-[#D99B26]" />
                 {locale === 'ar' ? 'تحويل بنكي' : 'Bank Transfer'}
               </span>
+              {paymobReady && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/10 text-white/85 font-semibold">
+                  <CreditCard className="w-3.5 h-3.5 text-[#D99B26]" />
+                  {locale === 'ar' ? 'الدفع الإلكتروني (Paymob)' : 'Paymob'}
+                </span>
+              )}
             </div>
           </div>
         </div>
