@@ -353,14 +353,14 @@ export function StoreHeader({ categories, settings }: StoreHeaderProps) {
             })}
 
             <Link
-              to="/track-order"
+              to="/hotel-partners"
               onMouseEnter={closeMegaMenuNow}
               className={`relative py-3 transition-colors hover:text-[#101D46] whitespace-nowrap ${
-                isPathActive('/track-order') ? 'text-[#101D46]' : ''
+                isPathActive('/hotel-partners') ? 'text-[#101D46]' : ''
               }`}
             >
-              <span>{t.nav.trackOrder}</span>
-              {isPathActive('/track-order') && (
+              <span>{isAr ? 'شركاؤنا من الفنادق' : 'Hotel Partners'}</span>
+              {isPathActive('/hotel-partners') && (
                 <span className="absolute inset-x-0 bottom-0 h-[2px] bg-[#D9A12E]" />
               )}
             </Link>
@@ -788,13 +788,6 @@ export function StoreHeader({ categories, settings }: StoreHeaderProps) {
                     </AnimatePresence>
                   </div>
 
-                  <Link
-                    to="/track-order"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="px-3.5 py-2.5 rounded-lg hover:bg-white transition-colors"
-                  >
-                    {t.nav.trackOrder}
-                  </Link>
                   <Link
                     to="/hotel-partners"
                     onClick={() => setMobileMenuOpen(false)}
