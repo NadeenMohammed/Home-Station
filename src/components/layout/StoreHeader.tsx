@@ -46,13 +46,43 @@ export function StoreHeader({ categories, settings }: StoreHeaderProps) {
   const [hoveredCategoryId, setHoveredCategoryId] = useState<number | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
+  const megaCloseTimerRef = useRef<number | null>(null);
+
+  const cancelMegaMenuClose = () => {
+    if (megaCloseTimerRef.current !== null) {
+      window.clearTimeout(megaCloseTimerRef.current);
+      megaCloseTimerRef.current = null;
+    }
+  };
+
+  const openMegaMenu = (categoryId?: number) => {
+    cancelMegaMenuClose();
+    setSearchOpen(false);
+    if (categoryId !== undefined) setHoveredCategoryId(categoryId);
+    setMegaMenuOpen(true);
+  };
+
+  const scheduleCloseMegaMenu = () => {
+    cancelMegaMenuClose();
+    megaCloseTimerRef.current = window.setTimeout(() => {
+      setMegaMenuOpen(false);
+    }, 130);
+  };
+
+  const closeMegaMenuNow = () => {
+    cancelMegaMenuClose();
+    setMegaMenuOpen(false);
+  };
 
   const activeCategories = categories.filter((c) => c.isActive);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelMegaMenuClose();
+    };
   }, []);
 
   useEffect(() => {
@@ -140,7 +170,7 @@ export function StoreHeader({ categories, settings }: StoreHeaderProps) {
       {/* Multi-Layer Luxury Sticky Header */}
       <header
         ref={headerRef}
-        onMouseLeave={() => setMegaMenuOpen(false)}
+        onMouseLeave={scheduleCloseMegaMenu}
         className={`sticky top-0 z-40 transition-all duration-300 border-b ${
           scrolled
             ? 'bg-[#FFFFFF]/95 backdrop-blur-md border-[#E9E1D4] shadow-[0_8px_30px_rgba(16,29,70,0.06)]'
@@ -150,6 +180,7 @@ export function StoreHeader({ categories, settings }: StoreHeaderProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Layer 1: Balanced 3-Section Main Header */}
           <div
+            onMouseEnter={closeMegaMenuNow}
             className={`grid grid-cols-3 items-center transition-all duration-300 ${
               scrolled ? 'h-16 sm:h-[68px]' : 'h-[72px] sm:h-20'
             }`}
@@ -168,7 +199,10 @@ export function StoreHeader({ categories, settings }: StoreHeaderProps) {
 
               <button
                 type="button"
-                onClick={() => setSearchOpen((s) => !s)}
+                onClick={() => {
+                  closeMegaMenuNow();
+                  setSearchOpen((s) => !s);
+                }}
                 className="inline-flex items-center gap-2 px-2 sm:px-2.5 py-2 rounded-lg text-[#101D46] hover:text-[#D9A12E] hover:bg-[#F8F6F1] transition-colors cursor-pointer"
                 aria-label={isAr ? 'بحث' : 'Search'}
                 aria-expanded={searchOpen}
@@ -252,6 +286,7 @@ export function StoreHeader({ categories, settings }: StoreHeaderProps) {
           >
             <Link
               to="/"
+              onMouseEnter={closeMegaMenuNow}
               className={`relative py-3 transition-colors hover:text-[#101D46] ${
                 isPathActive('/') ? 'text-[#101D46]' : ''
               }`}
@@ -264,11 +299,12 @@ export function StoreHeader({ categories, settings }: StoreHeaderProps) {
 
             <div
               className="relative flex items-center"
-              onMouseEnter={() => setMegaMenuOpen(true)}
+              onMouseEnter={() => openMegaMenu()}
+              onMouseLeave={scheduleCloseMegaMenu}
             >
               <Link
                 to="/shop"
-                onClick={() => setMegaMenuOpen(false)}
+                onClick={closeMegaMenuNow}
                 className={`relative inline-flex items-center gap-1 py-3 transition-colors hover:text-[#101D46] ${
                   isPathActive('/shop') ? 'text-[#101D46]' : ''
                 }`}
@@ -280,7 +316,7 @@ export function StoreHeader({ categories, settings }: StoreHeaderProps) {
               </Link>
               <button
                 type="button"
-                onClick={() => setMegaMenuOpen((o) => !o)}
+                onClick={() => (megaMenuOpen ? closeMegaMenuNow() : openMegaMenu())}
                 className="p-1 text-[#101D46] hover:text-[#D9A12E] transition-colors cursor-pointer"
                 aria-label="Toggle categories mega menu"
                 aria-expanded={megaMenuOpen}
@@ -301,11 +337,9 @@ export function StoreHeader({ categories, settings }: StoreHeaderProps) {
                 <Link
                   key={cat.id}
                   to={`/shop?category=${cat.slug}`}
-                  onMouseEnter={() => {
-                    setHoveredCategoryId(cat.id);
-                    setMegaMenuOpen(true);
-                  }}
-                  onClick={() => setMegaMenuOpen(false)}
+                  onMouseEnter={() => openMegaMenu(cat.id)}
+                  onMouseLeave={scheduleCloseMegaMenu}
+                  onClick={closeMegaMenuNow}
                   className={`relative py-3 transition-colors hover:text-[#101D46] whitespace-nowrap ${
                     isCatActive ? 'text-[#101D46]' : ''
                   }`}
@@ -320,6 +354,7 @@ export function StoreHeader({ categories, settings }: StoreHeaderProps) {
 
             <Link
               to="/track-order"
+              onMouseEnter={closeMegaMenuNow}
               className={`relative py-3 transition-colors hover:text-[#101D46] whitespace-nowrap ${
                 isPathActive('/track-order') ? 'text-[#101D46]' : ''
               }`}
@@ -332,6 +367,7 @@ export function StoreHeader({ categories, settings }: StoreHeaderProps) {
 
             <Link
               to="/about"
+              onMouseEnter={closeMegaMenuNow}
               className={`relative py-3 transition-colors hover:text-[#101D46] whitespace-nowrap ${
                 isPathActive('/about') ? 'text-[#101D46]' : ''
               }`}
@@ -344,6 +380,7 @@ export function StoreHeader({ categories, settings }: StoreHeaderProps) {
 
             <Link
               to="/contact"
+              onMouseEnter={closeMegaMenuNow}
               className={`relative py-3 transition-colors hover:text-[#101D46] whitespace-nowrap ${
                 isPathActive('/contact') ? 'text-[#101D46]' : ''
               }`}
@@ -364,8 +401,9 @@ export function StoreHeader({ categories, settings }: StoreHeaderProps) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.18, ease: 'easeOut' }}
-              onMouseEnter={() => setMegaMenuOpen(true)}
-              className="hidden lg:block absolute inset-x-0 top-full bg-[#FFFFFF] border-b border-[#E9E1D4] shadow-[0_24px_60px_rgba(16,29,70,0.09)] z-50"
+              onMouseEnter={cancelMegaMenuClose}
+              onMouseLeave={scheduleCloseMegaMenu}
+              className="hidden lg:block absolute inset-x-0 top-full bg-[#FFFFFF] border-b border-[#E9E1D4] shadow-[0_24px_60px_rgba(16,29,70,0.09)] z-50 max-h-[calc(100vh-120px)] overflow-y-auto"
             >
               <div className="max-w-7xl mx-auto px-8 py-8">
                 <div className="grid grid-cols-12 gap-8 items-start">
@@ -397,16 +435,23 @@ export function StoreHeader({ categories, settings }: StoreHeaderProps) {
                     <div className="grid grid-cols-3 gap-x-6 gap-y-6">
                       {activeCategories.map((cat) => {
                         const activeSubs = (cat.children || []).filter((s) => s.isActive);
+                        const isHighlighted = featuredCategory?.id === cat.id;
                         return (
                           <div
                             key={cat.id}
                             onMouseEnter={() => setHoveredCategoryId(cat.id)}
-                            className="space-y-2"
+                            className={`space-y-2 rounded-xl p-2.5 -m-2.5 transition-colors ${
+                              isHighlighted ? 'bg-[#F8F6F1]' : ''
+                            }`}
                           >
                             <Link
                               to={`/shop?category=${cat.slug}`}
-                              onClick={() => setMegaMenuOpen(false)}
-                              className="block font-serif text-base font-semibold text-[#101D46] hover:text-[#D9A12E] transition-colors"
+                              onClick={closeMegaMenuNow}
+                              className={`block font-serif text-base font-semibold transition-colors ${
+                                isHighlighted
+                                  ? 'text-[#D9A12E]'
+                                  : 'text-[#101D46] hover:text-[#D9A12E]'
+                              }`}
                             >
                               {getLocalizedText(cat.translations, locale, 'name')}
                             </Link>
