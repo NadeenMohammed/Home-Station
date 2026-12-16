@@ -111,7 +111,7 @@ async function handleCreateOrder(req: VercelRequest, res: VercelResponse) {
     const productIds = Array.from(new Set(requestedItems.map((i) => i.productId)));
     const trimmedCoupon = data.couponCode?.trim().toUpperCase() || '';
 
-    const [products, coupon, zone, settingsRows] = await Promise.all([
+    const [products, coupon, allZones, settingsRows] = await Promise.all([
       prisma.product.findMany({
         where: { id: { in: productIds } },
         include: {
@@ -120,13 +120,19 @@ async function handleCreateOrder(req: VercelRequest, res: VercelResponse) {
         },
       }),
       trimmedCoupon ? prisma.coupon.findUnique({ where: { code: trimmedCoupon } }) : Promise.resolve(null),
-      prisma.shippingZone.findFirst({
-        where: { isActive: true, governorate: { contains: data.governorate } },
-      }),
+      prisma.shippingZone.findMany({ where: { isActive: true } }),
       prisma.storeSetting.findMany({
         where: { key: { in: ['free_shipping_threshold', 'default_shipping_fee'] } },
       }),
     ]);
+
+    const govLower = data.governorate.trim().toLowerCase();
+    const zone =
+      allZones.find((z) => z.governorate.toLowerCase() === govLower) ||
+      allZones.find((z) => z.governorate.toLowerCase().includes('other'));
+    if (allZones.length > 0 && !zone) {
+      return badRequest(res, `Delivery is currently unavailable for "${data.governorate}"`);
+    }
 
     const productMap = new Map(products.map((p) => [p.id, p]));
     let subtotal = 0;

@@ -4,7 +4,6 @@ import {
   AlertTriangle,
   CheckCircle2,
   Clock,
-  DollarSign,
   Package,
   ShoppingCart,
   TrendingUp,
@@ -70,7 +69,6 @@ export function AdminOverviewPage() {
 
   const s = statsData?.stats;
   const cards = [
-    { label: t.admin.totalRevenue, value: `${(s?.totalRevenue ?? 0).toLocaleString()} ${t.currency}`, icon: DollarSign, color: 'text-emerald-600 bg-emerald-50' },
     { label: t.admin.totalOrders, value: s?.totalOrders ?? 0, icon: ShoppingCart, color: 'text-[#0D1B4C] bg-[#EEE6D9]' },
     { label: t.admin.pendingOrders, value: s?.pendingOrders ?? 0, icon: Clock, color: 'text-amber-600 bg-amber-50' },
     { label: t.admin.completedOrders, value: s?.completedOrders ?? 0, icon: CheckCircle2, color: 'text-emerald-700 bg-emerald-50' },

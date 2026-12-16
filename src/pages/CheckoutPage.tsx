@@ -10,24 +10,6 @@ import { apiFetch } from '../services/api';
 import { getLocalizedText } from '../i18n/translations';
 import type { Order } from '../types';
 
-const GOVERNORATES = [
-  'Cairo',
-  'Giza',
-  'Alexandria',
-  'Dakahlia',
-  'Sharqia',
-  'Gharbia',
-  'Monufia',
-  'Qalyubia',
-  'Beheira',
-  'Port Said',
-  'Suez',
-  'Ismailia',
-  'Red Sea',
-  'Luxor',
-  'Aswan',
-];
-
 export function CheckoutPage() {
   const { locale, t } = useLanguage();
   const { user } = useAuth();
@@ -38,7 +20,7 @@ export function CheckoutPage() {
   const [customerName, setCustomerName] = useState(user?.name || '');
   const [customerPhone, setCustomerPhone] = useState(user?.phone || '');
   const [customerEmail, setCustomerEmail] = useState(user?.email || '');
-  const [governorate, setGovernorate] = useState('Cairo');
+  const [governorate, setGovernorate] = useState('');
   const [city, setCity] = useState('');
   const [detailedAddress, setDetailedAddress] = useState('');
   const [orderNotes, setOrderNotes] = useState('');
@@ -48,14 +30,17 @@ export function CheckoutPage() {
   const [couponError, setCouponError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const { data: cmsData } = useQuery({
+  const { data: cmsData, isLoading: loadingZones } = useQuery({
     queryKey: ['cms-checkout'],
     queryFn: () =>
       apiFetch<{
         settings?: Record<string, string>;
         shippingZones?: Array<{
           id: number;
+          nameEn: string;
+          nameAr: string;
           governorate: string;
+          cities?: string | null;
           baseFee: number | string;
           freeAbove: number | string | null;
           etaDays: string | null;
@@ -65,19 +50,20 @@ export function CheckoutPage() {
   });
 
   const activeZones = (cmsData?.shippingZones || []).filter((z) => z.isActive);
-  const governorateOptions =
-    activeZones.length > 0 ? activeZones.map((z) => z.governorate) : GOVERNORATES;
+  const governorateOptions = activeZones.map((z) => z.governorate);
 
   useEffect(() => {
     if (activeZones.length > 0 && !activeZones.some((z) => z.governorate === governorate)) {
       setGovernorate(activeZones[0].governorate);
+    } else if (activeZones.length === 0 && governorate) {
+      setGovernorate('');
     }
   }, [activeZones, governorate]);
 
   const matchedZone =
     activeZones.find((z) => z.governorate.toLowerCase() === governorate.toLowerCase()) ||
     activeZones.find((z) => z.governorate.toLowerCase().includes('other'));
-  const hasConfiguredShipping = Boolean(matchedZone || cmsData?.settings?.default_shipping_fee);
+  const hasConfiguredShipping = Boolean(matchedZone);
   const defaultFee = Number(cmsData?.settings?.default_shipping_fee ?? 0);
   const defaultFreeThreshold = Number(cmsData?.settings?.free_shipping_threshold ?? 3000);
   const baseFee = matchedZone ? Number(matchedZone.baseFee) : defaultFee;
@@ -210,14 +196,33 @@ export function CheckoutPage() {
                   {t.checkout.governorate} *
                 </label>
                 <select
+                  required
                   value={governorate}
+                  disabled={activeZones.length === 0}
                   onChange={(e) => setGovernorate(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl bg-[#F8F5EF] border border-[#C8B79E] text-sm"
+                  className="w-full px-4 py-3 rounded-xl bg-[#F8F5EF] border border-[#C8B79E] text-sm disabled:opacity-60"
                 >
-                  {governorateOptions.map((g) => (
-                    <option key={g} value={g}>{g}</option>
-                  ))}
+                  {activeZones.length === 0 ? (
+                    <option value="">
+                      {loadingZones
+                        ? locale === 'ar'
+                          ? 'جاري تحميل المناطق...'
+                          : 'Loading zones...'
+                        : locale === 'ar'
+                          ? 'لا توجد مناطق شحن متاحة حالياً'
+                          : 'No delivery zones available'}
+                    </option>
+                  ) : (
+                    governorateOptions.map((g) => (
+                      <option key={g} value={g}>{g}</option>
+                    ))
+                  )}
                 </select>
+                {matchedZone?.cities && (
+                  <p className="text-[11px] text-neutral-500 mt-1 truncate" title={matchedZone.cities}>
+                    {matchedZone.cities}
+                  </p>
+                )}
               </div>
               <div>
                 <label className="block text-xs font-bold text-neutral-600 mb-1.5">
@@ -435,8 +440,8 @@ export function CheckoutPage() {
 
           <button
             type="submit"
-            disabled={submitting}
-            className="w-full py-3.5 rounded-xl bg-[#0D1B4C] hover:bg-[#091338] disabled:bg-neutral-400 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition-colors cursor-pointer"
+            disabled={submitting || !hasConfiguredShipping}
+            className="w-full py-3.5 rounded-xl bg-[#0D1B4C] hover:bg-[#091338] disabled:bg-neutral-400 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition-colors cursor-pointer disabled:cursor-not-allowed"
           >
             <ShieldCheck className="w-4 h-4 text-[#D99B26]" />
             <span>{submitting ? '...' : t.checkout.placeOrder}</span>

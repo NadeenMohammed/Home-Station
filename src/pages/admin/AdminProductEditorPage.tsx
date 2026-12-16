@@ -185,6 +185,29 @@ export function AdminProductEditorPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    for (let idx = 0; idx < variants.length; idx++) {
+      const v = variants[idx];
+      const vPrice = Number(v.price);
+      const vSale = v.salePrice ? Number(v.salePrice) : null;
+      if (!v.sku.trim() || !Number.isFinite(vPrice) || vPrice <= 0) {
+        showToast(
+          locale === 'ar'
+            ? `يرجى إدخال SKU وسعر صحيح للمتغير رقم ${idx + 1}`
+            : `Variant #${idx + 1} requires a valid SKU and Regular Price > 0`,
+          'error'
+        );
+        return;
+      }
+      if (vSale !== null && (!Number.isFinite(vSale) || vSale <= 0 || vSale >= vPrice)) {
+        showToast(
+          locale === 'ar'
+            ? `سعر التخفيض للمتغير رقم ${idx + 1} يجب أن يكون أقل من السعر الأساسي`
+            : `Variant #${idx + 1} Sale Price must be greater than 0 and less than Regular Price`,
+          'error'
+        );
+        return;
+      }
+    }
     setSaving(true);
     try {
       const combinedImages = [
@@ -384,14 +407,35 @@ export function AdminProductEditorPage() {
             <div className="space-y-3">
               {variants.map((v, idx) => (
                 <div key={idx} className="p-4 rounded-2xl bg-[#F8F5EF] border border-[#C8B79E]/50 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                  <input value={v.sku} onChange={(e) => updateVariant(idx, 'sku', e.target.value)} placeholder="Variant SKU" className="px-3 py-2 rounded-xl bg-white border border-[#C8B79E]" />
-                  <input value={v.size} onChange={(e) => updateVariant(idx, 'size', e.target.value)} placeholder="Size (e.g. King)" className="px-3 py-2 rounded-xl bg-white border border-[#C8B79E]" />
-                  <input value={v.colorNameEn} onChange={(e) => updateVariant(idx, 'colorNameEn', e.target.value)} placeholder="Color EN" className="px-3 py-2 rounded-xl bg-white border border-[#C8B79E]" />
-                  <input value={v.colorNameAr} onChange={(e) => updateVariant(idx, 'colorNameAr', e.target.value)} placeholder="اللون AR" dir="rtl" className="px-3 py-2 rounded-xl bg-white border border-[#C8B79E]" />
-                  <input type="number" value={v.price} onChange={(e) => updateVariant(idx, 'price', e.target.value)} placeholder="Price (EGP)" className="px-3 py-2 rounded-xl bg-white border border-[#C8B79E]" />
-                  <input type="number" value={v.salePrice} onChange={(e) => updateVariant(idx, 'salePrice', e.target.value)} placeholder="Sale Price" className="px-3 py-2 rounded-xl bg-white border border-[#C8B79E]" />
-                  <input type="number" value={v.stockQuantity} onChange={(e) => updateVariant(idx, 'stockQuantity', e.target.value)} placeholder="Stock Qty" className="px-3 py-2 rounded-xl bg-white border border-[#C8B79E]" />
-                  <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <label className="block text-[10px] font-bold text-neutral-500 mb-1">Variant SKU *</label>
+                    <input required value={v.sku} onChange={(e) => updateVariant(idx, 'sku', e.target.value)} placeholder="Variant SKU" className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-neutral-500 mb-1">Size</label>
+                    <input value={v.size} onChange={(e) => updateVariant(idx, 'size', e.target.value)} placeholder="e.g. King, Queen" className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-neutral-500 mb-1">Color (EN)</label>
+                    <input value={v.colorNameEn} onChange={(e) => updateVariant(idx, 'colorNameEn', e.target.value)} placeholder="Color EN" className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-neutral-500 mb-1">اللون (AR)</label>
+                    <input value={v.colorNameAr} onChange={(e) => updateVariant(idx, 'colorNameAr', e.target.value)} placeholder="اللون AR" dir="rtl" className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-neutral-500 mb-1">Regular Price (EGP) *</label>
+                    <input required type="number" min="1" step="0.01" value={v.price} onChange={(e) => updateVariant(idx, 'price', e.target.value)} placeholder="Price (EGP)" className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E] font-bold text-[#0D1B4C]" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-neutral-500 mb-1">Sale Price (EGP)</label>
+                    <input type="number" min="0" step="0.01" value={v.salePrice} onChange={(e) => updateVariant(idx, 'salePrice', e.target.value)} placeholder="Optional" className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-neutral-500 mb-1">Stock Qty *</label>
+                    <input required type="number" min="0" value={v.stockQuantity} onChange={(e) => updateVariant(idx, 'stockQuantity', e.target.value)} placeholder="Stock Qty" className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]" />
+                  </div>
+                  <div className="flex items-end justify-between gap-2 pb-1.5">
                     <label className="flex items-center gap-1.5 font-semibold">
                       <input type="radio" name="defaultVar" checked={v.isDefault} onChange={() => updateVariant(idx, 'isDefault', true)} />
                       Default

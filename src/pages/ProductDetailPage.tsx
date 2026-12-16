@@ -166,13 +166,22 @@ export function ProductDetailPage() {
     specsObj = {};
   }
 
+  const variantEffectivePrices = (product.variants || []).map((v) =>
+    Number(v.salePrice ?? v.price)
+  );
+  const minVarPrice = variantEffectivePrices.length ? Math.min(...variantEffectivePrices) : 0;
+  const maxVarPrice = variantEffectivePrices.length ? Math.max(...variantEffectivePrices) : 0;
+  const hasPriceRange = needsVariantSelection && minVarPrice > 0 && maxVarPrice > minVarPrice;
+
   const price = Number(activeVariant?.price ?? product.regularPrice);
-  const sale = activeVariant?.salePrice
-    ? Number(activeVariant.salePrice)
+  const sale = activeVariant
+    ? activeVariant.salePrice
+      ? Number(activeVariant.salePrice)
+      : null
     : product.salePrice
       ? Number(product.salePrice)
       : null;
-  const discountPct = sale && price > sale ? Math.round(((price - sale) / price) * 100) : 0;
+  const discountPct = !hasPriceRange && sale && price > sale ? Math.round(((price - sale) / price) * 100) : 0;
   const stock = activeVariant
     ? activeVariant.stockQuantity
     : (product.variants || []).reduce((sum, v) => sum + v.stockQuantity, 0);
@@ -421,9 +430,11 @@ export function ProductDetailPage() {
           {/* Price */}
           <div className="flex items-baseline gap-3 pb-4 border-b border-[#EEE6D9]">
             <span className="text-3xl sm:text-4xl font-extrabold text-[#0D1B4C]">
-              {(sale ?? price).toLocaleString()} {t.currency}
+              {hasPriceRange
+                ? `${minVarPrice.toLocaleString()} – ${maxVarPrice.toLocaleString()} ${t.currency}`
+                : `${(sale ?? price).toLocaleString()} ${t.currency}`}
             </span>
-            {sale && price > sale && (
+            {!hasPriceRange && sale && price > sale && (
               <>
                 <span className="text-lg text-neutral-400 line-through">
                   {price.toLocaleString()} {t.currency}

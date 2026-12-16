@@ -364,6 +364,7 @@ model ShippingZone {
   nameEn      String           @map("name_en") @db.VarChar(120)
   nameAr      String           @map("name_ar") @db.VarChar(120)
   governorate String           @db.VarChar(120)
+  cities      String?          @db.Text
   baseFee     Decimal          @map("base_fee") @db.Decimal(10, 2)
   freeAbove   Decimal?         @map("free_above") @db.Decimal(10, 2)
   etaDays     String?          @map("eta_days") @db.VarChar(50)

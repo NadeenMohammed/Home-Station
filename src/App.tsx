@@ -99,6 +99,11 @@ const AdminSettingsPage = lazy(() =>
     default: m.AdminSettingsPage,
   }))
 );
+const AdminShippingZonesPage = lazy(() =>
+  import('./pages/admin/AdminShippingZonesPage').then((m) => ({
+    default: m.AdminShippingZonesPage,
+  }))
+);
 const AdminMediaPage = lazy(() =>
   import('./pages/admin/AdminMediaPage').then((m) => ({
     default: m.AdminMediaPage,
@@ -192,6 +197,7 @@ export function App() {
                         <Route path="content" element={<AdminContentPage />} />
                         <Route path="messages" element={<AdminMessagesPage />} />
                         <Route path="reviews" element={<AdminReviewsPage />} />
+                        <Route path="shipping-zones" element={<AdminShippingZonesPage />} />
                         <Route path="settings" element={<AdminSettingsPage />} />
                       </Route>
                     </Routes>

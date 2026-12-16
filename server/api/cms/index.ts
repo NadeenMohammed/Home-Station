@@ -162,15 +162,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
       if (type === 'shipping_zone') {
         const z = req.body;
-        if (!z.governorate || z.baseFee === undefined) {
-          return badRequest(res, 'Governorate/location and baseFee are required');
+        const feeNum = Number(z.baseFee);
+        if (!z.governorate || !Number.isFinite(feeNum) || feeNum < 0) {
+          return badRequest(res, 'Governorate/location and non-negative baseFee are required');
         }
         const gov = String(z.governorate).trim();
         const zoneData = {
           nameEn: z.nameEn ? String(z.nameEn).trim() : gov,
           nameAr: z.nameAr ? String(z.nameAr).trim() : gov,
           governorate: gov,
-          baseFee: Number(z.baseFee),
+          cities: z.cities ? String(z.cities).trim() : null,
+          baseFee: feeNum,
           freeAbove: z.freeAbove !== '' && z.freeAbove !== null && z.freeAbove !== undefined ? Number(z.freeAbove) : null,
           etaDays: (z.etaDays || z.estimatedDays) ? String(z.etaDays || z.estimatedDays).trim() : null,
           isActive: z.isActive ?? true,
@@ -191,6 +193,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method === 'DELETE') {
     const shippingZoneId = req.query.shippingZoneId ? Number(req.query.shippingZoneId) : null;
     if (shippingZoneId && Number.isInteger(shippingZoneId)) {
+      const zone = await prisma.shippingZone.findUnique({ where: { id: shippingZoneId } });
+      if (!zone) return badRequest(res, 'Shipping zone not found');
+      const usedByOrders = await prisma.order.count({
+        where: { governorate: { equals: zone.governorate } },
+      });
+      if (usedByOrders > 0) {
+        return badRequest(
+          res,
+          `Cannot delete "${zone.governorate}" because ${usedByOrders} existing order(s) reference this location. Disable it instead.`
+        );
+      }
       await prisma.shippingZone.delete({ where: { id: shippingZoneId } });
       await logAdminActivity(req, user.id, 'DELETE_SHIPPING_ZONE', 'SHIPPING_ZONE', shippingZoneId);
       return ok(res, { deleted: true });
