@@ -85,8 +85,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           currency: String(obj.currency || 'EGP'),
           status: nextPaymentStatus,
           transactionId: String(obj.id),
-          gatewayPayload: JSON.stringify(obj),
-          paidAt: isSuccess ? new Date() : null,
+          metadata: JSON.stringify(obj),
         },
       }),
     ]);
