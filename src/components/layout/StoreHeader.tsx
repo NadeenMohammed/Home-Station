@@ -796,6 +796,13 @@ export function StoreHeader({ categories, settings }: StoreHeaderProps) {
                     {t.nav.trackOrder}
                   </Link>
                   <Link
+                    to="/hotel-partners"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="px-3.5 py-2.5 rounded-lg hover:bg-white transition-colors"
+                  >
+                    {isAr ? 'شركاؤنا من الفنادق' : 'Hotel Partners'}
+                  </Link>
+                  <Link
                     to="/about"
                     onClick={() => setMobileMenuOpen(false)}
                     className="px-3.5 py-2.5 rounded-lg hover:bg-white transition-colors"

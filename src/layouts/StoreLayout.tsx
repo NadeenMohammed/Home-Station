@@ -92,6 +92,7 @@ export function StoreLayout() {
               <li><Link to="/" className="hover:text-white hover:underline underline-offset-4 transition-colors">{t.nav.home}</Link></li>
               <li><Link to="/shop" className="hover:text-white hover:underline underline-offset-4 transition-colors">{t.nav.shop}</Link></li>
               <li><Link to="/categories" className="hover:text-white hover:underline underline-offset-4 transition-colors">{locale === 'ar' ? 'الأقسام' : 'Categories'}</Link></li>
+              <li><Link to="/hotel-partners" className="hover:text-white hover:underline underline-offset-4 transition-colors">{locale === 'ar' ? 'شركاؤنا من الفنادق' : 'Hotel Partners'}</Link></li>
               <li><Link to="/about" className="hover:text-white hover:underline underline-offset-4 transition-colors">{t.footer.aboutUs}</Link></li>
               <li><Link to="/contact" className="hover:text-white hover:underline underline-offset-4 transition-colors">{t.footer.contactUs}</Link></li>
             </ul>

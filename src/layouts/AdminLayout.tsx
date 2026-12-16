@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Boxes,
+  Building2,
   CreditCard,
   ExternalLink,
   FolderTree,
@@ -50,6 +51,7 @@ export function AdminLayout() {
     { to: '/admin/inventory', label: t.admin.inventory, icon: Boxes },
     { to: '/admin/categories', label: t.admin.categories, icon: FolderTree },
     { to: '/admin/shipping-zones', label: locale === 'ar' ? 'مناطق الشحن' : 'Shipping Zones', icon: Truck },
+    { to: '/admin/hotel-partners', label: locale === 'ar' ? 'شركاؤنا من الفنادق' : 'Hotel Partners', icon: Building2 },
     { to: '/admin/media', label: locale === 'ar' ? 'الوسائط (Media)' : 'Media', icon: ImageIcon },
     { to: '/admin/customers', label: t.admin.customers, icon: Users },
     { to: '/admin/coupons', label: t.admin.coupons, icon: TicketPercent },

@@ -62,6 +62,20 @@ export interface Review {
   product?: Product | null;
 }
 
+export interface HotelPartner {
+  id: number;
+  name: string;
+  slug: string;
+  imageUrl: string;
+  location: string | null;
+  description: string | null;
+  websiteUrl: string | null;
+  displayOrder: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface Product {
   id: number;
   slug: string;

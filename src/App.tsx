@@ -53,6 +53,9 @@ const PrivacyPolicyPage = lazy(() =>
 const TermsPage = lazy(() =>
   import('./pages/CustomerCarePages').then((m) => ({ default: m.TermsPage }))
 );
+const HotelPartnersPage = lazy(() =>
+  import('./pages/HotelPartnersPage').then((m) => ({ default: m.HotelPartnersPage }))
+);
 
 // Admin Pages
 const AdminLoginPage = lazy(() =>
@@ -102,6 +105,11 @@ const AdminSettingsPage = lazy(() =>
 const AdminPaymentSettingsPage = lazy(() =>
   import('./pages/admin/AdminPaymentSettingsPage').then((m) => ({
     default: m.AdminPaymentSettingsPage,
+  }))
+);
+const AdminHotelPartnersPage = lazy(() =>
+  import('./pages/admin/AdminHotelPartnersPage').then((m) => ({
+    default: m.AdminHotelPartnersPage,
   }))
 );
 const AdminShippingZonesPage = lazy(() =>
@@ -171,6 +179,8 @@ export function App() {
                           element={<OrderConfirmationPage />}
                         />
                         <Route path="/track-order" element={<TrackOrderPage />} />
+                        <Route path="/hotel-partners" element={<HotelPartnersPage />} />
+                        <Route path="/hotel-partners/:slug" element={<HotelPartnersPage />} />
                         <Route path="/wishlist" element={<WishlistPage />} />
                         <Route path="/account" element={<AccountPage />} />
                         <Route path="/login" element={<AccountPage defaultMode="login" />} />
@@ -203,6 +213,7 @@ export function App() {
                         <Route path="messages" element={<AdminMessagesPage />} />
                         <Route path="reviews" element={<AdminReviewsPage />} />
                         <Route path="shipping-zones" element={<AdminShippingZonesPage />} />
+                        <Route path="hotel-partners" element={<AdminHotelPartnersPage />} />
                         <Route path="payment-settings" element={<AdminPaymentSettingsPage />} />
                         <Route path="settings" element={<AdminSettingsPage />} />
                       </Route>

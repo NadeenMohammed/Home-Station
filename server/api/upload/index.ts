@@ -52,6 +52,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return badRequest(res, 'Image dataUrl or URL is required');
       }
 
+      const allowedMimes = new Set([
+        'image/jpeg',
+        'image/jpg',
+        'image/png',
+        'image/webp',
+        'image/avif',
+      ]);
+      if (mimeType && !allowedMimes.has(String(mimeType).toLowerCase())) {
+        return badRequest(res, 'Only JPG, JPEG, PNG, WebP, and AVIF images are allowed');
+      }
+      if (sizeBytes && Number(sizeBytes) > 10 * 1024 * 1024) {
+        return badRequest(res, 'Image size must be 10MB or smaller');
+      }
+
       let finalUrl = dataUrl;
       let provider = 'local-media';
 

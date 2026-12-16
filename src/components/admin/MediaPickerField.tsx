@@ -39,6 +39,25 @@ export function MediaPickerField({ label, value, onChange }: MediaPickerFieldPro
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    const allowedTypes = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp']);
+    if (!allowedTypes.has(file.type.toLowerCase())) {
+      showToast(
+        locale === 'ar'
+          ? 'يُسمح فقط بصور JPG أو PNG أو WebP'
+          : 'Only JPG, JPEG, PNG, or WebP images are allowed',
+        'error'
+      );
+      if (fileRef.current) fileRef.current.value = '';
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      showToast(
+        locale === 'ar' ? 'الحد الأقصى لحجم الصورة 10 ميجابايت' : 'Image must be 10MB or smaller',
+        'error'
+      );
+      if (fileRef.current) fileRef.current.value = '';
+      return;
+    }
     setUploading(true);
     try {
       const dataUrl = await readFileAsDataUrl(file);
@@ -78,7 +97,7 @@ export function MediaPickerField({ label, value, onChange }: MediaPickerFieldPro
           <input
             ref={fileRef}
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
             onChange={handleFileUpload}
             className="hidden"
           />
@@ -100,6 +119,17 @@ export function MediaPickerField({ label, value, onChange }: MediaPickerFieldPro
             <FolderOpen className="w-3.5 h-3.5 text-[#D99B26]" />
             <span>{locale === 'ar' ? 'اختر من الوسائط' : 'Choose from Media'}</span>
           </button>
+
+          {value && (
+            <button
+              type="button"
+              onClick={() => onChange('')}
+              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white border border-rose-200 text-rose-600 text-xs font-bold hover:bg-rose-50 cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+              <span>{locale === 'ar' ? 'إزالة' : 'Remove'}</span>
+            </button>
+          )}
         </div>
       </div>
 

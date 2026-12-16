@@ -18,6 +18,7 @@ const PUBLIC_TITLES: Record<string, RouteTitle> = {
   '/cart': { en: 'Shopping Cart | Home Station', ar: 'سلة التسوق | هوم ستيشن' },
   '/checkout': { en: 'Checkout | Home Station', ar: 'إتمام الطلب | هوم ستيشن' },
   '/track-order': { en: 'Track Order | Home Station', ar: 'تتبع الطلب | هوم ستيشن' },
+  '/hotel-partners': { en: 'Our Hotel Partners | Home Station', ar: 'شركاؤنا من الفنادق | هوم ستيشن' },
   '/login': { en: 'Sign In | Home Station', ar: 'تسجيل الدخول | هوم ستيشن' },
   '/register': { en: 'Create Account | Home Station', ar: 'إنشاء حساب | هوم ستيشن' },
   '/faq': { en: 'FAQ | Home Station', ar: 'الأسئلة الشائعة | هوم ستيشن' },
@@ -40,6 +41,7 @@ const ADMIN_SECTION_TITLES: Record<string, RouteTitle> = {
   '/admin/messages': { en: 'Messages', ar: 'الرسائل' },
   '/admin/reviews': { en: 'Reviews', ar: 'التقييمات' },
   '/admin/shipping-zones': { en: 'Shipping Zones', ar: 'مناطق الشحن' },
+  '/admin/hotel-partners': { en: 'Hotel Partners', ar: 'شركاؤنا من الفنادق' },
   '/admin/payment-settings': { en: 'Payment Settings', ar: 'إعدادات الدفع' },
   '/admin/settings': { en: 'Settings', ar: 'الإعدادات' },
 };
