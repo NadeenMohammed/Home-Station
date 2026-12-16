@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../_lib/prisma.js';
+import { loadPaymobConfig } from '../_lib/paymob.js';
 import { getAuthUser, hasRole } from '../_lib/auth.js';
 import { resolveCart } from '../cart/index.js';
 import { sendOrderEmails, type OrderEmailPayload } from '../_lib/email.js';
@@ -263,6 +264,13 @@ async function handleCreateOrder(req: VercelRequest, res: VercelResponse) {
     const randomSuffix = Math.floor(1000 + Math.random() * 9000);
     const orderNumber = `HS-${new Date().getFullYear()}-${Date.now().toString().slice(-4)}${randomSuffix}`;
 
+    if (data.paymentMethod === 'PAYMOB') {
+      const paymobCfg = await loadPaymobConfig();
+      if (!paymobCfg.ready) {
+        return badRequest(res, 'Paymob online payment is not enabled yet.');
+      }
+    }
+
     const batchOps: Prisma.PrismaPromise<unknown>[] = [
       prisma.order.create({
         data: {
@@ -277,7 +285,7 @@ async function handleCreateOrder(req: VercelRequest, res: VercelResponse) {
           orderNotes: data.orderNotes?.trim() || null,
           status: 'PENDING',
           paymentMethod: data.paymentMethod,
-          paymentStatus: 'UNPAID',
+          paymentStatus: data.paymentMethod === 'PAYMOB' ? 'PENDING_PAYMENT' : 'UNPAID',
           stockDeducted: true,
           subtotal,
           discountAmount,

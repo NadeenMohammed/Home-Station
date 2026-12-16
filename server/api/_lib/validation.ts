@@ -93,7 +93,7 @@ export const checkoutInputSchema = z.object({
   city: z.string().min(2, 'City is required').max(100),
   detailedAddress: z.string().min(5, 'Detailed address is required').max(1000),
   orderNotes: z.string().max(1000).optional(),
-  paymentMethod: z.enum(['COD', 'BANK_TRANSFER']).default('COD'),
+  paymentMethod: z.enum(['COD', 'BANK_TRANSFER', 'PAYMOB']).default('COD'),
   couponCode: z.string().max(50).optional(),
   items: z
     .array(

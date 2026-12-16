@@ -1,39 +1,42 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { prisma } from '../_lib/prisma.js';
 import { getAuthUser, hasRole, logAdminActivity } from '../_lib/auth.js';
+import { loadPaymobConfig } from '../_lib/paymob.js';
 import { ok, badRequest, unauthorized, forbidden, methodNotAllowed, serverError } from '../_lib/http.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method === 'GET') {
     try {
-      const [user, banners, sections, settingsRows, shippingZones] = await Promise.all([
+      const [user, banners, sections, settingsRows, shippingZones, paymobCfg] = await Promise.all([
         getAuthUser(req),
         prisma.banner.findMany({ orderBy: { sortOrder: 'asc' } }),
         prisma.homepageSection.findMany({ orderBy: { sortOrder: 'asc' } }),
         prisma.storeSetting.findMany(),
         prisma.shippingZone.findMany({ orderBy: { governorate: 'asc' } }),
+        loadPaymobConfig(),
       ]);
 
       const isAdmin = Boolean(user && hasRole(user.role, ['ADMIN']));
       const rawSettings: Record<string, string> = {};
       for (const row of settingsRows) rawSettings[row.key] = row.value;
 
-      const paymobReady =
-        rawSettings.paymob_enabled === 'true' &&
-        Boolean(rawSettings.paymob_api_key || process.env.PAYMOB_API_KEY) &&
-        Boolean(rawSettings.paymob_integration_id || process.env.PAYMOB_INTEGRATION_ID) &&
-        Boolean(rawSettings.paymob_iframe_id || process.env.PAYMOB_IFRAME_ID) &&
-        Boolean(rawSettings.paymob_hmac_secret || process.env.PAYMOB_HMAC_SECRET);
-
+      const SECRET_KEYS = new Set(['paymob_api_key', 'paymob_secret_key', 'paymob_hmac_secret']);
       const settings: Record<string, string> = {};
       for (const [k, v] of Object.entries(rawSettings)) {
-        if (k === 'paymob_api_key' || k === 'paymob_hmac_secret') continue;
+        if (SECRET_KEYS.has(k)) continue;
         settings[k] = v;
       }
-      settings.paymob_ready = paymobReady ? 'true' : 'false';
+      settings.paymob_ready = paymobCfg.ready ? 'true' : 'false';
+      settings.paymob_environment = paymobCfg.environment;
+      settings.paymob_card_enabled = paymobCfg.cardEnabled ? 'true' : 'false';
+      settings.paymob_wallet_enabled = paymobCfg.walletEnabled ? 'true' : 'false';
+
       if (isAdmin) {
-        settings.paymob_has_api_key = rawSettings.paymob_api_key || process.env.PAYMOB_API_KEY ? 'true' : 'false';
-        settings.paymob_has_hmac = rawSettings.paymob_hmac_secret || process.env.PAYMOB_HMAC_SECRET ? 'true' : 'false';
+        settings.paymob_has_api_key = paymobCfg.apiKey ? 'true' : 'false';
+        settings.paymob_has_secret_key = paymobCfg.secretKey ? 'true' : 'false';
+        settings.paymob_has_public_key = paymobCfg.publicKey ? 'true' : 'false';
+        settings.paymob_has_hmac = paymobCfg.hmacSecret ? 'true' : 'false';
+        settings.paymob_missing_fields = paymobCfg.missingFields.join(', ');
       }
 
       return ok(res, { banners, sections, settings, shippingZones });

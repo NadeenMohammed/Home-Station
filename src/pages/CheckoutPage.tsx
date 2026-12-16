@@ -24,7 +24,8 @@ export function CheckoutPage() {
   const [city, setCity] = useState('');
   const [detailedAddress, setDetailedAddress] = useState('');
   const [orderNotes, setOrderNotes] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<'COD' | 'BANK_TRANSFER'>('COD');
+  const [paymentMethod, setPaymentMethod] = useState<'COD' | 'BANK_TRANSFER' | 'PAYMOB'>('COD');
+  const [paymobSubMethod, setPaymobSubMethod] = useState<'CARD' | 'WALLET'>('CARD');
   const [couponInput, setCouponInput] = useState(couponCode || '');
   const [applyingCoupon, setApplyingCoupon] = useState(false);
   const [couponError, setCouponError] = useState<string | null>(null);
@@ -69,6 +70,8 @@ export function CheckoutPage() {
   const baseFee = matchedZone ? Number(matchedZone.baseFee) : defaultFee;
   const freeThreshold = matchedZone?.freeAbove ? Number(matchedZone.freeAbove) : defaultFreeThreshold;
   const paymobReady = cmsData?.settings?.paymob_ready === 'true';
+  const paymobCardEnabled = cmsData?.settings?.paymob_card_enabled === 'true';
+  const paymobWalletEnabled = cmsData?.settings?.paymob_wallet_enabled === 'true';
 
   const discountedSubtotal = Math.max(0, subtotal - discountAmount);
   const shippingFee = discountedSubtotal >= freeThreshold ? 0 : baseFee;
@@ -118,6 +121,28 @@ export function CheckoutPage() {
       });
 
       clearCart();
+      if (paymentMethod === 'PAYMOB') {
+        try {
+          const initRes = await apiFetch<{ checkoutUrl: string }>('/api/payments/paymob/initiate', {
+            method: 'POST',
+            body: JSON.stringify({
+              orderNumber: res.order.orderNumber,
+              preferredMethod: paymobCardEnabled ? paymobSubMethod : 'WALLET',
+            }),
+          });
+          window.location.assign(initRes.checkoutUrl);
+          return;
+        } catch (payErr) {
+          showToast(
+            payErr instanceof Error ? payErr.message : 'Unable to start Paymob checkout',
+            'error'
+          );
+          navigate(`/order-confirmation/${res.order.orderNumber}?payment=failed`, {
+            state: { order: res.order },
+          });
+          return;
+        }
+      }
       navigate(`/order-confirmation/${res.order.orderNumber}`, { state: { order: res.order } });
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Failed to place order', 'error');
@@ -316,13 +341,71 @@ export function CheckoutPage() {
               </label>
 
               {paymobReady && (
-                <div className="sm:col-span-2 p-4 rounded-2xl border border-[#C8B79E]/40 bg-[#F8F5EF]/60 flex items-center gap-3">
-                  <CreditCard className="w-4 h-4 text-[#0D1B4C]" />
-                  <span className="text-xs font-semibold text-[#0D1B4C]">
-                    {locale === 'ar'
-                      ? 'الدفع الإلكتروني عبر Paymob متاح بعد تأكيد الطلب.'
-                      : 'Paymob Online Card Payment is enabled.'}
-                  </span>
+                <div
+                  className={`sm:col-span-2 p-4 rounded-2xl border-2 transition-all space-y-3 ${
+                    paymentMethod === 'PAYMOB'
+                      ? 'border-[#0D1B4C] bg-[#F8F5EF]'
+                      : 'border-[#EEE6D9] hover:border-[#C8B79E]'
+                  }`}
+                >
+                  <label className="flex items-start gap-3 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      checked={paymentMethod === 'PAYMOB'}
+                      onChange={() => setPaymentMethod('PAYMOB')}
+                      className="mt-1 accent-[#0D1B4C]"
+                    />
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 font-bold text-sm text-[#0D1B4C]">
+                          <CreditCard className="w-4 h-4 text-[#D99B26]" />
+                          <span>
+                            {locale === 'ar' ? 'الدفع الإلكتروني — Paymob' : 'Online Payment — Paymob'}
+                          </span>
+                        </div>
+                        <span className="text-[11px] font-bold text-[#D99B26]">
+                          {total.toLocaleString()} {t.currency}
+                        </span>
+                      </div>
+                      <p className="text-xs text-neutral-600 mt-1">
+                        {locale === 'ar'
+                          ? 'ادفع بأمان عبر بوابة Paymob الموحدة باستخدام البطاقة البنكية أو المحفظة الإلكترونية.'
+                          : 'Pay securely via Paymob Unified Checkout.'}
+                      </p>
+                    </div>
+                  </label>
+
+                  {paymentMethod === 'PAYMOB' && (paymobCardEnabled || paymobWalletEnabled) && (
+                    <div className="ps-7 flex flex-wrap gap-2">
+                      {paymobCardEnabled && (
+                        <button
+                          type="button"
+                          onClick={() => setPaymobSubMethod('CARD')}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                            paymobSubMethod === 'CARD'
+                              ? 'bg-[#0D1B4C] text-white border-[#0D1B4C]'
+                              : 'bg-white text-[#0D1B4C] border-[#C8B79E]'
+                          }`}
+                        >
+                          {locale === 'ar' ? 'بطاقة بنكية (Visa / Mastercard)' : 'Bank Card (Visa / Mastercard)'}
+                        </button>
+                      )}
+                      {paymobWalletEnabled && (
+                        <button
+                          type="button"
+                          onClick={() => setPaymobSubMethod('WALLET')}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                            paymobSubMethod === 'WALLET' || !paymobCardEnabled
+                              ? 'bg-[#0D1B4C] text-white border-[#0D1B4C]'
+                              : 'bg-white text-[#0D1B4C] border-[#C8B79E]'
+                          }`}
+                        >
+                          {locale === 'ar' ? 'محفظة إلكترونية' : 'Mobile Wallet'}
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
             </div>

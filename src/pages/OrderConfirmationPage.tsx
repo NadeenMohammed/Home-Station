@@ -1,50 +1,111 @@
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { CheckCircle2, MessageCircle, PackageSearch } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Clock, MessageCircle, PackageSearch, RefreshCw } from 'lucide-react';
 import { apiFetch } from '../services/api';
 import type { Order } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
 
 export function OrderConfirmationPage() {
   const { orderNumber } = useParams();
+  const [searchParams] = useSearchParams();
   const location = useLocation();
-  const { t } = useLanguage();
+  const { locale, t } = useLanguage();
+  const isAr = locale === 'ar';
   const stateOrder = (location.state as { order?: Order } | null)?.order;
+  const fromPaymob = searchParams.get('gateway') === 'paymob' || searchParams.get('payment') === 'failed';
 
-  const { data } = useQuery({
+  const { data, refetch, isFetching } = useQuery({
     queryKey: ['order-confirm', orderNumber],
     queryFn: () => apiFetch<{ order: Order }>(`/api/orders/${orderNumber}`),
-    enabled: !stateOrder && Boolean(orderNumber),
+    enabled: Boolean(orderNumber) && (!stateOrder || fromPaymob),
   });
 
-  const order = stateOrder || data?.order;
+  const order = data?.order || stateOrder;
+  const pStatus = order?.paymentStatus || 'UNPAID';
+  const isPaid = pStatus === 'PAID';
+  const isFailedOrCancelled = pStatus === 'FAILED' || pStatus === 'CANCELLED' || searchParams.get('payment') === 'failed';
+  const isPendingPaymob = order?.paymentMethod === 'PAYMOB' && pStatus === 'PENDING_PAYMENT' && !isFailedOrCancelled;
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-14">
       <div className="bg-white rounded-3xl p-8 sm:p-10 border border-[#C8B79E]/40 shadow-xl text-center space-y-6">
-        <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
-          <CheckCircle2 className="w-9 h-9" />
+        <div
+          className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto ${
+            isFailedOrCancelled
+              ? 'bg-rose-100 text-rose-600'
+              : isPendingPaymob
+                ? 'bg-amber-100 text-amber-700'
+                : 'bg-emerald-100 text-emerald-700'
+          }`}
+        >
+          {isFailedOrCancelled ? (
+            <AlertCircle className="w-9 h-9" />
+          ) : isPendingPaymob ? (
+            <Clock className="w-9 h-9" />
+          ) : (
+            <CheckCircle2 className="w-9 h-9" />
+          )}
         </div>
 
         <div className="space-y-2">
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0D1B4C]">
-            {t.orderConfirmation.title}
+            {isFailedOrCancelled
+              ? isAr
+                ? 'لم تكتمل عملية الدفع'
+                : 'Payment Not Completed'
+              : isPendingPaymob
+                ? isAr
+                  ? 'في انتظار تأكيد الدفع الإلكتروني'
+                  : 'Awaiting Payment Verification'
+                : t.orderConfirmation.title}
           </h1>
-          <p className="text-sm text-neutral-600">{t.orderConfirmation.subtitle}</p>
+          <p className="text-sm text-neutral-600">
+            {isFailedOrCancelled
+              ? isAr
+                ? 'تم حفظ طلبك بنجاح، ولكن لم يتم تأكيد الدفع الإلكتروني. يمكنك المحاولة مرة أخرى أو التواصل معنا.'
+                : 'Your order is saved, but online payment was not completed or was cancelled.'
+              : isPendingPaymob
+                ? isAr
+                  ? 'تم استلام طلبك. سيتم تحديث حالة الدفع تلقائياً فور وصول تأكيد Paymob.'
+                  : 'Your order is recorded. Payment status updates automatically once Paymob confirms the transaction.'
+                : t.orderConfirmation.subtitle}
+          </p>
         </div>
 
-        <div className="bg-[#F8F5EF] rounded-2xl p-5 border border-[#C8B79E]/30 grid grid-cols-1 sm:grid-cols-3 gap-4 text-start">
+        {isPendingPaymob && (
+          <button
+            type="button"
+            onClick={() => refetch()}
+            disabled={isFetching}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#F8F5EF] border border-[#C8B79E] text-xs font-bold text-[#0D1B4C] hover:bg-[#EEE6D9] cursor-pointer"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? 'animate-spin' : ''}`} />
+            <span>{isAr ? 'تحديث حالة الدفع' : 'Refresh Payment Status'}</span>
+          </button>
+        )}
+
+        <div className="bg-[#F8F5EF] rounded-2xl p-5 border border-[#C8B79E]/30 grid grid-cols-1 sm:grid-cols-4 gap-4 text-start">
           <div>
             <p className="text-xs text-neutral-500">{t.orderConfirmation.orderNumber}</p>
-            <p className="font-extrabold text-[#0D1B4C] text-base">{orderNumber}</p>
+            <p className="font-extrabold text-[#0D1B4C] text-sm sm:text-base">{orderNumber}</p>
           </div>
           <div>
             <p className="text-xs text-neutral-500">{t.orderConfirmation.status}</p>
-            <p className="font-bold text-[#D99B26] text-base">{order?.status || 'PENDING'}</p>
+            <p className="font-bold text-[#D99B26] text-sm sm:text-base">{order?.status || 'PENDING'}</p>
           </div>
           <div>
             <p className="text-xs text-neutral-500">{t.orderConfirmation.paymentMethod}</p>
-            <p className="font-bold text-[#0D1B4C] text-base">{order?.paymentMethod || 'COD'}</p>
+            <p className="font-bold text-[#0D1B4C] text-sm sm:text-base">{order?.paymentMethod || 'COD'}</p>
+          </div>
+          <div>
+            <p className="text-xs text-neutral-500">{isAr ? 'حالة الدفع' : 'Payment Status'}</p>
+            <p
+              className={`font-bold text-sm sm:text-base ${
+                isPaid ? 'text-emerald-700' : isFailedOrCancelled ? 'text-rose-600' : 'text-amber-700'
+              }`}
+            >
+              {pStatus}
+            </p>
           </div>
         </div>
 
@@ -79,7 +140,7 @@ export function OrderConfirmationPage() {
         <div className="flex flex-wrap justify-center gap-3 pt-4">
           <a
             href={`https://wa.me/201098336319?text=${encodeURIComponent(
-              `Hello Home Station, I just placed order ${orderNumber}`
+              `Hello Home Station, regarding order ${orderNumber}`
             )}`}
             target="_blank"
             rel="noreferrer"
