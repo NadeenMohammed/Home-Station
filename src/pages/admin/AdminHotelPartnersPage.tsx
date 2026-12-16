@@ -79,10 +79,6 @@ export function AdminHotelPartnersPage() {
       showToast(isAr ? 'يرجى إدخال اسم الشريك' : 'Partner name is required', 'error');
       return;
     }
-    if (!imageUrl.trim()) {
-      showToast(isAr ? 'يرجى رفع أو اختيار صورة الشريك' : 'Partner image is required', 'error');
-      return;
-    }
     if (websiteUrl.trim() && !/^https?:\/\//i.test(websiteUrl.trim())) {
       showToast(
         isAr ? 'رابط الموقع يجب أن يبدأ بـ http:// أو https://' : 'Website URL must start with http:// or https://',
@@ -310,7 +306,7 @@ export function AdminHotelPartnersPage() {
 
             <div className="sm:col-span-2">
               <MediaPickerField
-                label={isAr ? 'الصورة الرئيسية (JPG / PNG / WebP عالية الدقة) *' : 'Main Image (High-Resolution JPG / PNG / WebP) *'}
+                label={isAr ? 'الصورة الرئيسية (JPG / PNG / WebP عالية الدقة)' : 'Main Image (High-Resolution JPG / PNG / WebP)'}
                 value={imageUrl}
                 onChange={setImageUrl}
               />
@@ -437,13 +433,22 @@ export function AdminHotelPartnersPage() {
                 key={p.id}
                 className="rounded-2xl border border-[#E9E1D4] bg-[#F8F5EF]/50 overflow-hidden flex flex-col"
               >
-                <div className="relative aspect-[16/10] bg-[#EEE6D9] overflow-hidden">
-                  <img
-                    src={p.imageUrl}
-                    alt={p.name}
-                    className="w-full h-full object-cover"
-                    loading="lazy"
-                  />
+                <div className="relative aspect-[16/10] bg-[#EEE6D9] overflow-hidden flex items-center justify-center">
+                  {p.imageUrl ? (
+                    <img
+                      src={p.imageUrl}
+                      alt={p.name}
+                      className="w-full h-full object-cover"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className="flex flex-col items-center gap-1.5 text-[#101D46]/45">
+                      <Building2 className="w-8 h-8 stroke-[1.4]" />
+                      <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                        {isAr ? 'يتطلب رفع صورة' : 'Needs Image Upload'}
+                      </span>
+                    </div>
+                  )}
                   <span
                     className={`absolute top-3 start-3 px-2.5 py-1 rounded-full text-[11px] font-bold ${
                       p.isActive

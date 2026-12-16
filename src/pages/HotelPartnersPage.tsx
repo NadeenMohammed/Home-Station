@@ -153,6 +153,36 @@ export function HotelPartnersPage() {
 
   const partners = listData?.partners || [];
 
+  const REGION_ORDER = ['Red Sea', 'Cairo', 'South Sinai'];
+  const REGION_LABELS_AR: Record<string, string> = {
+    'Red Sea': 'البحر الأحمر',
+    Cairo: 'القاهرة',
+    'South Sinai': 'جنوب سيناء',
+  };
+
+  const groupedRegions = (() => {
+    const map = new Map<string, HotelPartner[]>();
+    for (const p of partners) {
+      const region = p.location?.trim() || (isAr ? 'شركاء آخرون' : 'Other Locations');
+      const arr = map.get(region) || [];
+      arr.push(p);
+      map.set(region, arr);
+    }
+    const keys = Array.from(map.keys()).sort((a, b) => {
+      const ia = REGION_ORDER.indexOf(a);
+      const ib = REGION_ORDER.indexOf(b);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return a.localeCompare(b);
+    });
+    return keys.map((region) => ({
+      region,
+      label: isAr ? REGION_LABELS_AR[region] || region : region,
+      items: map.get(region) || [],
+    }));
+  })();
+
   return (
     <div className="bg-[#F8F6F1] min-h-[75vh]">
       {/* Editorial Hero Section */}
@@ -226,67 +256,94 @@ export function HotelPartnersPage() {
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {partners.map((partner, idx) => (
-              <motion.article
-                key={partner.id}
-                initial={{ opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.35, delay: Math.min(idx * 0.05, 0.25) }}
-                className="group bg-white rounded-2xl overflow-hidden border border-[#E9E1D4] hover:border-[#D9A12E]/60 shadow-[0_6px_24px_rgba(16,29,70,0.04)] hover:shadow-[0_14px_34px_rgba(16,29,70,0.08)] transition-all duration-300 flex flex-col"
-              >
-                <Link
-                  to={`/hotel-partners/${partner.slug}`}
-                  className="block aspect-[16/10] w-full bg-[#E9E1D4]/40 overflow-hidden"
-                >
-                  <PartnerImage src={partner.imageUrl} alt={partner.name} />
-                </Link>
-
-                <div className="p-6 flex-1 flex flex-col justify-between gap-4">
-                  <div className="space-y-2">
-                    <Link to={`/hotel-partners/${partner.slug}`} className="block">
-                      <h2 className="font-serif text-xl font-bold text-[#101D46] group-hover:text-[#D9A12E] transition-colors">
-                        {partner.name}
-                      </h2>
-                    </Link>
-
-                    {partner.location && (
-                      <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#292929]/70">
-                        <MapPin className="w-3.5 h-3.5 text-[#D9A12E] shrink-0" />
-                        <span>{partner.location}</span>
-                      </p>
-                    )}
-
-                    {partner.description && (
-                      <p className="text-sm text-[#292929]/80 leading-relaxed line-clamp-3 pt-1">
-                        {partner.description}
-                      </p>
-                    )}
+          <div className="space-y-16">
+            {groupedRegions.map((group) => (
+              <div key={group.region} className="space-y-7">
+                <div className="flex items-end justify-between gap-4 border-b border-[#E9E1D4] pb-4">
+                  <div className="space-y-1">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#D9A12E]">
+                      {isAr ? 'المنطقة' : 'Region'}
+                    </p>
+                    <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#101D46]">
+                      {group.label}
+                    </h2>
                   </div>
-
-                  <div className="flex items-center justify-between gap-3 pt-3 border-t border-[#E9E1D4]/80">
-                    <Link
-                      to={`/hotel-partners/${partner.slug}`}
-                      className="text-xs font-bold uppercase tracking-[0.12em] text-[#101D46] hover:text-[#D9A12E] transition-colors"
-                    >
-                      {isAr ? 'عرض التفاصيل' : 'View Partner'}
-                    </Link>
-
-                    {partner.websiteUrl && (
-                      <a
-                        href={partner.websiteUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#D9A12E] hover:underline"
-                      >
-                        <span>{isAr ? 'الموقع الرسمي' : 'Website'}</span>
-                        <ArrowUpRight className="w-3.5 h-3.5" />
-                      </a>
-                    )}
-                  </div>
+                  <span className="text-xs font-semibold text-[#292929]/60">
+                    {group.items.length}{' '}
+                    {isAr
+                      ? group.items.length === 1
+                        ? 'شريك'
+                        : 'شركاء'
+                      : group.items.length === 1
+                        ? 'Partner'
+                        : 'Partners'}
+                  </span>
                 </div>
-              </motion.article>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                  {group.items.map((partner, idx) => (
+                    <motion.article
+                      key={partner.id}
+                      initial={{ opacity: 0, y: 14 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.15 }}
+                      transition={{ duration: 0.35, delay: Math.min(idx * 0.05, 0.25) }}
+                      className="group bg-white rounded-2xl overflow-hidden border border-[#E9E1D4] hover:border-[#D9A12E]/60 shadow-[0_6px_24px_rgba(16,29,70,0.04)] hover:shadow-[0_14px_34px_rgba(16,29,70,0.08)] transition-all duration-300 flex flex-col"
+                    >
+                      <Link
+                        to={`/hotel-partners/${partner.slug}`}
+                        className="block aspect-[16/10] w-full bg-[#E9E1D4]/40 overflow-hidden"
+                      >
+                        <PartnerImage src={partner.imageUrl} alt={partner.name} />
+                      </Link>
+
+                      <div className="p-6 flex-1 flex flex-col justify-between gap-4">
+                        <div className="space-y-2">
+                          <Link to={`/hotel-partners/${partner.slug}`} className="block">
+                            <h3 className="font-serif text-xl font-bold text-[#101D46] group-hover:text-[#D9A12E] transition-colors">
+                              {partner.name}
+                            </h3>
+                          </Link>
+
+                          {partner.location && (
+                            <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#292929]/70">
+                              <MapPin className="w-3.5 h-3.5 text-[#D9A12E] shrink-0" />
+                              <span>{partner.location}</span>
+                            </p>
+                          )}
+
+                          {partner.description && (
+                            <p className="text-sm text-[#292929]/80 leading-relaxed line-clamp-3 pt-1">
+                              {partner.description}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="flex items-center justify-between gap-3 pt-3 border-t border-[#E9E1D4]/80">
+                          <Link
+                            to={`/hotel-partners/${partner.slug}`}
+                            className="text-xs font-bold uppercase tracking-[0.12em] text-[#101D46] hover:text-[#D9A12E] transition-colors"
+                          >
+                            {isAr ? 'عرض التفاصيل' : 'View Partner'}
+                          </Link>
+
+                          {partner.websiteUrl && (
+                            <a
+                              href={partner.websiteUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#D9A12E] hover:underline"
+                            >
+                              <span>{isAr ? 'الموقع الرسمي' : 'Website'}</span>
+                              <ArrowUpRight className="w-3.5 h-3.5" />
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </motion.article>
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
         )}

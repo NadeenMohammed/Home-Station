@@ -6,6 +6,7 @@ import { ok, created, badRequest, unauthorized, forbidden, methodNotAllowed, ser
 
 function isValidImageRef(val: string): boolean {
   const s = val.trim();
+  if (!s) return true;
   return s.startsWith('/') || s.startsWith('https://') || s.startsWith('http://') || s.startsWith('data:image/');
 }
 
@@ -35,7 +36,9 @@ export const hotelPartnerSchema = z.object({
   imageUrl: z
     .string()
     .trim()
-    .min(1, 'Partner image is required')
+    .optional()
+    .nullable()
+    .transform((v) => v || '')
     .refine(isValidImageRef, 'Invalid image URL or data'),
   location: z.string().trim().max(191).optional().nullable(),
   description: z.string().trim().max(3000).optional().nullable(),
