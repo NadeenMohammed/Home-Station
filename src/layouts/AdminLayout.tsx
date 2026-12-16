@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
+import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Boxes,
   ExternalLink,
@@ -26,6 +26,7 @@ export function AdminLayout() {
   const { user, loading, isAdmin, logout } = useAuth();
   const { locale, toggleLocale, t } = useLanguage();
   const location = useLocation();
+  const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   if (loading) {
@@ -37,7 +38,7 @@ export function AdminLayout() {
   }
 
   if (!user || !isAdmin) {
-    return <Navigate to="/account" replace />;
+    return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />;
   }
 
   const navItems = [
@@ -103,8 +104,11 @@ export function AdminLayout() {
         </Link>
         <button
           type="button"
-          onClick={logout}
-          className="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-300 hover:bg-white/10"
+          onClick={async () => {
+            await logout();
+            navigate('/admin/login', { replace: true });
+          }}
+          className="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-300 hover:bg-white/10 cursor-pointer"
         >
           <LogOut className="w-4 h-4" />
           <span>{t.admin.logout}</span>

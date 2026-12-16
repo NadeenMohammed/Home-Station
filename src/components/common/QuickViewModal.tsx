@@ -37,11 +37,11 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
     };
   }, [product, onClose]);
 
-  const activeVariant =
-    product?.variants?.find((v) => v.id === selectedVariantId) ||
-    product?.variants?.find((v) => v.isDefault) ||
-    product?.variants?.[0] ||
-    null;
+  const hasMultipleVariants = (product?.variants?.length || 0) > 1;
+  const activeVariant = hasMultipleVariants
+    ? product?.variants?.find((v) => v.id === selectedVariantId) || null
+    : product?.variants?.[0] || null;
+  const needsVariantSelection = hasMultipleVariants && !activeVariant;
 
   const name = product ? getLocalizedText(product.translations, locale, 'name') : '';
   const shortDesc = product ? getLocalizedText(product.translations, locale, 'shortDescription') : '';
@@ -58,7 +58,9 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
       ? Number(product.salePrice)
       : null;
 
-  const stock = activeVariant?.stockQuantity ?? 0;
+  const stock = activeVariant
+    ? activeVariant.stockQuantity
+    : (product?.variants || []).reduce((sum, v) => sum + v.stockQuantity, 0);
 
   return (
     <AnimatePresence>
@@ -129,6 +131,11 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
                   <div className="pt-2 space-y-2">
                     <p className="text-xs font-bold uppercase tracking-wider text-neutral-500">
                       {t.product.selectSize} / {t.product.selectColor}
+                      {needsVariantSelection && (
+                        <span className="text-rose-600 ms-1.5 normal-case">
+                          ({locale === 'ar' ? 'مطلوب' : 'Required'})
+                        </span>
+                      )}
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {product.variants.map((v) => {
@@ -192,8 +199,9 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
 
                   <button
                     type="button"
-                    disabled={stock === 0 || adding}
+                    disabled={stock === 0 || adding || needsVariantSelection}
                     onClick={async () => {
+                      if (needsVariantSelection) return;
                       setAdding(true);
                       try {
                         const ok = await addItem(product, activeVariant, qty);
@@ -202,14 +210,22 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
                         setAdding(false);
                       }
                     }}
-                    className="flex-1 py-2.5 px-5 rounded-xl bg-[#0D1B4C] hover:bg-[#091338] disabled:bg-neutral-400 text-white text-sm font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                    className="flex-1 py-2.5 px-5 rounded-xl bg-[#0D1B4C] hover:bg-[#091338] disabled:bg-neutral-400 text-white text-sm font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed"
                   >
                     {adding ? (
                       <span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
                     ) : (
                       <ShoppingBag className="w-4 h-4 text-[#D99B26]" />
                     )}
-                    <span>{stock === 0 ? t.shop.outOfStock : t.shop.addToCart}</span>
+                    <span>
+                      {stock === 0
+                        ? t.shop.outOfStock
+                        : needsVariantSelection
+                          ? locale === 'ar'
+                            ? 'اختر المواصفات'
+                            : 'Select Option'
+                          : t.shop.addToCart}
+                    </span>
                   </button>
                 </div>
 

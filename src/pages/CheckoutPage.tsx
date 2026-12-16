@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Banknote, Building2, ShieldCheck } from 'lucide-react';
+import { Banknote, Building2, CreditCard, ShieldCheck, Tag, X } from 'lucide-react';
 import { useCart } from '../contexts/CartContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useAuth } from '../contexts/AuthContext';
@@ -31,7 +31,7 @@ const GOVERNORATES = [
 export function CheckoutPage() {
   const { locale, t } = useLanguage();
   const { user } = useAuth();
-  const { items, subtotal, couponCode, discountAmount, clearCart } = useCart();
+  const { items, subtotal, couponCode, discountAmount, applyCoupon, removeCoupon, clearCart } = useCart();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
@@ -43,6 +43,9 @@ export function CheckoutPage() {
   const [detailedAddress, setDetailedAddress] = useState('');
   const [orderNotes, setOrderNotes] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<'COD' | 'BANK_TRANSFER'>('COD');
+  const [couponInput, setCouponInput] = useState(couponCode || '');
+  const [applyingCoupon, setApplyingCoupon] = useState(false);
+  const [couponError, setCouponError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const { data: cmsData } = useQuery({
@@ -71,17 +74,33 @@ export function CheckoutPage() {
     }
   }, [activeZones, governorate]);
 
-  const matchedZone = activeZones.find(
-    (z) => z.governorate.toLowerCase() === governorate.toLowerCase()
-  );
-  const defaultFee = Number(cmsData?.settings?.default_shipping_fee || 65);
-  const defaultFreeThreshold = Number(cmsData?.settings?.free_shipping_threshold || 3000);
+  const matchedZone =
+    activeZones.find((z) => z.governorate.toLowerCase() === governorate.toLowerCase()) ||
+    activeZones.find((z) => z.governorate.toLowerCase().includes('other'));
+  const hasConfiguredShipping = Boolean(matchedZone || cmsData?.settings?.default_shipping_fee);
+  const defaultFee = Number(cmsData?.settings?.default_shipping_fee ?? 0);
+  const defaultFreeThreshold = Number(cmsData?.settings?.free_shipping_threshold ?? 3000);
   const baseFee = matchedZone ? Number(matchedZone.baseFee) : defaultFee;
   const freeThreshold = matchedZone?.freeAbove ? Number(matchedZone.freeAbove) : defaultFreeThreshold;
+  const paymobReady = cmsData?.settings?.paymob_ready === 'true';
 
   const discountedSubtotal = Math.max(0, subtotal - discountAmount);
   const shippingFee = discountedSubtotal >= freeThreshold ? 0 : baseFee;
   const total = discountedSubtotal + shippingFee;
+
+  const handleApplyCoupon = async () => {
+    const code = couponInput.trim().toUpperCase();
+    if (!code) return;
+    setCouponError(null);
+    setApplyingCoupon(true);
+    try {
+      await applyCoupon(code);
+    } catch (err) {
+      setCouponError(err instanceof Error ? err.message : 'Invalid coupon code');
+    } finally {
+      setApplyingCoupon(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -290,13 +309,73 @@ export function CheckoutPage() {
                   <p className="text-xs text-neutral-600 mt-1">{t.checkout.bankTransferDesc}</p>
                 </div>
               </label>
+
+              {paymobReady && (
+                <div className="sm:col-span-2 p-4 rounded-2xl border border-[#C8B79E]/40 bg-[#F8F5EF]/60 flex items-center gap-3">
+                  <CreditCard className="w-4 h-4 text-[#0D1B4C]" />
+                  <span className="text-xs font-semibold text-[#0D1B4C]">
+                    {locale === 'ar'
+                      ? 'الدفع الإلكتروني عبر Paymob متاح بعد تأكيد الطلب.'
+                      : 'Paymob Online Card Payment is enabled.'}
+                  </span>
+                </div>
+              )}
             </div>
           </div>
         </div>
 
-        {/* Summary */}
+        {/* Summary & Early Coupon Section */}
         <div className="bg-white rounded-3xl p-6 border border-[#C8B79E]/35 shadow-sm h-fit space-y-5">
           <h2 className="text-lg font-extrabold text-[#0D1B4C]">{t.checkout.orderSummary}</h2>
+
+          {/* Early Coupon Section (Always visible before completing purchase) */}
+          <div className="rounded-2xl bg-[#F8F5EF] border border-[#C8B79E]/45 p-4 space-y-2.5">
+            <label className="flex items-center gap-1.5 text-xs font-bold text-[#0D1B4C]">
+              <Tag className="w-3.5 h-3.5 text-[#D99B26]" />
+              <span>{locale === 'ar' ? 'هل لديك كود خصم؟' : 'Have a Coupon Code?'}</span>
+            </label>
+            {couponCode ? (
+              <div className="flex items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-xs">
+                <span className="font-bold text-emerald-800">
+                  {couponCode} (-{discountAmount.toLocaleString()} {t.currency})
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    removeCoupon();
+                    setCouponInput('');
+                    setCouponError(null);
+                  }}
+                  className="text-emerald-700 hover:text-rose-600 p-0.5 cursor-pointer"
+                  aria-label="Remove coupon"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            ) : (
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={couponInput}
+                  onChange={(e) => {
+                    setCouponInput(e.target.value);
+                    if (couponError) setCouponError(null);
+                  }}
+                  placeholder={locale === 'ar' ? 'أدخل كود الخصم' : 'Enter Coupon Code'}
+                  className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-[#C8B79E] text-xs font-semibold uppercase focus:outline-none focus:border-[#0D1B4C]"
+                />
+                <button
+                  type="button"
+                  disabled={applyingCoupon || !couponInput.trim()}
+                  onClick={handleApplyCoupon}
+                  className="px-4 py-2 rounded-xl bg-[#0D1B4C] hover:bg-[#091338] disabled:bg-neutral-400 text-white text-xs font-bold transition-colors cursor-pointer shrink-0"
+                >
+                  {applyingCoupon ? '...' : locale === 'ar' ? 'تطبيق' : 'Apply'}
+                </button>
+              </div>
+            )}
+            {couponError && <p className="text-[11px] font-semibold text-rose-600">{couponError}</p>}
+          </div>
 
           <div className="space-y-3 max-h-64 overflow-y-auto pe-1">
             {items.map((item) => {
@@ -331,9 +410,22 @@ export function CheckoutPage() {
                 <span>-{discountAmount.toLocaleString()} {t.currency}</span>
               </div>
             )}
-            <div className="flex justify-between">
-              <span className="text-neutral-600">{t.cart.shipping}</span>
-              <span>{shippingFee === 0 ? t.cart.freeShipping : `${shippingFee} ${t.currency}`}</span>
+            <div className="flex justify-between items-center">
+              <span className="text-neutral-600">
+                {t.cart.shipping}
+                {matchedZone?.etaDays && (
+                  <span className="text-[11px] text-neutral-400 ms-1">({matchedZone.etaDays})</span>
+                )}
+              </span>
+              <span>
+                {!hasConfiguredShipping
+                  ? locale === 'ar'
+                    ? 'غير متاح لهذه المنطقة'
+                    : 'Unavailable'
+                  : shippingFee === 0
+                    ? t.cart.freeShipping
+                    : `${shippingFee.toLocaleString()} ${t.currency}`}
+              </span>
             </div>
             <div className="flex justify-between text-lg font-extrabold text-[#0D1B4C] border-t border-[#EEE6D9] pt-3">
               <span>{t.cart.total}</span>

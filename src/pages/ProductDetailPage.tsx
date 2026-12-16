@@ -120,11 +120,11 @@ export function ProductDetailPage() {
     );
   }
 
-  const activeVariant =
-    product.variants?.find((v) => v.id === selectedVariantId) ||
-    product.variants?.find((v) => v.isDefault) ||
-    product.variants?.[0] ||
-    null;
+  const hasMultipleVariants = (product.variants?.length || 0) > 1;
+  const activeVariant = hasMultipleVariants
+    ? product.variants?.find((v) => v.id === selectedVariantId) || null
+    : product.variants?.[0] || null;
+  const needsVariantSelection = hasMultipleVariants && !activeVariant;
 
   const baseImages =
     product.images?.length > 0
@@ -173,7 +173,9 @@ export function ProductDetailPage() {
       ? Number(product.salePrice)
       : null;
   const discountPct = sale && price > sale ? Math.round(((price - sale) / price) * 100) : 0;
-  const stock = activeVariant?.stockQuantity ?? 0;
+  const stock = activeVariant
+    ? activeVariant.stockQuantity
+    : (product.variants || []).reduce((sum, v) => sum + v.stockQuantity, 0);
   const hasReviews = Number(product.reviewCount || 0) > 0;
 
   let recentlyViewed: Product[] = [];
@@ -193,6 +195,15 @@ export function ProductDetailPage() {
   };
 
   const handleAddToCart = async (goCheckout = false) => {
+    if (needsVariantSelection) {
+      showToast(
+        locale === 'ar'
+          ? 'يرجى اختيار المواصفات المطلوبة (المقاس / اللون) قبل الإضافة للسلة'
+          : 'Please select a required option before adding to cart',
+        'error'
+      );
+      return;
+    }
     if (stock <= 0 || adding) return;
     setAdding(true);
     try {
@@ -432,7 +443,12 @@ export function ProductDetailPage() {
           {product.variants?.length > 0 && (
             <div className="space-y-3 pt-1">
               <p className="text-xs font-extrabold uppercase tracking-wider text-[#0D1B4C]">
-                {t.product.selectSize} / {t.product.selectColor}
+                {t.product.selectSize} / {t.product.selectColor}{' '}
+                {needsVariantSelection && (
+                  <span className="text-rose-600 font-semibold normal-case ms-1">
+                    ({locale === 'ar' ? 'مطلوب' : 'Required'})
+                  </span>
+                )}
               </p>
               <div className="flex flex-wrap gap-2.5">
                 {product.variants.map((v) => {
@@ -504,7 +520,7 @@ export function ProductDetailPage() {
 
             <button
               type="button"
-              disabled={stock === 0 || adding}
+              disabled={stock === 0 || adding || needsVariantSelection}
               onClick={() => handleAddToCart(false)}
               className="flex-1 min-w-[150px] py-3.5 px-6 rounded-xl bg-[#0D1B4C] hover:bg-[#091338] disabled:bg-neutral-400 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition-colors cursor-pointer disabled:cursor-not-allowed"
             >
@@ -513,7 +529,15 @@ export function ProductDetailPage() {
               ) : (
                 <ShoppingBag className="w-4 h-4 text-[#D99B26]" />
               )}
-              <span>{stock === 0 ? t.shop.outOfStock : t.shop.addToCart}</span>
+              <span>
+                {stock === 0
+                  ? t.shop.outOfStock
+                  : needsVariantSelection
+                    ? locale === 'ar'
+                      ? 'اختر المواصفات أولاً'
+                      : 'Select Option First'
+                    : t.shop.addToCart}
+              </span>
             </button>
 
             <button

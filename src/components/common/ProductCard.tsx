@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Eye, Heart, ShoppingBag, Star } from 'lucide-react';
 import type { Product } from '../../types';
@@ -17,7 +17,10 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
   const { locale, t } = useLanguage();
   const { addItem } = useCart();
   const { isWishlisted, toggleWishlist } = useWishlist();
+  const navigate = useNavigate();
   const [adding, setAdding] = useState(false);
+
+  const hasMultipleVariants = (product.variants?.length || 0) > 1;
 
   const name = getLocalizedText(product.translations, locale, 'name');
   const categoryName = getLocalizedText(product.category?.translations, locale, 'name');
@@ -56,6 +59,14 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
 
   const handleAddToCart = async () => {
     if (outOfStock || adding) return;
+    if (hasMultipleVariants) {
+      if (onQuickView) {
+        onQuickView(product);
+      } else {
+        navigate(`/product/${product.slug}`);
+      }
+      return;
+    }
     setAdding(true);
     try {
       await addItem(product, defaultVariant, 1);
@@ -157,7 +168,15 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
             ) : (
               <ShoppingBag className="w-3.5 h-3.5 text-[#D99B26]" />
             )}
-            <span>{outOfStock ? t.shop.outOfStock : t.shop.addToCart}</span>
+            <span>
+              {outOfStock
+                ? t.shop.outOfStock
+                : hasMultipleVariants
+                  ? locale === 'ar'
+                    ? 'اختر المواصفات'
+                    : 'Select Options'
+                  : t.shop.addToCart}
+            </span>
           </button>
         </div>
       </div>

@@ -58,6 +58,15 @@
   -webkit-backdrop-filter: blur(14px);
 }
 
+/* Hide horizontal scrollbar while preserving scroll behavior */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Custom subtle scrollbar */
 ::-webkit-scrollbar {
   width: 7px;

@@ -55,6 +55,9 @@ const TermsPage = lazy(() =>
 );
 
 // Admin Pages
+const AdminLoginPage = lazy(() =>
+  import('./pages/admin/AdminLoginPage').then((m) => ({ default: m.AdminLoginPage }))
+);
 const AdminOverviewPage = lazy(() =>
   import('./pages/admin/AdminOverviewPage').then((m) => ({ default: m.AdminOverviewPage }))
 );
@@ -170,6 +173,9 @@ export function App() {
                         <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
                         <Route path="/terms" element={<TermsPage />} />
                       </Route>
+
+                      {/* Admin Authentication */}
+                      <Route path="/admin/login" element={<AdminLoginPage />} />
 
                       {/* Admin Dashboard */}
                       <Route path="/admin" element={<AdminLayout />}>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Download, Eye, MessageCircle, Printer, X } from 'lucide-react';
+import { ArrowLeft, Download, Eye, MessageCircle, Printer } from 'lucide-react';
 import { apiFetch } from '../../services/api';
 import type { Order } from '../../types';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -75,6 +75,193 @@ export function AdminOrdersPage() {
     a.click();
     URL.revokeObjectURL(url);
   };
+
+  if (selectedOrder) {
+    return (
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setSelectedOrder(null)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#C8B79E] text-xs font-bold text-[#0D1B4C] hover:bg-[#EEE6D9] cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
+              <span>{locale === 'ar' ? 'العودة للطلبات' : 'Back to Orders'}</span>
+            </button>
+            <div>
+              <h1 className="text-xl sm:text-2xl font-extrabold text-[#0D1B4C]">
+                {selectedOrder.orderNumber}
+              </h1>
+              <p className="text-xs text-neutral-500">
+                {new Date(selectedOrder.createdAt).toLocaleString()}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-[#C8B79E] text-xs font-bold text-[#0D1B4C] hover:bg-[#EEE6D9] cursor-pointer"
+            >
+              <Printer className="w-4 h-4" />
+              <span>{locale === 'ar' ? 'طباعة الفاتورة' : 'Print Invoice'}</span>
+            </button>
+            <a
+              href={`https://wa.me/2${selectedOrder.customerPhone.replace(/^0/, '')}?text=${encodeURIComponent(
+                `Hello ${selectedOrder.customerName}, regarding your Home Station order ${selectedOrder.orderNumber}`
+              )}`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700"
+            >
+              <MessageCircle className="w-4 h-4" />
+              <span>WhatsApp</span>
+            </a>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 space-y-6">
+            <div className="bg-white rounded-3xl p-6 border border-[#C8B79E]/35 shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm">
+              <div className="space-y-1">
+                <p className="text-xs text-neutral-500 font-bold uppercase">Customer</p>
+                <p className="font-bold text-[#0D1B4C] text-base">{selectedOrder.customerName}</p>
+                <p>{selectedOrder.customerPhone}</p>
+                {selectedOrder.customerEmail && (
+                  <p className="text-xs text-neutral-600">{selectedOrder.customerEmail}</p>
+                )}
+              </div>
+              <div className="space-y-1">
+                <p className="text-xs text-neutral-500 font-bold uppercase">Delivery Address</p>
+                <p className="font-semibold text-[#0D1B4C]">
+                  {selectedOrder.city}, {selectedOrder.governorate}
+                </p>
+                <p className="text-neutral-700">{selectedOrder.detailedAddress}</p>
+                {selectedOrder.orderNotes && (
+                  <p className="text-xs text-amber-700 pt-1">Notes: {selectedOrder.orderNotes}</p>
+                )}
+              </div>
+            </div>
+
+            <div className="bg-white rounded-3xl p-6 border border-[#C8B79E]/35 shadow-sm space-y-4">
+              <h2 className="text-base font-extrabold text-[#0D1B4C]">Purchased Items</h2>
+              <div className="divide-y divide-[#EEE6D9]">
+                {selectedOrder.items?.map((item) => (
+                  <div key={item.id} className="py-3 flex items-center justify-between gap-4 text-sm">
+                    <div>
+                      <p className="font-bold text-[#0D1B4C]">
+                        {item.quantity} × {item.productName}
+                      </p>
+                      <p className="text-xs text-neutral-500">
+                        SKU: {item.sku}
+                        {item.variantLabel ? ` • ${item.variantLabel}` : ''}
+                      </p>
+                    </div>
+                    <span className="font-bold text-[#0D1B4C] shrink-0">
+                      {Number(item.lineTotal).toLocaleString()} {t.currency}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="border-t border-[#EEE6D9] pt-4 space-y-2 text-sm">
+                <div className="flex justify-between text-neutral-600">
+                  <span>{t.cart.subtotal}</span>
+                  <span>{Number(selectedOrder.subtotal).toLocaleString()} {t.currency}</span>
+                </div>
+                {Number(selectedOrder.discountAmount) > 0 && (
+                  <div className="flex justify-between text-emerald-700">
+                    <span>
+                      {t.cart.discount}
+                      {selectedOrder.couponCode ? ` (${selectedOrder.couponCode})` : ''}
+                    </span>
+                    <span>-{Number(selectedOrder.discountAmount).toLocaleString()} {t.currency}</span>
+                  </div>
+                )}
+                <div className="flex justify-between text-neutral-600">
+                  <span>{t.cart.shipping}</span>
+                  <span>
+                    {Number(selectedOrder.shippingFee) === 0
+                      ? t.cart.freeShipping
+                      : `${Number(selectedOrder.shippingFee).toLocaleString()} ${t.currency}`}
+                  </span>
+                </div>
+                <div className="flex justify-between text-lg font-extrabold text-[#0D1B4C] border-t border-[#EEE6D9] pt-3">
+                  <span>{t.cart.total}</span>
+                  <span>{Number(selectedOrder.total).toLocaleString()} {t.currency}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-6">
+            <div className="bg-white rounded-3xl p-6 border border-[#C8B79E]/35 shadow-sm space-y-4">
+              <h2 className="text-base font-extrabold text-[#0D1B4C]">Order Management</h2>
+              <div className="text-xs space-y-1 bg-[#F8F5EF] p-3.5 rounded-2xl">
+                <p>
+                  <span className="font-bold text-neutral-500">Payment Method:</span>{' '}
+                  <span className="font-bold text-[#0D1B4C]">{selectedOrder.paymentMethod}</span>
+                </p>
+                <p>
+                  <span className="font-bold text-neutral-500">Payment Status:</span>{' '}
+                  <span className="font-bold text-[#0D1B4C]">{selectedOrder.paymentStatus}</span>
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-neutral-500 mb-1">Update Status</label>
+                <select
+                  value={nextStatus}
+                  onChange={(e) => setNextStatus(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#C8B79E] text-sm font-semibold"
+                >
+                  {ORDER_STATUSES.map((s) => (
+                    <option key={s} value={s}>{s}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-neutral-500 mb-1">Internal Notes</label>
+                <textarea
+                  rows={3}
+                  value={internalNotes}
+                  onChange={(e) => setInternalNotes(e.target.value)}
+                  placeholder="Staff notes..."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#C8B79E] text-sm"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={handleStatusSave}
+                className="w-full py-3 rounded-xl bg-[#0D1B4C] text-white text-sm font-bold hover:bg-[#091338] cursor-pointer"
+              >
+                Save Changes
+              </button>
+            </div>
+
+            {selectedOrder.statusHistory && selectedOrder.statusHistory.length > 0 && (
+              <div className="bg-white rounded-3xl p-6 border border-[#C8B79E]/35 shadow-sm space-y-3">
+                <h2 className="text-base font-extrabold text-[#0D1B4C]">Status History</h2>
+                <div className="space-y-2.5">
+                  {selectedOrder.statusHistory.map((h) => (
+                    <div key={h.id} className="text-xs border-s-2 border-[#D99B26] ps-3 py-0.5">
+                      <p className="font-bold text-[#0D1B4C]">{h.toStatus}</p>
+                      {h.note && <p className="text-neutral-600">{h.note}</p>}
+                      <p className="text-[11px] text-neutral-400">
+                        {new Date(h.createdAt).toLocaleString()}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -160,107 +347,6 @@ export function AdminOrdersPage() {
           </tbody>
         </table>
       </div>
-
-      {/* Order Detail Modal */}
-      {selectedOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#EEE6D9] pb-3">
-              <div>
-                <h2 className="text-lg font-extrabold text-[#0D1B4C]">{selectedOrder.orderNumber}</h2>
-                <p className="text-xs text-neutral-500">{new Date(selectedOrder.createdAt).toLocaleString()}</p>
-              </div>
-              <button type="button" onClick={() => setSelectedOrder(null)} className="p-1.5 rounded-lg hover:bg-[#EEE6D9]">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm bg-[#F8F5EF] p-4 rounded-2xl">
-              <div>
-                <p className="text-xs text-neutral-500 font-bold uppercase">Customer</p>
-                <p className="font-bold text-[#0D1B4C]">{selectedOrder.customerName}</p>
-                <p>{selectedOrder.customerPhone}</p>
-                {selectedOrder.customerEmail && <p className="text-xs">{selectedOrder.customerEmail}</p>}
-              </div>
-              <div>
-                <p className="text-xs text-neutral-500 font-bold uppercase">Delivery</p>
-                <p>{selectedOrder.detailedAddress}</p>
-                <p className="font-semibold">{selectedOrder.city}, {selectedOrder.governorate}</p>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <p className="text-xs font-bold uppercase text-neutral-500">Order Items</p>
-              {selectedOrder.items?.map((item) => (
-                <div key={item.id} className="flex justify-between text-sm border-b border-[#EEE6D9] pb-2">
-                  <span>{item.quantity} × {item.productName} ({item.sku})</span>
-                  <span className="font-bold">{Number(item.lineTotal).toLocaleString()} {t.currency}</span>
-                </div>
-              ))}
-              <div className="flex justify-between text-base font-extrabold text-[#0D1B4C] pt-1">
-                <span>{t.cart.total}</span>
-                <span>{Number(selectedOrder.total).toLocaleString()} {t.currency}</span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-bold text-neutral-500 mb-1">Update Status</label>
-                <select
-                  value={nextStatus}
-                  onChange={(e) => setNextStatus(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#C8B79E] text-sm font-semibold"
-                >
-                  {ORDER_STATUSES.map((s) => (
-                    <option key={s} value={s}>{s}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-neutral-500 mb-1">Internal Notes</label>
-                <input
-                  value={internalNotes}
-                  onChange={(e) => setInternalNotes(e.target.value)}
-                  placeholder="Staff notes..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#C8B79E] text-sm"
-                />
-              </div>
-            </div>
-
-            <div className="flex flex-wrap justify-between gap-3 pt-3 border-t border-[#EEE6D9]">
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#C8B79E] text-xs font-bold"
-                >
-                  <Printer className="w-4 h-4" />
-                  <span>Print Invoice</span>
-                </button>
-                <a
-                  href={`https://wa.me/2${selectedOrder.customerPhone.replace(/^0/, '')}?text=${encodeURIComponent(
-                    `Hello ${selectedOrder.customerName}, regarding your Home Station order ${selectedOrder.orderNumber}`
-                  )}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold"
-                >
-                  <MessageCircle className="w-4 h-4" />
-                  <span>WhatsApp</span>
-                </a>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleStatusSave}
-                className="px-6 py-2.5 rounded-xl bg-[#0D1B4C] text-white text-sm font-bold"
-              >
-                Save Changes
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

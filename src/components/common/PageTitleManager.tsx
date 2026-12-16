@@ -58,7 +58,14 @@ export function PageTitleManager() {
     const isAr = locale === 'ar';
     const accountName = user?.name?.trim();
 
-    // 1. Admin Dashboard routes
+    // 1. Admin Portal & Dashboard routes
+    if (cleanPath === '/admin/login') {
+      document.title = isAr
+        ? 'تسجيل دخول الإدارة | هوم ستيشن'
+        : 'Admin Sign In | Home Station';
+      return;
+    }
+
     if (cleanPath === '/admin') {
       if (accountName) {
         document.title = isAr

@@ -702,6 +702,9 @@ export function AdminSettingsPage() {
   const [zoneFreeAbove, setZoneFreeAbove] = useState('3000');
   const [zoneDays, setZoneDays] = useState('2-4 days');
   const [zoneActive, setZoneActive] = useState(true);
+  const [savingPaymob, setSavingPaymob] = useState(false);
+  const [paymobApiKeyInput, setPaymobApiKeyInput] = useState('');
+  const [paymobHmacInput, setPaymobHmacInput] = useState('');
 
   const { data } = useQuery({
     queryKey: ['admin-settings'],
@@ -795,6 +798,39 @@ export function AdminSettingsPage() {
       showToast(err instanceof Error ? err.message : 'Save SEO failed', 'error');
     } finally {
       setSavingSeo(false);
+    }
+  };
+
+  const handleSavePaymob = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingPaymob(true);
+    try {
+      const payload: Record<string, string> = {
+        paymob_enabled: settings.paymob_enabled === 'true' ? 'true' : 'false',
+        paymob_mode: settings.paymob_mode || 'test',
+        paymob_method: settings.paymob_method || 'card',
+        paymob_integration_id: settings.paymob_integration_id || '',
+        paymob_iframe_id: settings.paymob_iframe_id || '',
+      };
+      if (paymobApiKeyInput.trim()) payload.paymob_api_key = paymobApiKeyInput.trim();
+      if (paymobHmacInput.trim()) payload.paymob_hmac_secret = paymobHmacInput.trim();
+
+      await apiFetch('/api/cms', {
+        method: 'PUT',
+        body: JSON.stringify({ type: 'settings', settings: payload }),
+      });
+      showToast(
+        locale === 'ar' ? 'تم حفظ إعدادات بوابة Paymob' : 'Paymob settings saved',
+        'success'
+      );
+      setPaymobApiKeyInput('');
+      setPaymobHmacInput('');
+      qc.invalidateQueries({ queryKey: ['admin-settings'] });
+      qc.invalidateQueries({ queryKey: ['cms-checkout'] });
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Save Paymob failed', 'error');
+    } finally {
+      setSavingPaymob(false);
     }
   };
 
@@ -986,7 +1022,16 @@ export function AdminSettingsPage() {
               className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
             />
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0D1B4C] cursor-pointer me-2">
+              <input
+                type="checkbox"
+                checked={zoneActive}
+                onChange={(e) => setZoneActive(e.target.checked)}
+                className="rounded accent-[#0D1B4C] w-4 h-4"
+              />
+              <span>{locale === 'ar' ? 'نشط' : 'Active'}</span>
+            </label>
             <button
               type="submit"
               className="flex-1 px-4 py-2 rounded-xl bg-[#0D1B4C] text-white font-bold text-xs cursor-pointer"
@@ -1070,6 +1115,153 @@ export function AdminSettingsPage() {
           </table>
         </div>
       </div>
+
+      {/* Paymob Payment Gateway Preparation */}
+      <form
+        onSubmit={handleSavePaymob}
+        className="bg-white rounded-3xl p-6 sm:p-8 border border-[#C8B79E]/35 shadow-sm space-y-5"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-extrabold text-[#0D1B4C]">
+              {locale === 'ar'
+                ? 'إعدادات الدفع الإلكتروني — Paymob (قيد التجهيز)'
+                : 'Payment Settings — Paymob Integration'}
+            </h2>
+            <p className="text-xs text-neutral-500 mt-1">
+              {locale === 'ar'
+                ? 'تبقى بوابة Paymob معطلة افتراضياً حتى يتم إدخال بيانات الاعتماد وتفعيلها رسمياً.'
+                : 'Paymob remains disabled on checkout until valid merchant credentials are configured and activated.'}
+            </p>
+          </div>
+          <span
+            className={`px-3 py-1 rounded-full text-xs font-bold ${
+              settings.paymob_ready === 'true'
+                ? 'bg-emerald-100 text-emerald-800'
+                : 'bg-amber-100 text-amber-800'
+            }`}
+          >
+            {settings.paymob_ready === 'true'
+              ? locale === 'ar'
+                ? 'مفعل وجاهز'
+                : 'Active & Ready'
+              : locale === 'ar'
+                ? 'معطل — يتطلب بيانات التفعيل'
+                : 'Inactive — Credentials Required'}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+          <div>
+            <label className="block text-xs font-bold text-neutral-500 mb-1">Environment Mode</label>
+            <select
+              value={settings.paymob_mode || 'test'}
+              onChange={(e) => setSettings((p) => ({ ...p, paymob_mode: e.target.value }))}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F5EF] border border-[#C8B79E]"
+            >
+              <option value="test">Test / Sandbox</option>
+              <option value="live">Live Production</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-neutral-500 mb-1">Integration Method</label>
+            <select
+              value={settings.paymob_method || 'card'}
+              onChange={(e) => setSettings((p) => ({ ...p, paymob_method: e.target.value }))}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F5EF] border border-[#C8B79E]"
+            >
+              <option value="card">Online Card (Visa / Mastercard)</option>
+              <option value="wallet">Mobile Wallet</option>
+              <option value="installments">Installments / ValU</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-neutral-500 mb-1">Integration ID</label>
+            <input
+              value={settings.paymob_integration_id || ''}
+              onChange={(e) => setSettings((p) => ({ ...p, paymob_integration_id: e.target.value }))}
+              placeholder="e.g. 4123456"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F5EF] border border-[#C8B79E]"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-neutral-500 mb-1">Iframe ID</label>
+            <input
+              value={settings.paymob_iframe_id || ''}
+              onChange={(e) => setSettings((p) => ({ ...p, paymob_iframe_id: e.target.value }))}
+              placeholder="e.g. 812345"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F5EF] border border-[#C8B79E]"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-neutral-500 mb-1">
+              API Key {settings.paymob_has_api_key === 'true' && <span className="text-emerald-700">(Configured)</span>}
+            </label>
+            <input
+              type="password"
+              value={paymobApiKeyInput}
+              onChange={(e) => setPaymobApiKeyInput(e.target.value)}
+              placeholder={settings.paymob_has_api_key === 'true' ? '•••••••• (Leave blank to keep)' : 'Enter Paymob API Key'}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F5EF] border border-[#C8B79E]"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-neutral-500 mb-1">
+              HMAC Secret {settings.paymob_has_hmac === 'true' && <span className="text-emerald-700">(Configured)</span>}
+            </label>
+            <input
+              type="password"
+              value={paymobHmacInput}
+              onChange={(e) => setPaymobHmacInput(e.target.value)}
+              placeholder={settings.paymob_has_hmac === 'true' ? '•••••••• (Leave blank to keep)' : 'Enter Paymob HMAC Secret'}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F5EF] border border-[#C8B79E]"
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <label className="inline-flex items-center gap-2 text-xs font-bold text-[#0D1B4C] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={settings.paymob_enabled === 'true'}
+              disabled={
+                !(settings.paymob_has_api_key === 'true' || paymobApiKeyInput.trim()) ||
+                !(settings.paymob_has_hmac === 'true' || paymobHmacInput.trim()) ||
+                !settings.paymob_integration_id ||
+                !settings.paymob_iframe_id
+              }
+              onChange={(e) =>
+                setSettings((p) => ({ ...p, paymob_enabled: e.target.checked ? 'true' : 'false' }))
+              }
+              className="rounded accent-[#0D1B4C] w-4 h-4 disabled:opacity-40"
+            />
+            <span>
+              {locale === 'ar'
+                ? 'تفعيل Paymob في صفحة الدفع (يتطلب اكتمال بيانات الاعتماد)'
+                : 'Enable Paymob on Checkout (Requires complete credentials)'}
+            </span>
+          </label>
+
+          <button
+            type="submit"
+            disabled={savingPaymob}
+            className="px-7 py-3 rounded-xl bg-[#0D1B4C] text-white font-bold text-sm disabled:opacity-60 cursor-pointer"
+          >
+            {savingPaymob
+              ? locale === 'ar'
+                ? 'جاري الحفظ...'
+                : 'Saving...'
+              : locale === 'ar'
+                ? 'حفظ إعدادات Paymob'
+                : 'Save Paymob Settings'}
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

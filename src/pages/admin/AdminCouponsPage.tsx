@@ -102,12 +102,22 @@ export function AdminCouponsPage() {
       </div>
 
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <form onSubmit={handleCreate} className="bg-white rounded-3xl w-full max-w-md p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#EEE6D9] pb-3">
-              <h2 className="font-extrabold text-[#0D1B4C]">New Coupon</h2>
-              <button type="button" onClick={() => setModalOpen(false)}><X className="w-5 h-5" /></button>
-            </div>
+        <form
+          onSubmit={handleCreate}
+          className="bg-white rounded-3xl p-6 sm:p-8 border border-[#C8B79E]/45 shadow-sm space-y-4"
+        >
+          <div className="flex items-center justify-between border-b border-[#EEE6D9] pb-3">
+            <h2 className="text-lg font-extrabold text-[#0D1B4C]">New Coupon</h2>
+            <button
+              type="button"
+              onClick={() => setModalOpen(false)}
+              className="p-1.5 rounded-lg hover:bg-[#EEE6D9] cursor-pointer"
+              aria-label="Close form"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <input required value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="COUPON CODE" className="w-full px-3.5 py-2.5 rounded-xl border border-[#C8B79E] text-sm uppercase font-bold" />
             <select value={discountType} onChange={(e) => setDiscountType(e.target.value as 'PERCENTAGE' | 'FIXED')} className="w-full px-3.5 py-2.5 rounded-xl border border-[#C8B79E] text-sm">
               <option value="PERCENTAGE">Percentage (%)</option>
@@ -116,11 +126,16 @@ export function AdminCouponsPage() {
             <input required type="number" value={discountValue} onChange={(e) => setDiscountValue(e.target.value)} placeholder="Value" className="w-full px-3.5 py-2.5 rounded-xl border border-[#C8B79E] text-sm" />
             <input type="number" value={minOrderAmount} onChange={(e) => setMinOrderAmount(e.target.value)} placeholder="Min Order Amount" className="w-full px-3.5 py-2.5 rounded-xl border border-[#C8B79E] text-sm" />
             <input type="number" value={usageLimit} onChange={(e) => setUsageLimit(e.target.value)} placeholder="Usage Limit" className="w-full px-3.5 py-2.5 rounded-xl border border-[#C8B79E] text-sm" />
-            <button type="submit" className="w-full py-3 rounded-xl bg-[#0D1B4C] text-white font-bold text-sm">
+          </div>
+          <div className="flex justify-end gap-2">
+            <button type="button" onClick={() => setModalOpen(false)} className="px-4 py-2.5 rounded-xl border border-[#C8B79E] text-xs font-bold cursor-pointer">
+              Cancel
+            </button>
+            <button type="submit" className="px-6 py-2.5 rounded-xl bg-[#0D1B4C] text-white font-bold text-xs cursor-pointer">
               Create Coupon
             </button>
-          </form>
-        </div>
+          </div>
+        </form>
       )}
     </div>
   );

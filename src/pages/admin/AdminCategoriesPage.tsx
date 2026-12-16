@@ -154,12 +154,24 @@ export function AdminCategoriesPage() {
       </div>
 
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <form onSubmit={handleSave} className="bg-white rounded-3xl w-full max-w-md p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#EEE6D9] pb-3">
-              <h2 className="font-extrabold text-[#0D1B4C]">{editing ? 'Edit Category' : 'New Category'}</h2>
-              <button type="button" onClick={() => setModalOpen(false)}><X className="w-5 h-5" /></button>
-            </div>
+        <form
+          onSubmit={handleSave}
+          className="bg-white rounded-3xl p-6 sm:p-8 border border-[#C8B79E]/45 shadow-sm space-y-4"
+        >
+          <div className="flex items-center justify-between border-b border-[#EEE6D9] pb-3">
+            <h2 className="text-lg font-extrabold text-[#0D1B4C]">
+              {editing ? 'Edit Category' : 'New Category'}
+            </h2>
+            <button
+              type="button"
+              onClick={() => setModalOpen(false)}
+              className="p-1.5 rounded-lg hover:bg-[#EEE6D9] cursor-pointer"
+              aria-label="Close form"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <input required value={nameEn} onChange={(e) => setNameEn(e.target.value)} placeholder="Name (EN)" className="w-full px-3.5 py-2.5 rounded-xl border border-[#C8B79E] text-sm" />
             <input required value={nameAr} onChange={(e) => setNameAr(e.target.value)} placeholder="الاسم (AR)" dir="rtl" className="w-full px-3.5 py-2.5 rounded-xl border border-[#C8B79E] text-sm" />
             <input value={slug} onChange={(e) => setSlug(e.target.value)} placeholder="Slug" className="w-full px-3.5 py-2.5 rounded-xl border border-[#C8B79E] text-sm" />
@@ -169,20 +181,27 @@ export function AdminCategoriesPage() {
                 <option key={c.id} value={c.id}>{getLocalizedText(c.translations, locale, 'name')}</option>
               ))}
             </select>
-            <MediaPickerField
-              label={locale === 'ar' ? 'صورة القسم' : 'Category Image'}
-              value={imageUrl}
-              onChange={setImageUrl}
-            />
-            <div className="flex items-center justify-between text-xs">
-              <label className="flex items-center gap-2"><input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} /> Active</label>
-              <input type="number" value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} className="w-20 px-2.5 py-1.5 rounded-lg border border-[#C8B79E]" placeholder="Sort" />
+          </div>
+          <MediaPickerField
+            label={locale === 'ar' ? 'صورة القسم' : 'Category Image'}
+            value={imageUrl}
+            onChange={setImageUrl}
+          />
+          <div className="flex flex-wrap items-center justify-between gap-4 text-xs pt-1">
+            <div className="flex items-center gap-4">
+              <label className="flex items-center gap-2 font-semibold"><input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} /> Active</label>
+              <input type="number" value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} className="w-24 px-2.5 py-1.5 rounded-lg border border-[#C8B79E]" placeholder="Sort" />
             </div>
-            <button type="submit" className="w-full py-3 rounded-xl bg-[#0D1B4C] text-white font-bold text-sm">
-              Save Category
-            </button>
-          </form>
-        </div>
+            <div className="flex items-center gap-2">
+              <button type="button" onClick={() => setModalOpen(false)} className="px-4 py-2.5 rounded-xl border border-[#C8B79E] text-xs font-bold cursor-pointer">
+                Cancel
+              </button>
+              <button type="submit" className="px-6 py-2.5 rounded-xl bg-[#0D1B4C] text-white font-bold text-xs cursor-pointer">
+                Save Category
+              </button>
+            </div>
+          </div>
+        </form>
       )}
     </div>
   );

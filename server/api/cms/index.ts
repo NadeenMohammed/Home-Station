@@ -6,15 +6,35 @@ import { ok, badRequest, unauthorized, forbidden, methodNotAllowed, serverError 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method === 'GET') {
     try {
-      const [banners, sections, settingsRows, shippingZones] = await Promise.all([
+      const [user, banners, sections, settingsRows, shippingZones] = await Promise.all([
+        getAuthUser(req),
         prisma.banner.findMany({ orderBy: { sortOrder: 'asc' } }),
         prisma.homepageSection.findMany({ orderBy: { sortOrder: 'asc' } }),
         prisma.storeSetting.findMany(),
         prisma.shippingZone.findMany({ orderBy: { governorate: 'asc' } }),
       ]);
 
+      const isAdmin = Boolean(user && hasRole(user.role, ['ADMIN']));
+      const rawSettings: Record<string, string> = {};
+      for (const row of settingsRows) rawSettings[row.key] = row.value;
+
+      const paymobReady =
+        rawSettings.paymob_enabled === 'true' &&
+        Boolean(rawSettings.paymob_api_key || process.env.PAYMOB_API_KEY) &&
+        Boolean(rawSettings.paymob_integration_id || process.env.PAYMOB_INTEGRATION_ID) &&
+        Boolean(rawSettings.paymob_iframe_id || process.env.PAYMOB_IFRAME_ID) &&
+        Boolean(rawSettings.paymob_hmac_secret || process.env.PAYMOB_HMAC_SECRET);
+
       const settings: Record<string, string> = {};
-      for (const row of settingsRows) settings[row.key] = row.value;
+      for (const [k, v] of Object.entries(rawSettings)) {
+        if (k === 'paymob_api_key' || k === 'paymob_hmac_secret') continue;
+        settings[k] = v;
+      }
+      settings.paymob_ready = paymobReady ? 'true' : 'false';
+      if (isAdmin) {
+        settings.paymob_has_api_key = rawSettings.paymob_api_key || process.env.PAYMOB_API_KEY ? 'true' : 'false';
+        settings.paymob_has_hmac = rawSettings.paymob_hmac_secret || process.env.PAYMOB_HMAC_SECRET ? 'true' : 'false';
+      }
 
       return ok(res, { banners, sections, settings, shippingZones });
     } catch (err) {
