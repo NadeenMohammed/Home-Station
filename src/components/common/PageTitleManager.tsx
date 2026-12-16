@@ -40,6 +40,7 @@ const ADMIN_SECTION_TITLES: Record<string, RouteTitle> = {
   '/admin/messages': { en: 'Messages', ar: 'الرسائل' },
   '/admin/reviews': { en: 'Reviews', ar: 'التقييمات' },
   '/admin/shipping-zones': { en: 'Shipping Zones', ar: 'مناطق الشحن' },
+  '/admin/payment-settings': { en: 'Payment Settings', ar: 'إعدادات الدفع' },
   '/admin/settings': { en: 'Settings', ar: 'الإعدادات' },
 };
 

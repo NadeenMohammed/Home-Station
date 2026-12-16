@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Boxes,
+  CreditCard,
   ExternalLink,
   FolderTree,
   Globe,
@@ -55,6 +56,7 @@ export function AdminLayout() {
     { to: '/admin/content', label: t.admin.content, icon: ImageIcon },
     { to: '/admin/messages', label: locale === 'ar' ? 'الرسائل' : 'Messages', icon: Mail },
     { to: '/admin/reviews', label: t.admin.reviews, icon: MessageSquareText },
+    { to: '/admin/payment-settings', label: locale === 'ar' ? 'إعدادات الدفع' : 'Payment Settings', icon: CreditCard },
     { to: '/admin/settings', label: t.admin.settings, icon: Settings },
   ];
 

@@ -264,6 +264,22 @@ async function handleCreateOrder(req: VercelRequest, res: VercelResponse) {
     const randomSuffix = Math.floor(1000 + Math.random() * 9000);
     const orderNumber = `HS-${new Date().getFullYear()}-${Date.now().toString().slice(-4)}${randomSuffix}`;
 
+    if (data.paymentMethod === 'COD') {
+      const codSetting = await prisma.storeSetting.findUnique({ where: { key: 'cod_enabled' } });
+      if (codSetting?.value === 'false') {
+        return badRequest(res, 'Cash on Delivery is currently disabled.');
+      }
+    }
+
+    if (data.paymentMethod === 'BANK_TRANSFER') {
+      const bankSetting = await prisma.storeSetting.findUnique({
+        where: { key: 'bank_transfer_enabled' },
+      });
+      if (bankSetting?.value === 'false') {
+        return badRequest(res, 'Bank Transfer is currently disabled.');
+      }
+    }
+
     if (data.paymentMethod === 'PAYMOB') {
       const paymobCfg = await loadPaymobConfig();
       if (!paymobCfg.ready) {

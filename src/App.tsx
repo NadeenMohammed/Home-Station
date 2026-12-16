@@ -99,6 +99,11 @@ const AdminSettingsPage = lazy(() =>
     default: m.AdminSettingsPage,
   }))
 );
+const AdminPaymentSettingsPage = lazy(() =>
+  import('./pages/admin/AdminPaymentSettingsPage').then((m) => ({
+    default: m.AdminPaymentSettingsPage,
+  }))
+);
 const AdminShippingZonesPage = lazy(() =>
   import('./pages/admin/AdminShippingZonesPage').then((m) => ({
     default: m.AdminShippingZonesPage,
@@ -198,6 +203,7 @@ export function App() {
                         <Route path="messages" element={<AdminMessagesPage />} />
                         <Route path="reviews" element={<AdminReviewsPage />} />
                         <Route path="shipping-zones" element={<AdminShippingZonesPage />} />
+                        <Route path="payment-settings" element={<AdminPaymentSettingsPage />} />
                         <Route path="settings" element={<AdminSettingsPage />} />
                       </Route>
                     </Routes>

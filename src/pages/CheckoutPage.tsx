@@ -69,9 +69,39 @@ export function CheckoutPage() {
   const defaultFreeThreshold = Number(cmsData?.settings?.free_shipping_threshold ?? 3000);
   const baseFee = matchedZone ? Number(matchedZone.baseFee) : defaultFee;
   const freeThreshold = matchedZone?.freeAbove ? Number(matchedZone.freeAbove) : defaultFreeThreshold;
+  const codEnabled = cmsData?.settings?.cod_enabled !== 'false';
+  const bankTransferEnabled = cmsData?.settings?.bank_transfer_enabled !== 'false';
   const paymobReady = cmsData?.settings?.paymob_ready === 'true';
   const paymobCardEnabled = cmsData?.settings?.paymob_card_enabled === 'true';
   const paymobWalletEnabled = cmsData?.settings?.paymob_wallet_enabled === 'true';
+
+  useEffect(() => {
+    const isCurrentEnabled =
+      (paymentMethod === 'COD' && codEnabled) ||
+      (paymentMethod === 'BANK_TRANSFER' && bankTransferEnabled) ||
+      (paymentMethod === 'PAYMOB' && paymobReady);
+    if (!isCurrentEnabled) {
+      if (codEnabled) setPaymentMethod('COD');
+      else if (bankTransferEnabled) setPaymentMethod('BANK_TRANSFER');
+      else if (paymobReady) setPaymentMethod('PAYMOB');
+    }
+  }, [paymentMethod, codEnabled, bankTransferEnabled, paymobReady]);
+
+  const codNote =
+    locale === 'ar'
+      ? cmsData?.settings?.cod_note_ar || t.checkout.codDesc
+      : cmsData?.settings?.cod_note_en || t.checkout.codDesc;
+  const bankInstructions =
+    locale === 'ar'
+      ? cmsData?.settings?.bank_instructions_ar || t.checkout.bankTransferDesc
+      : cmsData?.settings?.bank_instructions_en || t.checkout.bankTransferDesc;
+  const hasBankDetails = Boolean(
+    cmsData?.settings?.bank_name ||
+      cmsData?.settings?.bank_account_name ||
+      cmsData?.settings?.bank_account_number ||
+      cmsData?.settings?.bank_iban ||
+      cmsData?.settings?.bank_instapay
+  );
 
   const discountedSubtotal = Math.max(0, subtotal - discountAmount);
   const shippingFee = discountedSubtotal >= freeThreshold ? 0 : baseFee;
@@ -294,51 +324,91 @@ export function CheckoutPage() {
             <h2 className="text-lg font-extrabold text-[#0D1B4C]">{t.checkout.paymentMethod}</h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <label
-                className={`p-4 rounded-2xl border-2 cursor-pointer transition-all flex items-start gap-3 ${
-                  paymentMethod === 'COD'
-                    ? 'border-[#0D1B4C] bg-[#F8F5EF]'
-                    : 'border-[#EEE6D9] hover:border-[#C8B79E]'
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="paymentMethod"
-                  checked={paymentMethod === 'COD'}
-                  onChange={() => setPaymentMethod('COD')}
-                  className="mt-1 accent-[#0D1B4C]"
-                />
-                <div>
-                  <div className="flex items-center gap-2 font-bold text-sm text-[#0D1B4C]">
-                    <Banknote className="w-4 h-4 text-[#D99B26]" />
-                    <span>{t.checkout.cod}</span>
+              {codEnabled && (
+                <label
+                  className={`p-4 rounded-2xl border-2 cursor-pointer transition-all flex items-start gap-3 ${
+                    paymentMethod === 'COD'
+                      ? 'border-[#0D1B4C] bg-[#F8F5EF]'
+                      : 'border-[#EEE6D9] hover:border-[#C8B79E]'
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    checked={paymentMethod === 'COD'}
+                    onChange={() => setPaymentMethod('COD')}
+                    className="mt-1 accent-[#0D1B4C]"
+                  />
+                  <div>
+                    <div className="flex items-center gap-2 font-bold text-sm text-[#0D1B4C]">
+                      <Banknote className="w-4 h-4 text-[#D99B26]" />
+                      <span>{t.checkout.cod}</span>
+                    </div>
+                    <p className="text-xs text-neutral-600 mt-1">{codNote}</p>
                   </div>
-                  <p className="text-xs text-neutral-600 mt-1">{t.checkout.codDesc}</p>
-                </div>
-              </label>
+                </label>
+              )}
 
-              <label
-                className={`p-4 rounded-2xl border-2 cursor-pointer transition-all flex items-start gap-3 ${
-                  paymentMethod === 'BANK_TRANSFER'
-                    ? 'border-[#0D1B4C] bg-[#F8F5EF]'
-                    : 'border-[#EEE6D9] hover:border-[#C8B79E]'
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="paymentMethod"
-                  checked={paymentMethod === 'BANK_TRANSFER'}
-                  onChange={() => setPaymentMethod('BANK_TRANSFER')}
-                  className="mt-1 accent-[#0D1B4C]"
-                />
-                <div>
-                  <div className="flex items-center gap-2 font-bold text-sm text-[#0D1B4C]">
-                    <Building2 className="w-4 h-4 text-[#D99B26]" />
-                    <span>{t.checkout.bankTransfer}</span>
-                  </div>
-                  <p className="text-xs text-neutral-600 mt-1">{t.checkout.bankTransferDesc}</p>
+              {bankTransferEnabled && (
+                <div
+                  className={`p-4 rounded-2xl border-2 transition-all space-y-2 ${
+                    paymentMethod === 'BANK_TRANSFER'
+                      ? 'border-[#0D1B4C] bg-[#F8F5EF]'
+                      : 'border-[#EEE6D9] hover:border-[#C8B79E]'
+                  }`}
+                >
+                  <label className="flex items-start gap-3 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      checked={paymentMethod === 'BANK_TRANSFER'}
+                      onChange={() => setPaymentMethod('BANK_TRANSFER')}
+                      className="mt-1 accent-[#0D1B4C]"
+                    />
+                    <div>
+                      <div className="flex items-center gap-2 font-bold text-sm text-[#0D1B4C]">
+                        <Building2 className="w-4 h-4 text-[#D99B26]" />
+                        <span>{t.checkout.bankTransfer}</span>
+                      </div>
+                      <p className="text-xs text-neutral-600 mt-1">{bankInstructions}</p>
+                    </div>
+                  </label>
+                  {paymentMethod === 'BANK_TRANSFER' && hasBankDetails && (
+                    <div className="ps-7 pt-1 text-[11px] text-[#0D1B4C] space-y-0.5">
+                      {cmsData?.settings?.bank_name && (
+                        <p>
+                          <span className="font-bold">{locale === 'ar' ? 'البنك:' : 'Bank:'}</span>{' '}
+                          {cmsData.settings.bank_name}
+                        </p>
+                      )}
+                      {cmsData?.settings?.bank_account_name && (
+                        <p>
+                          <span className="font-bold">{locale === 'ar' ? 'الاسم:' : 'Account Name:'}</span>{' '}
+                          {cmsData.settings.bank_account_name}
+                        </p>
+                      )}
+                      {cmsData?.settings?.bank_account_number && (
+                        <p>
+                          <span className="font-bold">{locale === 'ar' ? 'رقم الحساب:' : 'Account No:'}</span>{' '}
+                          <span className="font-mono">{cmsData.settings.bank_account_number}</span>
+                        </p>
+                      )}
+                      {cmsData?.settings?.bank_iban && (
+                        <p>
+                          <span className="font-bold">IBAN:</span>{' '}
+                          <span className="font-mono">{cmsData.settings.bank_iban}</span>
+                        </p>
+                      )}
+                      {cmsData?.settings?.bank_instapay && (
+                        <p>
+                          <span className="font-bold">InstaPay:</span>{' '}
+                          <span className="font-mono">{cmsData.settings.bank_instapay}</span>
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
-              </label>
+              )}
 
               {paymobReady && (
                 <div
@@ -539,7 +609,7 @@ export function CheckoutPage() {
 
           <button
             type="submit"
-            disabled={submitting || !hasConfiguredShipping}
+            disabled={submitting || !hasConfiguredShipping || (!codEnabled && !bankTransferEnabled && !paymobReady)}
             className="w-full py-3.5 rounded-xl bg-[#0D1B4C] hover:bg-[#091338] disabled:bg-neutral-400 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition-colors cursor-pointer disabled:cursor-not-allowed"
           >
             <ShieldCheck className="w-4 h-4 text-[#D99B26]" />
