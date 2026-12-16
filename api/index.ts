@@ -26,6 +26,9 @@ import newsletterIndex from '../server/api/newsletter/index.js';
 import ordersIndex from '../server/api/orders/index.js';
 import orderById from '../server/api/orders/[id].js';
 import orderStatus from '../server/api/orders/[id]/status.js';
+import paymobCallback from '../server/api/payments/paymob/callback.js';
+import paymobInitiate from '../server/api/payments/paymob/initiate.js';
+import paymobTest from '../server/api/payments/paymob/test.js';
 import productsIndex from '../server/api/products/index.js';
 import productById from '../server/api/products/[id].js';
 import reviewsIndex from '../server/api/reviews/index.js';
@@ -54,6 +57,9 @@ const EXACT_ROUTES: Record<string, Handler> = {
   '/api/inventory': inventoryIndex,
   '/api/newsletter': newsletterIndex,
   '/api/orders': ordersIndex,
+  '/api/payments/paymob/callback': paymobCallback,
+  '/api/payments/paymob/initiate': paymobInitiate,
+  '/api/payments/paymob/test': paymobTest,
   '/api/products': productsIndex,
   '/api/reviews': reviewsIndex,
   '/api/upload': uploadIndex,
