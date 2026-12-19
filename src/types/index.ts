@@ -76,6 +76,35 @@ export interface HotelPartner {
   updatedAt: string;
 }
 
+export interface HotelManufacturingAttachment {
+  id: number;
+  requestId: number;
+  fileName: string;
+  fileUrl: string;
+  mimeType: string | null;
+  sizeBytes: number | null;
+  createdAt: string;
+}
+
+export interface HotelManufacturingRequest {
+  id: number;
+  requestNumber: string;
+  hotelName: string;
+  contactPerson: string;
+  email: string;
+  phone: string;
+  country: string;
+  website: string | null;
+  selectedCategories: string;
+  selectedProducts: string;
+  specifications: string | null;
+  status: 'NEW' | 'UNDER_REVIEW' | 'QUOTATION_SENT' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+  internalNotes: string | null;
+  createdAt: string;
+  updatedAt: string;
+  attachments: HotelManufacturingAttachment[];
+}
+
 export interface Product {
   id: number;
   slug: string;

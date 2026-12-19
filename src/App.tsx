@@ -56,6 +56,9 @@ const TermsPage = lazy(() =>
 const HotelPartnersPage = lazy(() =>
   import('./pages/HotelPartnersPage').then((m) => ({ default: m.HotelPartnersPage }))
 );
+const HotelSolutionsPage = lazy(() =>
+  import('./pages/HotelSolutionsPage').then((m) => ({ default: m.HotelSolutionsPage }))
+);
 
 // Admin Pages
 const AdminLoginPage = lazy(() =>
@@ -110,6 +113,11 @@ const AdminPaymentSettingsPage = lazy(() =>
 const AdminHotelPartnersPage = lazy(() =>
   import('./pages/admin/AdminHotelPartnersPage').then((m) => ({
     default: m.AdminHotelPartnersPage,
+  }))
+);
+const AdminHotelRequestsPage = lazy(() =>
+  import('./pages/admin/AdminHotelRequestsPage').then((m) => ({
+    default: m.AdminHotelRequestsPage,
   }))
 );
 const AdminShippingZonesPage = lazy(() =>
@@ -181,6 +189,7 @@ export function App() {
                         <Route path="/track-order" element={<TrackOrderPage />} />
                         <Route path="/hotel-partners" element={<HotelPartnersPage />} />
                         <Route path="/hotel-partners/:slug" element={<HotelPartnersPage />} />
+                        <Route path="/hotel-solutions" element={<HotelSolutionsPage />} />
                         <Route path="/wishlist" element={<WishlistPage />} />
                         <Route path="/account" element={<AccountPage />} />
                         <Route path="/login" element={<AccountPage defaultMode="login" />} />
@@ -214,6 +223,7 @@ export function App() {
                         <Route path="reviews" element={<AdminReviewsPage />} />
                         <Route path="shipping-zones" element={<AdminShippingZonesPage />} />
                         <Route path="hotel-partners" element={<AdminHotelPartnersPage />} />
+                        <Route path="hotel-requests" element={<AdminHotelRequestsPage />} />
                         <Route path="payment-settings" element={<AdminPaymentSettingsPage />} />
                         <Route path="settings" element={<AdminSettingsPage />} />
                       </Route>

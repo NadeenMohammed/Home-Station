@@ -662,3 +662,40 @@ model HotelPartner {
   @@index([isActive, displayOrder])
   @@map("hotel_partners")
 }
+
+model HotelManufacturingRequest {
+  id                 Int                          @id @default(autoincrement())
+  requestNumber      String                       @unique @map("request_number") @db.VarChar(40)
+  hotelName          String                       @map("hotel_name") @db.VarChar(191)
+  contactPerson      String                       @map("contact_person") @db.VarChar(150)
+  email              String                       @db.VarChar(191)
+  phone              String                       @db.VarChar(40)
+  country            String                       @db.VarChar(120)
+  website            String?                      @db.VarChar(512)
+  selectedCategories String                       @map("selected_categories") @db.Text
+  selectedProducts   String                       @map("selected_products") @db.Text
+  specifications     String?                      @db.Text
+  status             String                       @default("NEW") @db.VarChar(30)
+  internalNotes      String?                      @map("internal_notes") @db.Text
+  createdAt          DateTime                     @default(now()) @map("created_at")
+  updatedAt          DateTime                     @updatedAt @map("updated_at")
+  attachments        HotelManufacturingAttachment[]
+
+  @@index([status, createdAt])
+  @@map("hotel_manufacturing_requests")
+}
+
+model HotelManufacturingAttachment {
+  id        Int      @id @default(autoincrement())
+  requestId Int      @map("request_id")
+  fileName  String   @map("file_name") @db.VarChar(255)
+  fileUrl   String   @map("file_url") @db.LongText
+  mimeType  String?  @map("mime_type") @db.VarChar(120)
+  sizeBytes Int?     @map("size_bytes")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  request HotelManufacturingRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId])
+  @@map("hotel_manufacturing_attachments")
+}

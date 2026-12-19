@@ -43,6 +43,8 @@ export function StoreHeader({ categories, settings }: StoreHeaderProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [megaMenuOpen, setMegaMenuOpen] = useState(false);
+  const [hotelsMenuOpen, setHotelsMenuOpen] = useState(false);
+  const [mobileHotelsOpen, setMobileHotelsOpen] = useState(false);
   const [hoveredCategoryId, setHoveredCategoryId] = useState<number | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
@@ -58,6 +60,7 @@ export function StoreHeader({ categories, settings }: StoreHeaderProps) {
   const openMegaMenu = (categoryId?: number) => {
     cancelMegaMenuClose();
     setSearchOpen(false);
+    setHotelsMenuOpen(false);
     if (categoryId !== undefined) setHoveredCategoryId(categoryId);
     setMegaMenuOpen(true);
   };
@@ -96,6 +99,7 @@ export function StoreHeader({ categories, settings }: StoreHeaderProps) {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setMegaMenuOpen(false);
+        setHotelsMenuOpen(false);
         setSearchOpen(false);
         setMobileMenuOpen(false);
       }
@@ -103,6 +107,7 @@ export function StoreHeader({ categories, settings }: StoreHeaderProps) {
     const onMouseDown = (e: MouseEvent) => {
       if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
         setMegaMenuOpen(false);
+        setHotelsMenuOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -115,6 +120,7 @@ export function StoreHeader({ categories, settings }: StoreHeaderProps) {
 
   useEffect(() => {
     setMegaMenuOpen(false);
+    setHotelsMenuOpen(false);
     setSearchOpen(false);
     setMobileMenuOpen(false);
   }, [location.pathname, location.search]);
@@ -352,18 +358,88 @@ export function StoreHeader({ categories, settings }: StoreHeaderProps) {
               );
             })}
 
-            <Link
-              to="/hotel-partners"
-              onMouseEnter={closeMegaMenuNow}
-              className={`relative py-3 transition-colors hover:text-[#101D46] whitespace-nowrap ${
-                isPathActive('/hotel-partners') ? 'text-[#101D46]' : ''
-              }`}
+            {/* Hotels Dropdown */}
+            <div
+              className="relative flex items-center"
+              onMouseEnter={() => {
+                closeMegaMenuNow();
+                setHotelsMenuOpen(true);
+              }}
+              onMouseLeave={() => setHotelsMenuOpen(false)}
             >
-              <span>{isAr ? 'شركاؤنا من الفنادق' : 'Hotel Partners'}</span>
-              {isPathActive('/hotel-partners') && (
-                <span className="absolute inset-x-0 bottom-0 h-[2px] bg-[#D9A12E]" />
-              )}
-            </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  closeMegaMenuNow();
+                  setHotelsMenuOpen((o) => !o);
+                }}
+                aria-expanded={hotelsMenuOpen}
+                aria-haspopup="menu"
+                className={`relative inline-flex items-center gap-1 py-3 transition-colors hover:text-[#101D46] whitespace-nowrap cursor-pointer ${
+                  isPathActive('/hotel-partners') || isPathActive('/hotel-solutions')
+                    ? 'text-[#101D46]'
+                    : ''
+                }`}
+              >
+                <span>{isAr ? 'الفنادق' : 'Hotels'}</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                    hotelsMenuOpen ? 'rotate-180 text-[#D9A12E]' : ''
+                  }`}
+                />
+                {(isPathActive('/hotel-partners') || isPathActive('/hotel-solutions')) && (
+                  <span className="absolute inset-x-0 bottom-0 h-[2px] bg-[#D9A12E]" />
+                )}
+              </button>
+
+              <AnimatePresence>
+                {hotelsMenuOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.16, ease: 'easeOut' }}
+                    role="menu"
+                    className="absolute top-full start-0 w-72 bg-white border border-[#E9E1D4] rounded-b-xl shadow-[0_18px_40px_rgba(16,29,70,0.1)] py-2 z-50 normal-case tracking-normal"
+                  >
+                    <Link
+                      to="/hotel-partners"
+                      role="menuitem"
+                      onClick={() => setHotelsMenuOpen(false)}
+                      className={`block px-4 py-3 hover:bg-[#F8F6F1] transition-colors ${
+                        isPathActive('/hotel-partners') ? 'bg-[#F8F6F1]' : ''
+                      }`}
+                    >
+                      <p className="text-xs font-bold text-[#101D46]">
+                        {isAr ? 'شركاؤنا من الفنادق' : 'Our Hotel Partners'}
+                      </p>
+                      <p className="text-[11px] text-neutral-500 mt-0.5">
+                        {isAr
+                          ? 'تعرّف على الفنادق والمنتجعات الشريكة'
+                          : 'Trusted hotels & hospitality partners'}
+                      </p>
+                    </Link>
+                    <Link
+                      to="/hotel-solutions"
+                      role="menuitem"
+                      onClick={() => setHotelsMenuOpen(false)}
+                      className={`block px-4 py-3 hover:bg-[#F8F6F1] transition-colors border-t border-[#E9E1D4]/60 ${
+                        isPathActive('/hotel-solutions') ? 'bg-[#F8F6F1]' : ''
+                      }`}
+                    >
+                      <p className="text-xs font-bold text-[#101D46]">
+                        {isAr ? 'مفروشات الفنادق والتصنيع المخصص' : 'Hotel Linen & Custom Manufacturing'}
+                      </p>
+                      <p className="text-[11px] text-neutral-500 mt-0.5">
+                        {isAr
+                          ? 'بوابة التوريد وطلبات عروض الأسعار للفنادق'
+                          : 'B2B textile catalog & custom quote requests'}
+                      </p>
+                    </Link>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
 
             <Link
               to="/about"
@@ -788,13 +864,47 @@ export function StoreHeader({ categories, settings }: StoreHeaderProps) {
                     </AnimatePresence>
                   </div>
 
-                  <Link
-                    to="/hotel-partners"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="px-3.5 py-2.5 rounded-lg hover:bg-white transition-colors"
-                  >
-                    {isAr ? 'شركاؤنا من الفنادق' : 'Hotel Partners'}
-                  </Link>
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => setMobileHotelsOpen((s) => !s)}
+                      aria-expanded={mobileHotelsOpen}
+                      className="w-full px-3.5 py-2.5 flex items-center justify-between rounded-lg hover:bg-white transition-colors cursor-pointer"
+                    >
+                      <span>{isAr ? 'الفنادق' : 'Hotels'}</span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-[#D9A12E] transition-transform duration-200 ${
+                          mobileHotelsOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                    <AnimatePresence initial={false}>
+                      {mobileHotelsOpen && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.2 }}
+                          className="overflow-hidden ps-4 space-y-1 pb-1"
+                        >
+                          <Link
+                            to="/hotel-partners"
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="block px-3 py-2 rounded-lg text-xs font-bold text-[#101D46] hover:bg-white"
+                          >
+                            {isAr ? 'شركاؤنا من الفنادق' : 'Our Hotel Partners'}
+                          </Link>
+                          <Link
+                            to="/hotel-solutions"
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="block px-3 py-2 rounded-lg text-xs font-bold text-[#101D46] hover:bg-white"
+                          >
+                            {isAr ? 'مفروشات الفنادق والتصنيع المخصص' : 'Hotel Linen & Custom Manufacturing'}
+                          </Link>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
                   <Link
                     to="/about"
                     onClick={() => setMobileMenuOpen(false)}

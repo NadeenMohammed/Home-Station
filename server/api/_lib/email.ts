@@ -261,3 +261,64 @@ export async function sendContactEmails(contact: {
 
   return { adminResult, customerResult };
 }
+
+export async function sendHotelRequestEmails(reqData: {
+  requestNumber: string;
+  hotelName: string;
+  contactPerson: string;
+  email: string;
+  phone: string;
+  country: string;
+  website?: string | null;
+  selectedCategories: string[];
+  selectedProducts: string[];
+  specifications?: string | null;
+  attachmentCount: number;
+}): Promise<{
+  adminResult: EmailSendResult;
+  customerResult: EmailSendResult;
+}> {
+  const businessEmail =
+    process.env.HOTEL_INQUIRIES_EMAIL || process.env.CONTACT_EMAIL || 'homestation158@gmail.com';
+
+  const adminHtml = wrapBrandedLayout(
+    `New Hotel Manufacturing Request — ${reqData.requestNumber}`,
+    `<div style="font-size:14px;line-height:1.65;">
+      <p><strong>Request #:</strong> ${escapeHtml(reqData.requestNumber)}</p>
+      <p><strong>Hotel / Company:</strong> ${escapeHtml(reqData.hotelName)}</p>
+      <p><strong>Contact Person:</strong> ${escapeHtml(reqData.contactPerson)}</p>
+      <p><strong>Email:</strong> ${escapeHtml(reqData.email)}</p>
+      <p><strong>Phone:</strong> ${escapeHtml(reqData.phone)}</p>
+      <p><strong>Country:</strong> ${escapeHtml(reqData.country)}</p>
+      ${reqData.website ? `<p><strong>Website:</strong> ${escapeHtml(reqData.website)}</p>` : ''}
+      <p><strong>Selected Categories:</strong> ${escapeHtml(reqData.selectedCategories.join(', ') || 'None')}</p>
+      <p><strong>Selected Products:</strong> ${escapeHtml(reqData.selectedProducts.join(', ') || 'None')}</p>
+      <p><strong>Attachments:</strong> ${reqData.attachmentCount} file(s)</p>
+      ${
+        reqData.specifications
+          ? `<div style="background:#F8F5EF;padding:14px;border-radius:10px;border:1px solid #EEE6D9;white-space:pre-wrap;margin-top:10px;"><strong>Specifications:</strong><br>${escapeHtml(reqData.specifications)}</div>`
+          : ''
+      }
+    </div>`
+  );
+
+  const adminResult = await sendMailSafe({
+    to: businessEmail,
+    replyTo: reqData.email,
+    subject: `[Hotel B2B Request] ${reqData.hotelName} (${reqData.requestNumber})`,
+    html: adminHtml,
+  });
+
+  const customerHtml = wrapBrandedLayout(
+    'Hotel Manufacturing Request Received',
+    `<p style="font-size:14px;line-height:1.65;">Dear ${escapeHtml(reqData.contactPerson)},<br><br>Thank you for your inquiry on behalf of <strong>${escapeHtml(reqData.hotelName)}</strong>. Your manufacturing request (<strong>${escapeHtml(reqData.requestNumber)}</strong>) has been successfully submitted.<br><br>Our hospitality textiles team will review your requirements and contact you shortly.</p>`
+  );
+
+  const customerResult = await sendMailSafe({
+    to: reqData.email,
+    subject: `Home Station — Hotel Manufacturing Request Received (${reqData.requestNumber})`,
+    html: customerHtml,
+  });
+
+  return { adminResult, customerResult };
+}

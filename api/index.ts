@@ -23,6 +23,9 @@ import dashboardSales from '../server/api/dashboard/sales.js';
 import dashboardStats from '../server/api/dashboard/stats.js';
 import hotelPartnersIndex from '../server/api/hotel-partners/index.js';
 import hotelPartnerById from '../server/api/hotel-partners/[id].js';
+import hotelRequestsIndex from '../server/api/hotel-requests/index.js';
+import hotelRequestById from '../server/api/hotel-requests/[id].js';
+import hotelRequestsUpload from '../server/api/hotel-requests/upload.js';
 import inventoryIndex from '../server/api/inventory/index.js';
 import newsletterIndex from '../server/api/newsletter/index.js';
 import ordersIndex from '../server/api/orders/index.js';
@@ -57,6 +60,8 @@ const EXACT_ROUTES: Record<string, Handler> = {
   '/api/dashboard/sales': dashboardSales,
   '/api/dashboard/stats': dashboardStats,
   '/api/hotel-partners': hotelPartnersIndex,
+  '/api/hotel-requests': hotelRequestsIndex,
+  '/api/hotel-requests/upload': hotelRequestsUpload,
   '/api/inventory': inventoryIndex,
   '/api/newsletter': newsletterIndex,
   '/api/orders': ordersIndex,
@@ -77,6 +82,7 @@ const PARAM_ROUTES: Array<{ pattern: RegExp; paramName: string; handler: Handler
   { pattern: /^\/api\/coupons\/([^/]+)$/, paramName: 'id', handler: couponById },
   { pattern: /^\/api\/customers\/([^/]+)$/, paramName: 'id', handler: customerById },
   { pattern: /^\/api\/hotel-partners\/([^/]+)$/, paramName: 'id', handler: hotelPartnerById },
+  { pattern: /^\/api\/hotel-requests\/([^/]+)$/, paramName: 'id', handler: hotelRequestById },
 ];
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
