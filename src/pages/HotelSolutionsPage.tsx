@@ -372,114 +372,22 @@ export function HotelSolutionsPage() {
         </div>
       </section>
 
-      {/* C. Product Categories (Typographic Multi-Select Portal, Zero Photos) */}
-      <section id="product-categories" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-6 sm:pt-12 sm:pb-8 space-y-8">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E9E1D4] pb-5">
-          <div className="space-y-1.5">
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#D9A12E]">
-              {isAr ? 'كتالوج التوريد الفندقي' : 'Hospitality Catalog'}
-            </p>
-            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#101D46]">
-              {isAr ? 'اختر المنتجات المطلوبة' : 'Select Product Categories & Items'}
-            </h2>
-          </div>
-          <div className="flex items-center gap-3 text-xs font-semibold">
-            <span className="px-3.5 py-1.5 rounded-full bg-white border border-[#E9E1D4] text-[#101D46]">
+      {/* C. Unified Product Selection & Request a Quote Form */}
+      <section id="quote-form" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        <div className="bg-white rounded-3xl border border-[#E9E1D4] p-7 sm:p-10 shadow-[0_10px_40px_rgba(16,29,70,0.05)] space-y-8">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E9E1D4] pb-5">
+            <div className="space-y-1.5">
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#D9A12E]">
+                {isAr ? 'كتالوج التوريد الفندقي وطلب عرض الأسعار' : 'Hospitality Catalog & Quotation Inquiry'}
+              </p>
+              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#101D46]">
+                {isAr ? 'اختر المنتجات واطلب عرض سعر' : 'Select Products & Request a Quote'}
+              </h2>
+            </div>
+            <span className="px-3.5 py-1.5 rounded-full bg-[#F8F6F1] border border-[#E9E1D4] text-xs font-semibold text-[#101D46]">
               {selectedProducts.length}{' '}
               {isAr ? 'منتج محدد' : selectedProducts.length === 1 ? 'Product Selected' : 'Products Selected'}
             </span>
-            {selectedProducts.length > 0 && (
-              <a
-                href="#quote-form"
-                className="text-[#D9A12E] font-bold hover:underline"
-              >
-                {isAr ? 'المتابعة لطلب السعر ←' : 'Proceed to Quote Form →'}
-              </a>
-            )}
-          </div>
-        </div>
-
-        <div className="space-y-4">
-          {B2B_CATEGORIES.map((cat) => {
-            const isOpen = expandedCategoryIds.includes(cat.id);
-            const selectedInCat = cat.products.filter((p) => selectedProducts.includes(p.en)).length;
-            return (
-              <div
-                key={cat.id}
-                className="bg-white rounded-2xl border border-[#E9E1D4] overflow-hidden"
-              >
-                <button
-                  type="button"
-                  onClick={() => toggleCategoryExpand(cat.id)}
-                  aria-expanded={isOpen}
-                  className="w-full px-6 py-5 flex items-center justify-between gap-4 text-start hover:bg-[#F8F6F1]/60 transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center gap-3">
-                    <h3 className="font-serif text-xl font-bold text-[#101D46]">
-                      {isAr ? cat.nameAr : cat.nameEn}
-                    </h3>
-                    {selectedInCat > 0 && (
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#D9A12E]/15 text-[#101D46] text-[11px] font-bold">
-                        {selectedInCat} {isAr ? 'محدد' : 'selected'}
-                      </span>
-                    )}
-                  </div>
-                  <ChevronDown
-                    className={`w-5 h-5 text-[#D9A12E] transition-transform duration-200 ${
-                      isOpen ? 'rotate-180' : ''
-                    }`}
-                  />
-                </button>
-
-                {isOpen && (
-                  <div className="px-6 pb-6 pt-2 border-t border-[#E9E1D4]/70 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    {cat.products.map((prod) => {
-                      const checked = selectedProducts.includes(prod.en);
-                      return (
-                        <button
-                          key={prod.en}
-                          type="button"
-                          onClick={() => toggleProduct(prod.en)}
-                          aria-pressed={checked}
-                          className={`flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl border text-start transition-all cursor-pointer ${
-                            checked
-                              ? 'bg-[#101D46] text-white border-[#101D46]'
-                              : 'bg-[#F8F6F1]/60 text-[#292929] border-[#E9E1D4] hover:border-[#D9A12E]'
-                          }`}
-                        >
-                          <span className="text-sm font-medium">
-                            {isAr ? prod.ar : prod.en}
-                          </span>
-                          <span
-                            className={`w-5 h-5 rounded-md flex items-center justify-center border shrink-0 ${
-                              checked
-                                ? 'bg-[#D9A12E] border-[#D9A12E] text-[#101D46]'
-                                : 'bg-white border-[#C8B79E]'
-                            }`}
-                          >
-                            {checked && <Check className="w-3.5 h-3.5 stroke-[2.5]" />}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* D. Request a Quote Form */}
-      <section id="quote-form" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-12 sm:pt-6 sm:pb-16">
-        <div className="bg-white rounded-3xl border border-[#E9E1D4] p-7 sm:p-10 shadow-[0_10px_40px_rgba(16,29,70,0.05)] space-y-7">
-          <div className="space-y-2 border-b border-[#E9E1D4] pb-5">
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#D9A12E]">
-              {isAr ? 'استمارة عرض الأسعار' : 'B2B Quotation Inquiry'}
-            </p>
-            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#101D46]">
-              {isAr ? 'طلب تصنيع مخصص للفنادق' : 'Request a Quote'}
-            </h2>
           </div>
 
           {submittedRequestNumber ? (
@@ -502,7 +410,78 @@ export function HotelSolutionsPage() {
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-7">
+              {/* Product Categories Multi-Select inside the unified form */}
+              <div id="product-categories" className="space-y-3.5">
+                {B2B_CATEGORIES.map((cat) => {
+                  const isOpen = expandedCategoryIds.includes(cat.id);
+                  const selectedInCat = cat.products.filter((p) => selectedProducts.includes(p.en)).length;
+                  return (
+                    <div
+                      key={cat.id}
+                      className="bg-[#F8F6F1]/45 rounded-2xl border border-[#E9E1D4] overflow-hidden"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => toggleCategoryExpand(cat.id)}
+                        aria-expanded={isOpen}
+                        className="w-full px-5 py-4 flex items-center justify-between gap-4 text-start hover:bg-[#F8F6F1] transition-colors cursor-pointer"
+                      >
+                        <div className="flex items-center gap-3">
+                          <h3 className="font-serif text-lg font-bold text-[#101D46]">
+                            {isAr ? cat.nameAr : cat.nameEn}
+                          </h3>
+                          {selectedInCat > 0 && (
+                            <span className="px-2.5 py-0.5 rounded-full bg-[#D9A12E]/15 text-[#101D46] text-[11px] font-bold">
+                              {selectedInCat} {isAr ? 'محدد' : 'selected'}
+                            </span>
+                          )}
+                        </div>
+                        <ChevronDown
+                          className={`w-5 h-5 text-[#D9A12E] transition-transform duration-200 ${
+                            isOpen ? 'rotate-180' : ''
+                          }`}
+                        />
+                      </button>
+
+                      {isOpen && (
+                        <div className="px-5 pb-5 pt-3 border-t border-[#E9E1D4]/70 bg-white grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                          {cat.products.map((prod) => {
+                            const checked = selectedProducts.includes(prod.en);
+                            return (
+                              <button
+                                key={prod.en}
+                                type="button"
+                                onClick={() => toggleProduct(prod.en)}
+                                aria-pressed={checked}
+                                className={`flex items-center justify-between gap-3 px-4 py-3 rounded-xl border text-start transition-all cursor-pointer ${
+                                  checked
+                                    ? 'bg-[#101D46] text-white border-[#101D46]'
+                                    : 'bg-[#F8F6F1]/60 text-[#292929] border-[#E9E1D4] hover:border-[#D9A12E]'
+                                }`}
+                              >
+                                <span className="text-sm font-medium">
+                                  {isAr ? prod.ar : prod.en}
+                                </span>
+                                <span
+                                  className={`w-5 h-5 rounded-md flex items-center justify-center border shrink-0 ${
+                                    checked
+                                      ? 'bg-[#D9A12E] border-[#D9A12E] text-[#101D46]'
+                                      : 'bg-white border-[#C8B79E]'
+                                  }`}
+                                >
+                                  {checked && <Check className="w-3.5 h-3.5 stroke-[2.5]" />}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
               {/* Hotel Information */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
                   <div>
