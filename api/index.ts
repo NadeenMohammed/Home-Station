@@ -23,6 +23,12 @@ import dashboardSales from '../server/api/dashboard/sales.js';
 import dashboardStats from '../server/api/dashboard/stats.js';
 import hotelPartnersIndex from '../server/api/hotel-partners/index.js';
 import hotelPartnerById from '../server/api/hotel-partners/[id].js';
+import hotelQuotationsIndex from '../server/api/hotel-quotations/index.js';
+import hotelQuotationById from '../server/api/hotel-quotations/[id].js';
+import hotelQuotationPdf from '../server/api/hotel-quotations/[id]/pdf.js';
+import hotelQuotationRevise from '../server/api/hotel-quotations/[id]/revise.js';
+import hotelQuotationSendEmail from '../server/api/hotel-quotations/[id]/send-email.js';
+import hotelQuotationWhatsappLog from '../server/api/hotel-quotations/[id]/whatsapp-log.js';
 import hotelRequestsIndex from '../server/api/hotel-requests/index.js';
 import hotelRequestById from '../server/api/hotel-requests/[id].js';
 import hotelRequestsUpload from '../server/api/hotel-requests/upload.js';
@@ -60,6 +66,7 @@ const EXACT_ROUTES: Record<string, Handler> = {
   '/api/dashboard/sales': dashboardSales,
   '/api/dashboard/stats': dashboardStats,
   '/api/hotel-partners': hotelPartnersIndex,
+  '/api/hotel-quotations': hotelQuotationsIndex,
   '/api/hotel-requests': hotelRequestsIndex,
   '/api/hotel-requests/upload': hotelRequestsUpload,
   '/api/inventory': inventoryIndex,
@@ -82,6 +89,11 @@ const PARAM_ROUTES: Array<{ pattern: RegExp; paramName: string; handler: Handler
   { pattern: /^\/api\/coupons\/([^/]+)$/, paramName: 'id', handler: couponById },
   { pattern: /^\/api\/customers\/([^/]+)$/, paramName: 'id', handler: customerById },
   { pattern: /^\/api\/hotel-partners\/([^/]+)$/, paramName: 'id', handler: hotelPartnerById },
+  { pattern: /^\/api\/hotel-quotations\/([^/]+)\/pdf$/, paramName: 'id', handler: hotelQuotationPdf },
+  { pattern: /^\/api\/hotel-quotations\/([^/]+)\/revise$/, paramName: 'id', handler: hotelQuotationRevise },
+  { pattern: /^\/api\/hotel-quotations\/([^/]+)\/send-email$/, paramName: 'id', handler: hotelQuotationSendEmail },
+  { pattern: /^\/api\/hotel-quotations\/([^/]+)\/whatsapp-log$/, paramName: 'id', handler: hotelQuotationWhatsappLog },
+  { pattern: /^\/api\/hotel-quotations\/([^/]+)$/, paramName: 'id', handler: hotelQuotationById },
   { pattern: /^\/api\/hotel-requests\/([^/]+)$/, paramName: 'id', handler: hotelRequestById },
 ];
 

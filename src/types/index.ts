@@ -105,6 +105,67 @@ export interface HotelManufacturingRequest {
   attachments: HotelManufacturingAttachment[];
 }
 
+export interface HotelQuotationItem {
+  id?: number;
+  sortOrder?: number;
+  name: string;
+  description: string | null;
+  quantity: number;
+  unitPrice: number | string;
+  discount: number | string;
+  lineTotal: number | string;
+  notes: string | null;
+}
+
+export interface HotelQuotationDeliveryLog {
+  id: number;
+  quotationId: number;
+  channel: 'EMAIL' | 'WHATSAPP';
+  recipient: string;
+  subject: string | null;
+  message: string | null;
+  status: 'SENT' | 'FAILED' | 'OPENED_CHAT';
+  errorMessage: string | null;
+  createdAt: string;
+}
+
+export interface HotelQuotation {
+  id: number;
+  requestId: number;
+  quotationNumber: string;
+  revisionNumber: number;
+  parentQuotationId: number | null;
+  status: 'DRAFT' | 'READY_TO_SEND' | 'SENT' | 'VIEWED' | 'ACCEPTED' | 'REJECTED' | 'EXPIRED';
+  quotationDate: string;
+  validUntil: string | null;
+  currency: string;
+  hotelName: string;
+  contactPerson: string;
+  email: string;
+  phone: string;
+  country: string;
+  website: string | null;
+  subtotal: number | string;
+  discountTotal: number | string;
+  additionalCharges: number | string;
+  taxRate: number | string;
+  taxAmount: number | string;
+  grandTotal: number | string;
+  paymentTerms: string | null;
+  deliveryTerms: string | null;
+  estimatedProductionTime: string | null;
+  quotationValidity: string | null;
+  specialConditions: string | null;
+  additionalNotes: string | null;
+  accessToken: string;
+  sentAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  items: HotelQuotationItem[];
+  deliveryLogs: HotelQuotationDeliveryLog[];
+  request?: { requestNumber: string };
+}
+
 export interface Product {
   id: number;
   slug: string;

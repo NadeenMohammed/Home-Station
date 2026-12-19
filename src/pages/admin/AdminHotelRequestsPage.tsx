@@ -16,6 +16,7 @@ import { apiFetch } from '../../services/api';
 import type { HotelManufacturingRequest } from '../../types';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useToast } from '../../contexts/ToastContext';
+import { HotelQuotationManager } from '../../components/admin/HotelQuotationManager';
 
 const REQUEST_STATUSES: Array<{
   value: HotelManufacturingRequest['status'];
@@ -395,6 +396,8 @@ export function AdminHotelRequestsPage() {
                   </button>
                 </div>
               </div>
+
+              <HotelQuotationManager inquiry={activeRequest} />
             </div>
           )}
         </div>

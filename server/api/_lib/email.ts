@@ -73,6 +73,7 @@ async function sendMailSafe(opts: {
   subject: string;
   html: string;
   replyTo?: string;
+  attachments?: Array<{ filename: string; content: Buffer; contentType?: string }>;
 }): Promise<EmailSendResult> {
   const transporter = getTransporter();
   if (!transporter) {
@@ -88,6 +89,7 @@ async function sendMailSafe(opts: {
       replyTo: opts.replyTo,
       subject: opts.subject,
       html: opts.html,
+      attachments: opts.attachments,
     });
     console.log(`[Email] Sent "${opts.subject}" to ${opts.to} (${info.messageId})`);
     return { sent: true, messageId: info.messageId };
@@ -321,4 +323,27 @@ export async function sendHotelRequestEmails(reqData: {
   });
 
   return { adminResult, customerResult };
+}
+
+export async function sendHotelQuotationEmail(opts: {
+  to: string;
+  subject: string;
+  message: string;
+  quotationNumber: string;
+  pdfBuffer: Buffer;
+}): Promise<EmailSendResult> {
+  const bodyHtml = `<div style="font-size:14px;line-height:1.7;white-space:pre-wrap;">${escapeHtml(opts.message)}</div>`;
+  const html = wrapBrandedLayout(`Price Quotation ${opts.quotationNumber}`, bodyHtml);
+  return sendMailSafe({
+    to: opts.to,
+    subject: opts.subject,
+    html,
+    attachments: [
+      {
+        filename: `${opts.quotationNumber}.pdf`,
+        content: opts.pdfBuffer,
+        contentType: 'application/pdf',
+      },
+    ],
+  });
 }
