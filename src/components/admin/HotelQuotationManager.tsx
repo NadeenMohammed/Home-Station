@@ -381,6 +381,394 @@ export function HotelQuotationManager({ inquiry }: { inquiry: HotelManufacturing
         </button>
       </div>
 
+      {/* Quotation Editor Form (Opens directly below header) */}
+      {editorOpen && (
+        <form
+          onSubmit={handleSaveQuotation}
+          className="p-5 sm:p-6 rounded-3xl bg-[#F8F5EF] border-2 border-[#0D1B4C]/25 space-y-6"
+        >
+          <div className="flex items-center justify-between gap-3 border-b border-[#C8B79E]/50 pb-3">
+            <div className="flex items-center gap-2">
+              <FileCheck2 className="w-5 h-5 text-[#D99B26]" />
+              <h4 className="text-base font-extrabold text-[#0D1B4C]">
+                {editingQuotation
+                  ? `Edit Quotation ${editingQuotation.quotationNumber} (Rev. ${editingQuotation.revisionNumber})`
+                  : `New Price Quotation — ${inquiry.requestNumber}`}
+              </h4>
+            </div>
+            <button
+              type="button"
+              onClick={() => setEditorOpen(false)}
+              className="p-1.5 rounded-lg hover:bg-white text-neutral-500 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Document Metadata */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div>
+              <label className="block font-bold text-neutral-500 mb-1">Quotation Date</label>
+              <input
+                type="date"
+                value={quotationDate}
+                onChange={(e) => setQuotationDate(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-neutral-500 mb-1">Valid Until</label>
+              <input
+                type="date"
+                value={validUntil}
+                onChange={(e) => setValidUntil(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-neutral-500 mb-1">Currency</label>
+              <select
+                value={currency}
+                onChange={(e) => setCurrency(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E] font-bold"
+              >
+                <option value="EGP">EGP</option>
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+                <option value="SAR">SAR</option>
+                <option value="AED">AED</option>
+              </select>
+            </div>
+            <div>
+              <label className="block font-bold text-neutral-500 mb-1">Status</label>
+              <select
+                value={docStatus}
+                onChange={(e) => setDocStatus(e.target.value as 'DRAFT' | 'READY_TO_SEND')}
+                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E] font-bold"
+              >
+                <option value="DRAFT">Draft</option>
+                <option value="READY_TO_SEND">Ready to Send</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Customer / Hotel Snapshot */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label className="block font-bold text-neutral-500 mb-1">Hotel Name *</label>
+              <input
+                required
+                value={hotelName}
+                onChange={(e) => setHotelName(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-neutral-500 mb-1">Contact Person *</label>
+              <input
+                required
+                value={contactPerson}
+                onChange={(e) => setContactPerson(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-neutral-500 mb-1">Email Address *</label>
+              <input
+                required
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-neutral-500 mb-1">Phone / WhatsApp *</label>
+              <input
+                required
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-neutral-500 mb-1">Country *</label>
+              <input
+                required
+                value={country}
+                onChange={(e) => setCountry(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-neutral-500 mb-1">Website</label>
+              <input
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
+              />
+            </div>
+          </div>
+
+          {/* Line Items */}
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h5 className="text-xs font-extrabold uppercase tracking-wider text-[#0D1B4C]">
+                Quotation Items (Manual Pricing)
+              </h5>
+              <button
+                type="button"
+                onClick={() =>
+                  setItems((prev) => [
+                    { name: '', description: '', quantity: '1', unitPrice: '0', discount: '0', notes: '' },
+                    ...prev,
+                  ])
+                }
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0D1B4C] text-white text-xs font-bold cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5 text-[#D99B26]" />
+                <span>Add Item / Service</span>
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              {items.map((it, idx) => {
+                const lineGross = Math.max(0, Number(it.quantity || 0)) * Math.max(0, Number(it.unitPrice || 0));
+                const lineNet = Math.max(0, lineGross - Math.max(0, Number(it.discount || 0)));
+                return (
+                  <div
+                    key={idx}
+                    className="p-4 rounded-2xl bg-white border border-[#C8B79E]/60 space-y-3 text-xs"
+                  >
+                    {/* Row 1: Product Name + Line Total + Delete */}
+                    <div className="flex flex-wrap items-end gap-3">
+                      <div className="flex-1 min-w-[200px]">
+                        <label className="block font-bold text-neutral-500 mb-1">Product / Service *</label>
+                        <input
+                          required
+                          value={it.name}
+                          onChange={(e) =>
+                            setItems((p) => p.map((r, i) => (i === idx ? { ...r, name: e.target.value } : r)))
+                          }
+                          placeholder="Product or manufacturing service"
+                          className="w-full px-3 py-2 rounded-lg bg-[#F8F5EF] border border-[#C8B79E]"
+                        />
+                      </div>
+                      <div className="flex items-center gap-2 pb-1">
+                        <span className="px-3 py-1.5 rounded-lg bg-[#F8F5EF] border border-[#E9E1D4] font-extrabold text-[#0D1B4C] whitespace-nowrap">
+                          {lineNet.toLocaleString(undefined, { minimumFractionDigits: 2 })} {currency}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setItems((p) => p.filter((_, i) => i !== idx))}
+                          disabled={items.length <= 1}
+                          className="p-2 rounded-lg text-rose-600 hover:bg-rose-50 disabled:opacity-30 cursor-pointer"
+                          title="Remove item"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Row 2: Qty, Unit Price, Discount */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className="block font-bold text-neutral-500 mb-1">Qty *</label>
+                        <input
+                          required
+                          type="number"
+                          min="1"
+                          value={it.quantity}
+                          onChange={(e) =>
+                            setItems((p) => p.map((r, i) => (i === idx ? { ...r, quantity: e.target.value } : r)))
+                          }
+                          className="w-full px-3 py-2 rounded-lg bg-[#F8F5EF] border border-[#C8B79E]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-bold text-neutral-500 mb-1 whitespace-nowrap">Unit Price ({currency}) *</label>
+                        <input
+                          required
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={it.unitPrice}
+                          onChange={(e) =>
+                            setItems((p) => p.map((r, i) => (i === idx ? { ...r, unitPrice: e.target.value } : r)))
+                          }
+                          className="w-full px-3 py-2 rounded-lg bg-[#F8F5EF] border border-[#C8B79E]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-bold text-neutral-500 mb-1">Discount ({currency})</label>
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={it.discount}
+                          onChange={(e) =>
+                            setItems((p) => p.map((r, i) => (i === idx ? { ...r, discount: e.target.value } : r)))
+                          }
+                          className="w-full px-3 py-2 rounded-lg bg-[#F8F5EF] border border-[#C8B79E]"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Row 3: Description & Notes */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <input
+                        value={it.description}
+                        onChange={(e) =>
+                          setItems((p) => p.map((r, i) => (i === idx ? { ...r, description: e.target.value } : r)))
+                        }
+                        placeholder="Description / specifications (optional)"
+                        className="w-full px-3 py-2 rounded-lg bg-[#F8F5EF] border border-[#C8B79E]"
+                      />
+                      <input
+                        value={it.notes}
+                        onChange={(e) =>
+                          setItems((p) => p.map((r, i) => (i === idx ? { ...r, notes: e.target.value } : r)))
+                        }
+                        placeholder="Item notes (optional)"
+                        className="w-full px-3 py-2 rounded-lg bg-[#F8F5EF] border border-[#C8B79E]"
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Pricing Adjustments & Summary */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start text-xs">
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block font-bold text-neutral-500 mb-1">Additional Charges ({currency})</label>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={additionalCharges}
+                  onChange={(e) => setAdditionalCharges(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-neutral-500 mb-1">Tax Rate (%)</label>
+                <input
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.01"
+                  value={taxRate}
+                  onChange={(e) => setTaxRate(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
+                />
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl p-4 border border-[#C8B79E]/60 space-y-1.5">
+              <div className="flex justify-between">
+                <span className="text-neutral-500">Subtotal</span>
+                <span className="font-bold">{liveTotals.subtotal.toLocaleString()} {currency}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-neutral-500">Item Discounts</span>
+                <span className="font-bold">- {liveTotals.discountTotal.toLocaleString()} {currency}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-neutral-500">Additional Charges</span>
+                <span className="font-bold">{liveTotals.extra.toLocaleString()} {currency}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-neutral-500">Tax ({liveTotals.rate}%)</span>
+                <span className="font-bold">{liveTotals.taxAmount.toLocaleString()} {currency}</span>
+              </div>
+              <div className="flex justify-between text-sm font-extrabold text-[#0D1B4C] border-t border-[#EEE6D9] pt-2">
+                <span>Grand Total</span>
+                <span>{liveTotals.grandTotal.toLocaleString()} {currency}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Terms & Conditions */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label className="block font-bold text-neutral-500 mb-1">Payment Terms</label>
+              <textarea
+                rows={2}
+                value={paymentTerms}
+                onChange={(e) => setPaymentTerms(e.target.value)}
+                placeholder="e.g. 50% advance deposit, 50% upon delivery"
+                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-neutral-500 mb-1">Delivery Terms</label>
+              <textarea
+                rows={2}
+                value={deliveryTerms}
+                onChange={(e) => setDeliveryTerms(e.target.value)}
+                placeholder="e.g. Delivery to hotel warehouse"
+                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-neutral-500 mb-1">Estimated Production Time</label>
+              <input
+                value={estimatedProductionTime}
+                onChange={(e) => setEstimatedProductionTime(e.target.value)}
+                placeholder="e.g. 15–21 business days"
+                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-neutral-500 mb-1">Quotation Validity</label>
+              <input
+                value={quotationValidity}
+                onChange={(e) => setQuotationValidity(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-neutral-500 mb-1">Special Conditions</label>
+              <textarea
+                rows={2}
+                value={specialConditions}
+                onChange={(e) => setSpecialConditions(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-neutral-500 mb-1">Additional Notes</label>
+              <textarea
+                rows={2}
+                value={additionalNotes}
+                onChange={(e) => setAdditionalNotes(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2.5 pt-2">
+            <button
+              type="button"
+              onClick={() => setEditorOpen(false)}
+              className="px-5 py-2.5 rounded-xl bg-white border border-[#C8B79E] text-xs font-bold text-[#0D1B4C] cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="px-6 py-2.5 rounded-xl bg-[#0D1B4C] text-white text-xs font-bold hover:bg-[#091338] disabled:opacity-60 cursor-pointer"
+            >
+              {saving ? 'Saving...' : editingQuotation ? 'Save Changes' : 'Save Quotation'}
+            </button>
+          </div>
+        </form>
+      )}
+
       {/* Quotation History List */}
       {isLoading ? (
         <p className="text-xs text-neutral-500">Loading quotations...</p>
@@ -528,389 +916,6 @@ export function HotelQuotationManager({ inquiry }: { inquiry: HotelManufacturing
             );
           })}
         </div>
-      )}
-
-      {/* Quotation Editor Form */}
-      {editorOpen && (
-        <form
-          onSubmit={handleSaveQuotation}
-          className="p-6 rounded-3xl bg-[#F8F5EF] border-2 border-[#0D1B4C]/25 space-y-6"
-        >
-          <div className="flex items-center justify-between gap-3 border-b border-[#C8B79E]/50 pb-3">
-            <div className="flex items-center gap-2">
-              <FileCheck2 className="w-5 h-5 text-[#D99B26]" />
-              <h4 className="text-base font-extrabold text-[#0D1B4C]">
-                {editingQuotation
-                  ? `Edit Quotation ${editingQuotation.quotationNumber} (Rev. ${editingQuotation.revisionNumber})`
-                  : `New Price Quotation — ${inquiry.requestNumber}`}
-              </h4>
-            </div>
-            <button
-              type="button"
-              onClick={() => setEditorOpen(false)}
-              className="p-1.5 rounded-lg hover:bg-white text-neutral-500 cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-
-          {/* Document Metadata & Customer Snapshot */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-            <div>
-              <label className="block font-bold text-neutral-500 mb-1">Quotation Date</label>
-              <input
-                type="date"
-                value={quotationDate}
-                onChange={(e) => setQuotationDate(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
-              />
-            </div>
-            <div>
-              <label className="block font-bold text-neutral-500 mb-1">Valid Until</label>
-              <input
-                type="date"
-                value={validUntil}
-                onChange={(e) => setValidUntil(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
-              />
-            </div>
-            <div>
-              <label className="block font-bold text-neutral-500 mb-1">Currency</label>
-              <select
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E] font-bold"
-              >
-                <option value="EGP">EGP</option>
-                <option value="USD">USD</option>
-                <option value="EUR">EUR</option>
-                <option value="SAR">SAR</option>
-                <option value="AED">AED</option>
-              </select>
-            </div>
-            <div>
-              <label className="block font-bold text-neutral-500 mb-1">Status</label>
-              <select
-                value={docStatus}
-                onChange={(e) => setDocStatus(e.target.value as 'DRAFT' | 'READY_TO_SEND')}
-                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E] font-bold"
-              >
-                <option value="DRAFT">Draft</option>
-                <option value="READY_TO_SEND">Ready to Send</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
-            <div>
-              <label className="block font-bold text-neutral-500 mb-1">Hotel Name *</label>
-              <input
-                required
-                value={hotelName}
-                onChange={(e) => setHotelName(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
-              />
-            </div>
-            <div>
-              <label className="block font-bold text-neutral-500 mb-1">Contact Person *</label>
-              <input
-                required
-                value={contactPerson}
-                onChange={(e) => setContactPerson(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
-              />
-            </div>
-            <div>
-              <label className="block font-bold text-neutral-500 mb-1">Email Address *</label>
-              <input
-                required
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
-              />
-            </div>
-            <div>
-              <label className="block font-bold text-neutral-500 mb-1">Phone / WhatsApp *</label>
-              <input
-                required
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
-              />
-            </div>
-            <div>
-              <label className="block font-bold text-neutral-500 mb-1">Country *</label>
-              <input
-                required
-                value={country}
-                onChange={(e) => setCountry(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
-              />
-            </div>
-            <div>
-              <label className="block font-bold text-neutral-500 mb-1">Website</label>
-              <input
-                value={website}
-                onChange={(e) => setWebsite(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
-              />
-            </div>
-          </div>
-
-          {/* Line Items */}
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h5 className="text-xs font-extrabold uppercase tracking-wider text-[#0D1B4C]">
-                Quotation Items (Manual Pricing)
-              </h5>
-              <button
-                type="button"
-                onClick={() =>
-                  setItems((prev) => [
-                    ...prev,
-                    { name: '', description: '', quantity: '1', unitPrice: '0', discount: '0', notes: '' },
-                  ])
-                }
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0D1B4C] text-white text-xs font-bold cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5 text-[#D99B26]" />
-                <span>Add Item / Service</span>
-              </button>
-            </div>
-
-            <div className="space-y-3">
-              {items.map((it, idx) => {
-                const lineGross = Math.max(0, Number(it.quantity || 0)) * Math.max(0, Number(it.unitPrice || 0));
-                const lineNet = Math.max(0, lineGross - Math.max(0, Number(it.discount || 0)));
-                return (
-                  <div
-                    key={idx}
-                    className="p-4 rounded-2xl bg-white border border-[#C8B79E]/60 space-y-3 text-xs"
-                  >
-                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
-                      <div className="sm:col-span-5">
-                        <label className="block font-bold text-neutral-500 mb-1">Product / Service *</label>
-                        <input
-                          required
-                          value={it.name}
-                          onChange={(e) =>
-                            setItems((p) => p.map((r, i) => (i === idx ? { ...r, name: e.target.value } : r)))
-                          }
-                          placeholder="Product or manufacturing service"
-                          className="w-full px-3 py-2 rounded-lg bg-[#F8F5EF] border border-[#C8B79E]"
-                        />
-                      </div>
-                      <div className="sm:col-span-2">
-                        <label className="block font-bold text-neutral-500 mb-1">Qty *</label>
-                        <input
-                          required
-                          type="number"
-                          min="1"
-                          value={it.quantity}
-                          onChange={(e) =>
-                            setItems((p) => p.map((r, i) => (i === idx ? { ...r, quantity: e.target.value } : r)))
-                          }
-                          className="w-full px-3 py-2 rounded-lg bg-[#F8F5EF] border border-[#C8B79E]"
-                        />
-                      </div>
-                      <div className="sm:col-span-2">
-                        <label className="block font-bold text-neutral-500 mb-1">Unit Price *</label>
-                        <input
-                          required
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          value={it.unitPrice}
-                          onChange={(e) =>
-                            setItems((p) => p.map((r, i) => (i === idx ? { ...r, unitPrice: e.target.value } : r)))
-                          }
-                          className="w-full px-3 py-2 rounded-lg bg-[#F8F5EF] border border-[#C8B79E]"
-                        />
-                      </div>
-                      <div className="sm:col-span-2">
-                        <label className="block font-bold text-neutral-500 mb-1">Discount</label>
-                        <input
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          value={it.discount}
-                          onChange={(e) =>
-                            setItems((p) => p.map((r, i) => (i === idx ? { ...r, discount: e.target.value } : r)))
-                          }
-                          className="w-full px-3 py-2 rounded-lg bg-[#F8F5EF] border border-[#C8B79E]"
-                        />
-                      </div>
-                      <div className="sm:col-span-1 flex items-center justify-end">
-                        <button
-                          type="button"
-                          onClick={() => setItems((p) => p.filter((_, i) => i !== idx))}
-                          disabled={items.length <= 1}
-                          className="p-2 rounded-lg text-rose-600 hover:bg-rose-50 disabled:opacity-30 cursor-pointer"
-                          title="Remove item"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      <input
-                        value={it.description}
-                        onChange={(e) =>
-                          setItems((p) => p.map((r, i) => (i === idx ? { ...r, description: e.target.value } : r)))
-                        }
-                        placeholder="Description / specifications (optional)"
-                        className="w-full px-3 py-2 rounded-lg bg-[#F8F5EF] border border-[#C8B79E]"
-                      />
-                      <div className="flex items-center justify-between gap-2">
-                        <input
-                          value={it.notes}
-                          onChange={(e) =>
-                            setItems((p) => p.map((r, i) => (i === idx ? { ...r, notes: e.target.value } : r)))
-                          }
-                          placeholder="Item notes (optional)"
-                          className="flex-1 px-3 py-2 rounded-lg bg-[#F8F5EF] border border-[#C8B79E]"
-                        />
-                        <span className="font-extrabold text-[#0D1B4C] shrink-0">
-                          {lineNet.toLocaleString(undefined, { minimumFractionDigits: 2 })} {currency}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Pricing Adjustments & Summary */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start text-xs">
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block font-bold text-neutral-500 mb-1">Additional Charges ({currency})</label>
-                <input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={additionalCharges}
-                  onChange={(e) => setAdditionalCharges(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
-                />
-              </div>
-              <div>
-                <label className="block font-bold text-neutral-500 mb-1">Tax Rate (%)</label>
-                <input
-                  type="number"
-                  min="0"
-                  max="100"
-                  step="0.01"
-                  value={taxRate}
-                  onChange={(e) => setTaxRate(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
-                />
-              </div>
-            </div>
-
-            <div className="bg-white rounded-2xl p-4 border border-[#C8B79E]/60 space-y-1.5">
-              <div className="flex justify-between">
-                <span className="text-neutral-500">Subtotal</span>
-                <span className="font-bold">{liveTotals.subtotal.toLocaleString()} {currency}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-neutral-500">Item Discounts</span>
-                <span className="font-bold">- {liveTotals.discountTotal.toLocaleString()} {currency}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-neutral-500">Additional Charges</span>
-                <span className="font-bold">{liveTotals.extra.toLocaleString()} {currency}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-neutral-500">Tax ({liveTotals.rate}%)</span>
-                <span className="font-bold">{liveTotals.taxAmount.toLocaleString()} {currency}</span>
-              </div>
-              <div className="flex justify-between text-sm font-extrabold text-[#0D1B4C] border-t border-[#EEE6D9] pt-2">
-                <span>Grand Total</span>
-                <span>{liveTotals.grandTotal.toLocaleString()} {currency}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Terms & Conditions */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div>
-              <label className="block font-bold text-neutral-500 mb-1">Payment Terms</label>
-              <textarea
-                rows={2}
-                value={paymentTerms}
-                onChange={(e) => setPaymentTerms(e.target.value)}
-                placeholder="e.g. 50% advance deposit, 50% upon delivery"
-                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
-              />
-            </div>
-            <div>
-              <label className="block font-bold text-neutral-500 mb-1">Delivery Terms</label>
-              <textarea
-                rows={2}
-                value={deliveryTerms}
-                onChange={(e) => setDeliveryTerms(e.target.value)}
-                placeholder="e.g. Delivery to hotel warehouse"
-                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
-              />
-            </div>
-            <div>
-              <label className="block font-bold text-neutral-500 mb-1">Estimated Production Time</label>
-              <input
-                value={estimatedProductionTime}
-                onChange={(e) => setEstimatedProductionTime(e.target.value)}
-                placeholder="e.g. 15–21 business days"
-                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
-              />
-            </div>
-            <div>
-              <label className="block font-bold text-neutral-500 mb-1">Quotation Validity</label>
-              <input
-                value={quotationValidity}
-                onChange={(e) => setQuotationValidity(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
-              />
-            </div>
-            <div>
-              <label className="block font-bold text-neutral-500 mb-1">Special Conditions</label>
-              <textarea
-                rows={2}
-                value={specialConditions}
-                onChange={(e) => setSpecialConditions(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
-              />
-            </div>
-            <div>
-              <label className="block font-bold text-neutral-500 mb-1">Additional Notes</label>
-              <textarea
-                rows={2}
-                value={additionalNotes}
-                onChange={(e) => setAdditionalNotes(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-white border border-[#C8B79E]"
-              />
-            </div>
-          </div>
-
-          <div className="flex justify-end gap-2.5 pt-2">
-            <button
-              type="button"
-              onClick={() => setEditorOpen(false)}
-              className="px-5 py-2.5 rounded-xl bg-white border border-[#C8B79E] text-xs font-bold text-[#0D1B4C] cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="px-6 py-2.5 rounded-xl bg-[#0D1B4C] text-white text-xs font-bold hover:bg-[#091338] disabled:opacity-60 cursor-pointer"
-            >
-              {saving ? 'Saving...' : editingQuotation ? 'Save Changes' : 'Save Quotation'}
-            </button>
-          </div>
-        </form>
       )}
 
       {/* Send by Email Modal */}
