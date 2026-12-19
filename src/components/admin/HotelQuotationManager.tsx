@@ -125,14 +125,17 @@ export function HotelQuotationManager({ inquiry }: { inquiry: HotelManufacturing
     setWebsite(inquiry.website || '');
     setItems(
       requestedProducts.length > 0
-        ? requestedProducts.map((p) => ({
-            name: p,
-            description: '',
-            quantity: '1',
-            unitPrice: '0',
-            discount: '0',
-            notes: '',
-          }))
+        ? requestedProducts.map((p) => {
+            const [itemName, dims] = p.split(' — Dimensions: ');
+            return {
+              name: itemName,
+              description: dims ? `Dimensions: ${dims}` : '',
+              quantity: '1',
+              unitPrice: '0',
+              discount: '0',
+              notes: '',
+            };
+          })
         : [{ name: '', description: '', quantity: '1', unitPrice: '0', discount: '0', notes: '' }]
     );
     setAdditionalCharges('0');

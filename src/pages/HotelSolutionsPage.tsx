@@ -119,6 +119,7 @@ export function HotelSolutionsPage() {
     B2B_CATEGORIES.map((c) => c.id)
   );
   const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
+  const [productDimensions, setProductDimensions] = useState<Record<string, string>>({});
 
   const [hotelName, setHotelName] = useState('');
   const [contactPerson, setContactPerson] = useState('');
@@ -232,6 +233,11 @@ export function HotelSolutionsPage() {
 
     setSubmitting(true);
     try {
+      const formattedProducts = selectedProducts.map((prod) => {
+        const dims = productDimensions[prod]?.trim();
+        return dims ? `${prod} — Dimensions: ${dims}` : prod;
+      });
+
       const res = await apiFetch<{ request: { requestNumber: string } }>('/api/hotel-requests', {
         method: 'POST',
         body: JSON.stringify({
@@ -242,7 +248,7 @@ export function HotelSolutionsPage() {
           country: country.trim(),
           website: website.trim() || null,
           selectedCategories,
-          selectedProducts,
+          selectedProducts: formattedProducts,
           specifications: specifications.trim() || null,
           attachments,
         }),
@@ -256,6 +262,7 @@ export function HotelSolutionsPage() {
       setWebsite('');
       setSpecifications('');
       setSelectedProducts([]);
+      setProductDimensions({});
       setAttachments([]);
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Failed to submit request', 'error');
@@ -263,37 +270,6 @@ export function HotelSolutionsPage() {
       setSubmitting(false);
     }
   };
-
-  const processSteps = [
-    {
-      num: '01',
-      title: isAr ? 'استكشف المنتجات' : 'Explore Products',
-      desc: isAr
-        ? 'تصفح مجموعات البياضات والمناشف ومستلزمات الغرف المصممة للفنادق.'
-        : 'Browse our curated hospitality textile categories tailored for hotels and resorts.',
-    },
-    {
-      num: '02',
-      title: isAr ? 'حدد المتطلبات' : 'Select Requirements',
-      desc: isAr
-        ? 'اختر المنتجات المطلوبة عبر الأقسام المختلفة وأضف مواصفاتك الخاصة.'
-        : 'Select multiple products across categories and specify your fabric or finish needs.',
-    },
-    {
-      num: '03',
-      title: isAr ? 'ارفع المواصفات' : 'Upload Specifications',
-      desc: isAr
-        ? 'أرفق ملفات المواصفات الفنية أو كراسات الشروط بصيغ PDF أو Word أو Excel.'
-        : 'Attach technical sheets, brand standards, or tender documents securely.',
-    },
-    {
-      num: '04',
-      title: isAr ? 'استلم عرض السعر' : 'Receive a Quotation',
-      desc: isAr
-        ? 'يقوم فريقنا بمراجعة طلبك وإعداد عرض سعر مخصص لمتطلبات فندقك.'
-        : 'Our hospitality manufacturing team reviews your brief and sends a tailored quote.',
-    },
-  ];
 
   return (
     <div className="bg-[#F8F6F1] text-[#292929]">
@@ -343,36 +319,7 @@ export function HotelSolutionsPage() {
         </div>
       </section>
 
-      {/* B. Custom Manufacturing Process (How It Works) */}
-      <section className="bg-[#F8F6F1] border-b border-[#E9E1D4] py-10 sm:py-12">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-          <div className="text-center space-y-2">
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#D9A12E]">
-              {isAr ? 'آلية العمل' : 'How It Works'}
-            </p>
-            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#101D46]">
-              {isAr ? 'مراحل التصنيع المخصص' : 'Custom Manufacturing Process'}
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {processSteps.map((step) => (
-              <div
-                key={step.num}
-                className="p-6 rounded-2xl bg-white border border-[#E9E1D4] space-y-3"
-              >
-                <span className="inline-block font-serif text-2xl font-bold text-[#D9A12E]">
-                  {step.num}
-                </span>
-                <h3 className="font-serif text-lg font-bold text-[#101D46]">{step.title}</h3>
-                <p className="text-xs sm:text-sm text-[#292929]/75 leading-relaxed">{step.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* C. Unified Product Selection & Request a Quote Form */}
+      {/* B. Unified Product Selection & Request a Quote Form */}
       <section id="quote-form" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         <div className="bg-white rounded-3xl border border-[#E9E1D4] p-7 sm:p-10 shadow-[0_10px_40px_rgba(16,29,70,0.05)] space-y-8">
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E9E1D4] pb-5">
@@ -449,30 +396,54 @@ export function HotelSolutionsPage() {
                           {cat.products.map((prod) => {
                             const checked = selectedProducts.includes(prod.en);
                             return (
-                              <button
+                              <div
                                 key={prod.en}
-                                type="button"
-                                onClick={() => toggleProduct(prod.en)}
-                                aria-pressed={checked}
-                                className={`flex items-center justify-between gap-3 px-4 py-3 rounded-xl border text-start transition-all cursor-pointer ${
+                                className={`rounded-xl border transition-all overflow-hidden ${
                                   checked
                                     ? 'bg-[#101D46] text-white border-[#101D46]'
                                     : 'bg-[#F8F6F1]/60 text-[#292929] border-[#E9E1D4] hover:border-[#D9A12E]'
                                 }`}
                               >
-                                <span className="text-sm font-medium">
-                                  {isAr ? prod.ar : prod.en}
-                                </span>
-                                <span
-                                  className={`w-5 h-5 rounded-md flex items-center justify-center border shrink-0 ${
-                                    checked
-                                      ? 'bg-[#D9A12E] border-[#D9A12E] text-[#101D46]'
-                                      : 'bg-white border-[#C8B79E]'
-                                  }`}
+                                <button
+                                  type="button"
+                                  onClick={() => toggleProduct(prod.en)}
+                                  aria-pressed={checked}
+                                  className="w-full flex items-center justify-between gap-3 px-4 py-3 text-start cursor-pointer"
                                 >
-                                  {checked && <Check className="w-3.5 h-3.5 stroke-[2.5]" />}
-                                </span>
-                              </button>
+                                  <span className="text-sm font-medium">
+                                    {isAr ? prod.ar : prod.en}
+                                  </span>
+                                  <span
+                                    className={`w-5 h-5 rounded-md flex items-center justify-center border shrink-0 ${
+                                      checked
+                                        ? 'bg-[#D9A12E] border-[#D9A12E] text-[#101D46]'
+                                        : 'bg-white border-[#C8B79E]'
+                                    }`}
+                                  >
+                                    {checked && <Check className="w-3.5 h-3.5 stroke-[2.5]" />}
+                                  </span>
+                                </button>
+                                {checked && (
+                                  <div className="px-3 pb-3 pt-1">
+                                    <input
+                                      type="text"
+                                      value={productDimensions[prod.en] || ''}
+                                      onChange={(e) =>
+                                        setProductDimensions((prev) => ({
+                                          ...prev,
+                                          [prod.en]: e.target.value,
+                                        }))
+                                      }
+                                      placeholder={
+                                        isAr
+                                          ? 'اكتب المقاسات المطلوبة (اختياري)...'
+                                          : 'Enter dimensions / sizes (optional)...'
+                                      }
+                                      className="w-full px-3 py-1.5 rounded-lg bg-white text-[#101D46] placeholder:text-neutral-400 text-xs focus:outline-none"
+                                    />
+                                  </div>
+                                )}
+                              </div>
                             );
                           })}
                         </div>
