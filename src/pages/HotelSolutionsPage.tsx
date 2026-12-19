@@ -344,7 +344,7 @@ export function HotelSolutionsPage() {
       </section>
 
       {/* B. Custom Manufacturing Process (How It Works) */}
-      <section className="bg-[#F8F6F1] border-b border-[#E9E1D4] py-14 sm:py-16">
+      <section className="bg-[#F8F6F1] border-b border-[#E9E1D4] py-10 sm:py-12">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="text-center space-y-2">
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#D9A12E]">
@@ -373,7 +373,7 @@ export function HotelSolutionsPage() {
       </section>
 
       {/* C. Product Categories (Typographic Multi-Select Portal, Zero Photos) */}
-      <section id="product-categories" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 space-y-10">
+      <section id="product-categories" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-6 sm:pt-12 sm:pb-8 space-y-8">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E9E1D4] pb-5">
           <div className="space-y-1.5">
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#D9A12E]">
@@ -471,7 +471,7 @@ export function HotelSolutionsPage() {
       </section>
 
       {/* D. Request a Quote Form */}
-      <section id="quote-form" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+      <section id="quote-form" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-12 sm:pt-6 sm:pb-16">
         <div className="bg-white rounded-3xl border border-[#E9E1D4] p-7 sm:p-10 shadow-[0_10px_40px_rgba(16,29,70,0.05)] space-y-7">
           <div className="space-y-2 border-b border-[#E9E1D4] pb-5">
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#D9A12E]">
