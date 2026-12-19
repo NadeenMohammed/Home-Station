@@ -702,6 +702,10 @@ export function AdminSettingsPage() {
   const [zoneFreeAbove, setZoneFreeAbove] = useState('3000');
   const [zoneDays, setZoneDays] = useState('2-4 days');
   const [zoneActive, setZoneActive] = useState(true);
+  const [smtpPassInput, setSmtpPassInput] = useState('');
+  const [savingSmtp, setSavingSmtp] = useState(false);
+  const [testingSmtp, setTestingSmtp] = useState(false);
+  const [smtpTestResult, setSmtpTestResult] = useState<string | null>(null);
 
   const { data } = useQuery({
     queryKey: ['admin-settings'],
@@ -795,6 +799,53 @@ export function AdminSettingsPage() {
       showToast(err instanceof Error ? err.message : 'Save SEO failed', 'error');
     } finally {
       setSavingSeo(false);
+    }
+  };
+
+  const handleSaveSmtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingSmtp(true);
+    try {
+      const payload: Record<string, string> = {
+        smtp_host: settings.smtp_host || 'smtp.gmail.com',
+        smtp_port: settings.smtp_port || '465',
+        smtp_user: settings.smtp_user || '',
+        smtp_from: settings.smtp_from || '',
+      };
+      if (smtpPassInput.trim()) {
+        payload.smtp_pass = smtpPassInput.trim();
+      }
+      await apiFetch('/api/cms', {
+        method: 'PUT',
+        body: JSON.stringify({ type: 'settings', settings: payload }),
+      });
+      setSmtpPassInput('');
+      showToast(locale === 'ar' ? 'تم حفظ إعدادات البريد الإلكتروني' : 'SMTP email settings saved', 'success');
+      qc.invalidateQueries({ queryKey: ['admin-settings'] });
+      qc.invalidateQueries({ queryKey: ['admin-cms'] });
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to save SMTP settings', 'error');
+    } finally {
+      setSavingSmtp(false);
+    }
+  };
+
+  const handleTestSmtp = async () => {
+    setTestingSmtp(true);
+    setSmtpTestResult(null);
+    try {
+      const res = await apiFetch<{ ok: boolean; message: string }>('/api/cms', {
+        method: 'PUT',
+        body: JSON.stringify({ type: 'test_smtp' }),
+      });
+      setSmtpTestResult(res.message);
+      showToast(res.message, res.ok ? 'success' : 'error');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'SMTP test failed';
+      setSmtpTestResult(msg);
+      showToast(msg, 'error');
+    } finally {
+      setTestingSmtp(false);
     }
   };
 
@@ -1079,6 +1130,128 @@ export function AdminSettingsPage() {
           </table>
         </div>
       </div>
+
+      {/* Email / SMTP Delivery Settings */}
+      <form
+        onSubmit={handleSaveSmtp}
+        className="bg-white rounded-3xl p-6 sm:p-8 border border-[#C8B79E]/35 shadow-sm space-y-5"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-extrabold text-[#0D1B4C]">
+              {locale === 'ar' ? 'إعدادات إرسال البريد الإلكتروني (SMTP)' : 'Email Delivery Settings (SMTP)'}
+            </h2>
+            <p className="text-xs text-neutral-500 mt-1">
+              {locale === 'ar'
+                ? 'مطلوب لإرسال عروض أسعار الفنادق وإشعارات الطلبات تلقائياً (مثلاً عبر Gmail App Password).'
+                : 'Required to send hotel quotation PDFs and notifications directly from the dashboard (e.g. Gmail App Password).'}
+            </p>
+          </div>
+          <span
+            className={`px-3 py-1 rounded-full text-xs font-bold ${
+              settings.smtp_ready === 'true'
+                ? 'bg-emerald-100 text-emerald-800'
+                : 'bg-amber-100 text-amber-800'
+            }`}
+          >
+            {settings.smtp_ready === 'true'
+              ? locale === 'ar'
+                ? 'مفعل وجاهز'
+                : 'Configured & Ready'
+              : locale === 'ar'
+                ? 'غير مكتمل'
+                : 'Not Configured'}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+          <div>
+            <label className="block text-xs font-bold text-neutral-500 mb-1">SMTP Host *</label>
+            <input
+              value={settings.smtp_host || 'smtp.gmail.com'}
+              onChange={(e) => setSettings((p) => ({ ...p, smtp_host: e.target.value }))}
+              placeholder="smtp.gmail.com"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F5EF] border border-[#C8B79E]"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-neutral-500 mb-1">SMTP Port *</label>
+            <input
+              value={settings.smtp_port || '465'}
+              onChange={(e) => setSettings((p) => ({ ...p, smtp_port: e.target.value }))}
+              placeholder="465"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F5EF] border border-[#C8B79E]"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-neutral-500 mb-1">SMTP Email / User *</label>
+            <input
+              value={settings.smtp_user || ''}
+              onChange={(e) => setSettings((p) => ({ ...p, smtp_user: e.target.value }))}
+              placeholder="homestation158@gmail.com"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F5EF] border border-[#C8B79E]"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-neutral-500 mb-1">
+              SMTP Password / App Password *{' '}
+              {settings.smtp_has_pass === 'true' && (
+                <span className="text-emerald-700">(Configured)</span>
+              )}
+            </label>
+            <input
+              type="password"
+              value={smtpPassInput}
+              onChange={(e) => setSmtpPassInput(e.target.value)}
+              placeholder={
+                settings.smtp_has_pass === 'true'
+                  ? '•••••••• (Leave blank to keep)'
+                  : '16-char Gmail App Password'
+              }
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F5EF] border border-[#C8B79E]"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="block text-xs font-bold text-neutral-500 mb-1">From Address</label>
+            <input
+              value={settings.smtp_from || ''}
+              onChange={(e) => setSettings((p) => ({ ...p, smtp_from: e.target.value }))}
+              placeholder="Home Station <homestation158@gmail.com>"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F5EF] border border-[#C8B79E]"
+            />
+          </div>
+        </div>
+
+        {smtpTestResult && (
+          <div className="p-3 rounded-xl bg-[#F8F5EF] border border-[#C8B79E]/50 text-xs font-semibold text-[#0D1B4C]">
+            {smtpTestResult}
+          </div>
+        )}
+
+        <div className="flex flex-wrap justify-end gap-2.5">
+          <button
+            type="button"
+            disabled={testingSmtp}
+            onClick={handleTestSmtp}
+            className="px-5 py-2.5 rounded-xl border border-[#C8B79E] bg-white hover:bg-[#F8F5EF] text-[#0D1B4C] font-bold text-xs cursor-pointer"
+          >
+            {testingSmtp ? 'Testing...' : 'Test SMTP Connection'}
+          </button>
+          <button
+            type="submit"
+            disabled={savingSmtp}
+            className="px-6 py-2.5 rounded-xl bg-[#0D1B4C] text-white font-bold text-sm disabled:opacity-60 cursor-pointer"
+          >
+            {savingSmtp
+              ? locale === 'ar'
+                ? 'جاري الحفظ...'
+                : 'Saving...'
+              : locale === 'ar'
+                ? 'حفظ إعدادات البريد'
+                : 'Save Email Settings'}
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

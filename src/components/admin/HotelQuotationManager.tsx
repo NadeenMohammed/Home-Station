@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   CopyPlus,
@@ -55,6 +56,12 @@ export function HotelQuotationManager({ inquiry }: { inquiry: HotelManufacturing
     queryFn: () =>
       apiFetch<{ quotations: HotelQuotation[] }>(`/api/hotel-quotations?requestId=${inquiry.id}`),
   });
+
+  const { data: cmsData } = useQuery({
+    queryKey: ['admin-settings'],
+    queryFn: () => apiFetch<{ settings?: Record<string, string> }>('/api/cms'),
+  });
+  const smtpReady = cmsData?.settings?.smtp_ready === 'true';
 
   const quotations = data?.quotations || [];
 
@@ -954,23 +961,53 @@ export function HotelQuotationManager({ inquiry }: { inquiry: HotelManufacturing
               <p className="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl">
                 PDF Attachment: <strong>{emailTarget.quotationNumber}.pdf</strong> will be generated and attached automatically.
               </p>
+              {!smtpReady && (
+                <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 space-y-1.5">
+                  <p className="font-bold">SMTP Email Service Not Configured</p>
+                  <p>
+                    Configure your SMTP credentials (e.g. Gmail App Password) in{' '}
+                    <Link to="/admin/settings" className="underline font-bold text-[#0D1B4C]">
+                      Admin Settings → Email Delivery
+                    </Link>
+                    , or download the PDF and open your email app below.
+                  </p>
+                </div>
+              )}
             </div>
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setEmailTarget(null)}
-                className="px-4 py-2 rounded-xl border border-[#C8B79E] text-xs font-bold cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={sendingEmail}
-                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#0D1B4C] text-white text-xs font-bold disabled:opacity-60 cursor-pointer"
-              >
-                <Send className="w-3.5 h-3.5 text-[#D99B26]" />
-                <span>{sendingEmail ? 'Sending...' : 'Send Email with PDF'}</span>
-              </button>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <a
+                  href={`/api/hotel-quotations/${emailTarget.id}/pdf?download=1`}
+                  className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#F8F5EF] border border-[#C8B79E] text-xs font-bold text-[#0D1B4C]"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>PDF</span>
+                </a>
+                <a
+                  href={`mailto:${encodeURIComponent(emailTo)}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailMessage)}`}
+                  className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#F8F5EF] border border-[#C8B79E] text-xs font-bold text-[#0D1B4C]"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>Open Email App</span>
+                </a>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEmailTarget(null)}
+                  className="px-4 py-2 rounded-xl border border-[#C8B79E] text-xs font-bold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={sendingEmail || !smtpReady}
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#0D1B4C] text-white text-xs font-bold disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+                >
+                  <Send className="w-3.5 h-3.5 text-[#D99B26]" />
+                  <span>{sendingEmail ? 'Sending...' : 'Send Email with PDF'}</span>
+                </button>
+              </div>
             </div>
           </form>
         </div>

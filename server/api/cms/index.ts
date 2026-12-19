@@ -1,26 +1,28 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { prisma } from '../_lib/prisma.js';
 import { getAuthUser, hasRole, logAdminActivity } from '../_lib/auth.js';
+import { loadSmtpConfig, verifySmtpConnection } from '../_lib/email.js';
 import { loadPaymobConfig } from '../_lib/paymob.js';
 import { ok, badRequest, unauthorized, forbidden, methodNotAllowed, serverError } from '../_lib/http.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method === 'GET') {
     try {
-      const [user, banners, sections, settingsRows, shippingZones, paymobCfg] = await Promise.all([
+      const [user, banners, sections, settingsRows, shippingZones, paymobCfg, smtpCfg] = await Promise.all([
         getAuthUser(req),
         prisma.banner.findMany({ orderBy: { sortOrder: 'asc' } }),
         prisma.homepageSection.findMany({ orderBy: { sortOrder: 'asc' } }),
         prisma.storeSetting.findMany(),
         prisma.shippingZone.findMany({ orderBy: { governorate: 'asc' } }),
         loadPaymobConfig(),
+        loadSmtpConfig(),
       ]);
 
       const isAdmin = Boolean(user && hasRole(user.role, ['ADMIN']));
       const rawSettings: Record<string, string> = {};
       for (const row of settingsRows) rawSettings[row.key] = row.value;
 
-      const SECRET_KEYS = new Set(['paymob_api_key', 'paymob_secret_key', 'paymob_hmac_secret']);
+      const SECRET_KEYS = new Set(['paymob_api_key', 'paymob_secret_key', 'paymob_hmac_secret', 'smtp_pass']);
       const settings: Record<string, string> = {};
       for (const [k, v] of Object.entries(rawSettings)) {
         if (SECRET_KEYS.has(k)) continue;
@@ -37,6 +39,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         settings.paymob_has_public_key = paymobCfg.publicKey ? 'true' : 'false';
         settings.paymob_has_hmac = paymobCfg.hmacSecret ? 'true' : 'false';
         settings.paymob_missing_fields = paymobCfg.missingFields.join(', ');
+        settings.smtp_ready = smtpCfg.ready ? 'true' : 'false';
+        settings.smtp_has_pass = smtpCfg.pass ? 'true' : 'false';
+        settings.smtp_host = smtpCfg.host || rawSettings.smtp_host || 'smtp.gmail.com';
+        settings.smtp_port = String(smtpCfg.port || rawSettings.smtp_port || '465');
+        settings.smtp_user = smtpCfg.user || rawSettings.smtp_user || '';
+        settings.smtp_from = smtpCfg.from || rawSettings.smtp_from || '';
       }
 
       return ok(res, { banners, sections, settings, shippingZones });
@@ -52,6 +60,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method === 'PUT') {
     try {
       const { type } = req.body || {};
+
+      if (type === 'test_smtp') {
+        const result = await verifySmtpConnection();
+        return ok(res, result);
+      }
 
       if (type === 'settings' && req.body.settings && typeof req.body.settings === 'object') {
         for (const [key, value] of Object.entries(req.body.settings as Record<string, string>)) {

@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer';
+import { prisma } from './prisma.js';
 
 export interface EmailSendResult {
   sent: boolean;
@@ -6,24 +7,107 @@ export interface EmailSendResult {
   reason?: string;
 }
 
+export interface SmtpConfig {
+  host: string;
+  port: number;
+  user: string;
+  pass: string;
+  from: string;
+  ready: boolean;
+  source: 'env' | 'db' | 'none';
+}
+
 const ORDERS_EMAIL = process.env.ORDERS_EMAIL || 'orders@homestation-eg.com';
-const CONTACT_EMAIL = process.env.CONTACT_EMAIL || 'info@homestation-eg.com';
+const CONTACT_EMAIL = process.env.CONTACT_EMAIL || 'homestation158@gmail.com';
 const SITE_URL = (process.env.SITE_URL || 'https://homestation-wine.vercel.app').replace(/\/+$/, '');
 
-function getTransporter() {
-  const host = process.env.SMTP_HOST;
-  const user = process.env.SMTP_USER;
-  const pass = process.env.SMTP_PASS;
-  if (!host || !user || !pass) {
-    return null;
+export async function loadSmtpConfig(): Promise<SmtpConfig> {
+  const envHost = process.env.SMTP_HOST?.trim() || '';
+  const envUser = process.env.SMTP_USER?.trim() || '';
+  const envPass = process.env.SMTP_PASS?.trim() || '';
+  const envPort = Number(process.env.SMTP_PORT || 465);
+  const envFrom = process.env.SMTP_FROM?.trim() || '';
+
+  if (envHost && envUser && envPass) {
+    return {
+      host: envHost,
+      port: Number.isFinite(envPort) ? envPort : 465,
+      user: envUser,
+      pass: envPass,
+      from: envFrom || `Home Station <${envUser}>`,
+      ready: true,
+      source: 'env',
+    };
   }
-  const port = Number(process.env.SMTP_PORT || 465);
-  return nodemailer.createTransport({
-    host,
-    port,
-    secure: port === 465,
-    auth: { user, pass },
-  });
+
+  try {
+    const rows = await prisma.storeSetting.findMany({
+      where: {
+        key: { in: ['smtp_host', 'smtp_port', 'smtp_user', 'smtp_pass', 'smtp_from'] },
+      },
+    });
+    const map: Record<string, string> = {};
+    for (const r of rows) map[r.key] = r.value?.trim() || '';
+
+    const host = envHost || map.smtp_host || '';
+    const user = envUser || map.smtp_user || '';
+    const pass = envPass || map.smtp_pass || '';
+    const port = Number(map.smtp_port || envPort || 465);
+    const from = envFrom || map.smtp_from || (user ? `Home Station <${user}>` : '');
+
+    return {
+      host,
+      port: Number.isFinite(port) && port > 0 ? port : 465,
+      user,
+      pass,
+      from,
+      ready: Boolean(host && user && pass),
+      source: host && user && pass ? 'db' : 'none',
+    };
+  } catch {
+    return {
+      host: envHost,
+      port: 465,
+      user: envUser,
+      pass: envPass,
+      from: envFrom,
+      ready: false,
+      source: 'none',
+    };
+  }
+}
+
+async function getTransporter() {
+  const cfg = await loadSmtpConfig();
+  if (!cfg.ready) return null;
+  return {
+    cfg,
+    transporter: nodemailer.createTransport({
+      host: cfg.host,
+      port: cfg.port,
+      secure: cfg.port === 465,
+      auth: { user: cfg.user, pass: cfg.pass },
+    }),
+  };
+}
+
+export async function verifySmtpConnection(): Promise<{ ok: boolean; message: string }> {
+  const result = await getTransporter();
+  if (!result) {
+    return {
+      ok: false,
+      message: 'Missing SMTP Host, SMTP User, or SMTP Password / App Password.',
+    };
+  }
+  try {
+    await result.transporter.verify();
+    return { ok: true, message: `Connected to ${result.cfg.host}:${result.cfg.port} as ${result.cfg.user}` };
+  } catch (err) {
+    return {
+      ok: false,
+      message: err instanceof Error ? err.message : 'SMTP verification failed',
+    };
+  }
 }
 
 function escapeHtml(val: unknown): string {
@@ -75,16 +159,15 @@ async function sendMailSafe(opts: {
   replyTo?: string;
   attachments?: Array<{ filename: string; content: Buffer; contentType?: string }>;
 }): Promise<EmailSendResult> {
-  const transporter = getTransporter();
-  if (!transporter) {
+  const conn = await getTransporter();
+  if (!conn) {
     console.warn(`[Email] SMTP not configured (SMTP_HOST/SMTP_USER/SMTP_PASS missing). Skipped: "${opts.subject}" -> ${opts.to}`);
     return { sent: false, reason: 'SMTP_NOT_CONFIGURED' };
   }
 
   try {
-    const from = process.env.SMTP_FROM || `Home Station <${process.env.SMTP_USER}>`;
-    const info = await transporter.sendMail({
-      from,
+    const info = await conn.transporter.sendMail({
+      from: conn.cfg.from,
       to: opts.to,
       replyTo: opts.replyTo,
       subject: opts.subject,
