@@ -471,8 +471,8 @@ export function HotelSolutionsPage() {
       </section>
 
       {/* D. Request a Quote Form */}
-      <section id="quote-form" className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
-        <div className="bg-white rounded-3xl border border-[#E9E1D4] p-7 sm:p-11 shadow-[0_10px_40px_rgba(16,29,70,0.05)] space-y-8">
+      <section id="quote-form" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+        <div className="bg-white rounded-3xl border border-[#E9E1D4] p-7 sm:p-10 shadow-[0_10px_40px_rgba(16,29,70,0.05)] space-y-7">
           <div className="space-y-2 border-b border-[#E9E1D4] pb-5">
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#D9A12E]">
               {isAr ? 'استمارة عرض الأسعار' : 'B2B Quotation Inquiry'}
@@ -502,13 +502,9 @@ export function HotelSolutionsPage() {
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-7">
+            <form onSubmit={handleSubmit} className="space-y-6">
               {/* Hotel Information */}
-              <div className="space-y-4">
-                <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-[#101D46]">
-                  {isAr ? 'بيانات الفندق / الشركة' : 'Hotel Information'}
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
                   <div>
                     <label className="block text-xs font-bold text-neutral-500 mb-1">
                       {isAr ? 'اسم الفندق *' : 'Hotel Name *'}
@@ -577,53 +573,43 @@ export function HotelSolutionsPage() {
                       className="w-full px-4 py-2.5 rounded-xl bg-[#F8F6F1] border border-[#E9E1D4] focus:outline-none focus:border-[#101D46]"
                     />
                   </div>
-                </div>
               </div>
 
-              {/* Product Requirements */}
-              <div className="space-y-3 pt-2 border-t border-[#E9E1D4]/70">
-                <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-[#101D46]">
-                  {isAr ? 'متطلبات المنتجات' : 'Product Requirements'}
-                </h3>
-
-                {selectedProducts.length > 0 ? (
-                  <div className="p-4 rounded-2xl bg-[#F8F6F1] border border-[#E9E1D4] space-y-2.5">
-                    <p className="text-xs font-semibold text-neutral-500">
-                      {isAr ? 'الأقسام المختارة:' : 'Selected Categories:'}{' '}
-                      <span className="text-[#101D46] font-bold">
-                        {selectedCategories.join(' • ')}
-                      </span>
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {selectedProducts.map((prod) => (
-                        <button
-                          key={prod}
-                          type="button"
-                          onClick={() => toggleProduct(prod)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#101D46] text-white text-xs font-medium cursor-pointer"
-                        >
-                          <span>{prod}</span>
-                          <span className="text-[#D9A12E]">×</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ) : (
-                  <p className="text-xs text-neutral-500">
-                    {isAr
-                      ? 'يمكنك اختيار المنتجات من الأقسام أعلاه أو كتابة متطلباتك مباشرة أدناه.'
-                      : 'Select products from the categories above, or describe your custom requirements below.'}
+              {/* Selected Products Summary */}
+              {selectedProducts.length > 0 && (
+                <div className="p-4 rounded-2xl bg-[#F8F6F1] border border-[#E9E1D4] space-y-2.5">
+                  <p className="text-xs font-semibold text-neutral-500">
+                    {isAr ? 'الأقسام المختارة:' : 'Selected Categories:'}{' '}
+                    <span className="text-[#101D46] font-bold">
+                      {selectedCategories.join(' • ')}
+                    </span>
                   </p>
-                )}
+                  <div className="flex flex-wrap gap-2">
+                    {selectedProducts.map((prod) => (
+                      <button
+                        key={prod}
+                        type="button"
+                        onClick={() => toggleProduct(prod)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#101D46] text-white text-xs font-medium cursor-pointer"
+                      >
+                        <span>{prod}</span>
+                        <span className="text-[#D9A12E]">×</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
-                <div>
-                  <label className="block text-xs font-bold text-neutral-500 mb-1">
+              {/* Specifications & File Attachments Side-by-Side */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+                <div className="flex flex-col">
+                  <label className="block text-xs font-bold text-neutral-500 mb-1.5">
                     {isAr
                       ? 'المواصفات والمتطلبات الخاصة'
                       : 'Custom Requirements / Specifications'}
                   </label>
                   <textarea
-                    rows={4}
+                    rows={5}
                     value={specifications}
                     onChange={(e) => setSpecifications(e.target.value)}
                     placeholder={
@@ -631,110 +617,109 @@ export function HotelSolutionsPage() {
                         ? 'اكتب تفاصيل الأقمشة، التطريز، الألوان، أو أي متطلبات تصنيع خاصة...'
                         : 'Describe fabric compositions, weaves, branding/embroidery details, or custom manufacturing specifications...'
                     }
-                    className="w-full px-4 py-3 rounded-xl bg-[#F8F6F1] border border-[#E9E1D4] text-sm focus:outline-none focus:border-[#101D46]"
+                    className="w-full flex-1 px-4 py-3 rounded-xl bg-[#F8F6F1] border border-[#E9E1D4] text-sm focus:outline-none focus:border-[#101D46]"
                   />
                 </div>
-              </div>
 
-              {/* Drag-and-Drop File Attachments */}
-              <div className="space-y-3 pt-2 border-t border-[#E9E1D4]/70">
-                <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-[#101D46]">
-                  {isAr ? 'المرفقات والمستندات' : 'File Attachments'}
-                </h3>
+                <div className="flex flex-col space-y-2.5">
+                  <label className="block text-xs font-bold text-neutral-500">
+                    {isAr ? 'المرفقات والمستندات (اختياري)' : 'File Attachments (Optional)'}
+                  </label>
 
-                <div
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setDragging(true);
-                  }}
-                  onDragLeave={() => setDragging(false)}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    setDragging(false);
-                    if (e.dataTransfer.files) {
-                      processFiles(e.dataTransfer.files);
-                    }
-                  }}
-                  onClick={() => fileInputRef.current?.click()}
-                  className={`rounded-2xl border-2 border-dashed p-7 text-center transition-colors cursor-pointer ${
-                    dragging
-                      ? 'border-[#D9A12E] bg-[#D9A12E]/10'
-                      : 'border-[#C8B79E] bg-[#F8F6F1]/70 hover:border-[#101D46]'
-                  }`}
-                >
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    multiple
-                    accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx"
-                    onChange={(e) => e.target.files && processFiles(e.target.files)}
-                    className="hidden"
-                  />
-                  <UploadCloud className="w-8 h-8 text-[#D9A12E] mx-auto mb-2" />
-                  <p className="text-sm font-bold text-[#101D46]">
-                    {isAr
-                      ? 'اسحب الملفات وأفلتها هنا أو انقر للاختيار'
-                      : 'Drag and drop files here, or click to browse'}
-                  </p>
-                  <p className="text-xs text-neutral-500 mt-1">
-                    PDF, JPG, JPEG, PNG, DOC, DOCX, XLS, XLSX (Max 10MB per file)
-                  </p>
-                </div>
-
-                {uploadingFiles && uploadProgress && (
-                  <div className="p-3 rounded-xl bg-[#F8F6F1] border border-[#E9E1D4] text-xs font-semibold text-[#101D46]">
-                    {isAr
-                      ? `جاري رفع الملف ${uploadProgress.current} من ${uploadProgress.total}...`
-                      : `Uploading file ${uploadProgress.current} of ${uploadProgress.total}...`}
+                  <div
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setDragging(true);
+                    }}
+                    onDragLeave={() => setDragging(false)}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setDragging(false);
+                      if (e.dataTransfer.files) {
+                        processFiles(e.dataTransfer.files);
+                      }
+                    }}
+                    onClick={() => fileInputRef.current?.click()}
+                    className={`flex-1 min-h-[132px] rounded-2xl border-2 border-dashed p-5 flex flex-col items-center justify-center text-center transition-colors cursor-pointer ${
+                      dragging
+                        ? 'border-[#D9A12E] bg-[#D9A12E]/10'
+                        : 'border-[#C8B79E] bg-[#F8F6F1]/70 hover:border-[#101D46]'
+                    }`}
+                  >
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      multiple
+                      accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx"
+                      onChange={(e) => e.target.files && processFiles(e.target.files)}
+                      className="hidden"
+                    />
+                    <UploadCloud className="w-7 h-7 text-[#D9A12E] mx-auto mb-1.5" />
+                    <p className="text-sm font-bold text-[#101D46]">
+                      {isAr
+                        ? 'اسحب الملفات وأفلتها هنا أو انقر للاختيار'
+                        : 'Drag and drop files here, or click to browse'}
+                    </p>
+                    <p className="text-[11px] text-neutral-500 mt-1">
+                      PDF, JPG, JPEG, PNG, DOC, DOCX, XLS, XLSX (Max 10MB)
+                    </p>
                   </div>
-                )}
 
-                {uploadError && (
-                  <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700">
-                    {uploadError}
-                  </div>
-                )}
+                  {uploadingFiles && uploadProgress && (
+                    <div className="p-3 rounded-xl bg-[#F8F6F1] border border-[#E9E1D4] text-xs font-semibold text-[#101D46]">
+                      {isAr
+                        ? `جاري رفع الملف ${uploadProgress.current} من ${uploadProgress.total}...`
+                        : `Uploading file ${uploadProgress.current} of ${uploadProgress.total}...`}
+                    </div>
+                  )}
 
-                {attachments.length > 0 && (
-                  <ul className="space-y-2">
-                    {attachments.map((att, idx) => (
-                      <li
-                        key={`${att.fileName}-${idx}`}
-                        className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-[#F8F6F1] border border-[#E9E1D4] text-xs"
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          {att.mimeType?.startsWith('image/') ? (
-                            <img
-                              src={att.fileUrl}
-                              alt={att.fileName}
-                              className="w-8 h-8 rounded object-cover border border-[#E9E1D4] shrink-0"
-                            />
-                          ) : (
-                            <FileText className="w-4 h-4 text-[#D9A12E] shrink-0" />
-                          )}
-                          <span className="font-semibold text-[#101D46] truncate">
-                            {att.fileName}
-                          </span>
-                          {att.sizeBytes && (
-                            <span className="text-neutral-500 shrink-0">
-                              ({formatBytes(att.sizeBytes)})
-                            </span>
-                          )}
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setAttachments((prev) => prev.filter((_, i) => i !== idx))
-                          }
-                          className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer"
-                          aria-label={`Remove ${att.fileName}`}
+                  {uploadError && (
+                    <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700">
+                      {uploadError}
+                    </div>
+                  )}
+
+                  {attachments.length > 0 && (
+                    <ul className="space-y-2">
+                      {attachments.map((att, idx) => (
+                        <li
+                          key={`${att.fileName}-${idx}`}
+                          className="flex items-center justify-between gap-3 px-3.5 py-2 rounded-xl bg-[#F8F6F1] border border-[#E9E1D4] text-xs"
                         >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                          <div className="flex items-center gap-2 min-w-0">
+                            {att.mimeType?.startsWith('image/') ? (
+                              <img
+                                src={att.fileUrl}
+                                alt={att.fileName}
+                                className="w-7 h-7 rounded object-cover border border-[#E9E1D4] shrink-0"
+                              />
+                            ) : (
+                              <FileText className="w-4 h-4 text-[#D9A12E] shrink-0" />
+                            )}
+                            <span className="font-semibold text-[#101D46] truncate">
+                              {att.fileName}
+                            </span>
+                            {att.sizeBytes && (
+                              <span className="text-neutral-500 shrink-0">
+                                ({formatBytes(att.sizeBytes)})
+                              </span>
+                            )}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setAttachments((prev) => prev.filter((_, i) => i !== idx))
+                            }
+                            className="p-1 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer"
+                            aria-label={`Remove ${att.fileName}`}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
               </div>
 
               <button
