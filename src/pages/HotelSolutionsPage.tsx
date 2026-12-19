@@ -343,7 +343,36 @@ export function HotelSolutionsPage() {
         </div>
       </section>
 
-      {/* B. Product Categories (Typographic Multi-Select Portal, Zero Photos) */}
+      {/* B. Custom Manufacturing Process (How It Works) */}
+      <section className="bg-[#F8F6F1] border-b border-[#E9E1D4] py-14 sm:py-16">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <div className="text-center space-y-2">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#D9A12E]">
+              {isAr ? 'آلية العمل' : 'How It Works'}
+            </p>
+            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#101D46]">
+              {isAr ? 'مراحل التصنيع المخصص' : 'Custom Manufacturing Process'}
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {processSteps.map((step) => (
+              <div
+                key={step.num}
+                className="p-6 rounded-2xl bg-white border border-[#E9E1D4] space-y-3"
+              >
+                <span className="inline-block font-serif text-2xl font-bold text-[#D9A12E]">
+                  {step.num}
+                </span>
+                <h3 className="font-serif text-lg font-bold text-[#101D46]">{step.title}</h3>
+                <p className="text-xs sm:text-sm text-[#292929]/75 leading-relaxed">{step.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* C. Product Categories (Typographic Multi-Select Portal, Zero Photos) */}
       <section id="product-categories" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 space-y-10">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E9E1D4] pb-5">
           <div className="space-y-1.5">
@@ -438,35 +467,6 @@ export function HotelSolutionsPage() {
               </div>
             );
           })}
-        </div>
-      </section>
-
-      {/* C. Custom Manufacturing Process */}
-      <section className="bg-white border-y border-[#E9E1D4] py-14 sm:py-20">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-          <div className="text-center space-y-2">
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#D9A12E]">
-              {isAr ? 'آلية العمل' : 'How It Works'}
-            </p>
-            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#101D46]">
-              {isAr ? 'مراحل التصنيع المخصص' : 'Custom Manufacturing Process'}
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {processSteps.map((step) => (
-              <div
-                key={step.num}
-                className="p-6 rounded-2xl bg-[#F8F6F1] border border-[#E9E1D4] space-y-3"
-              >
-                <span className="inline-block font-serif text-2xl font-bold text-[#D9A12E]">
-                  {step.num}
-                </span>
-                <h3 className="font-serif text-lg font-bold text-[#101D46]">{step.title}</h3>
-                <p className="text-xs sm:text-sm text-[#292929]/75 leading-relaxed">{step.desc}</p>
-              </div>
-            ))}
-          </div>
         </div>
       </section>
 
