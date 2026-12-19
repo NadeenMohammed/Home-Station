@@ -122,14 +122,8 @@ export function StoreLayout() {
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-[#D99B26] shrink-0" />
-                <a href="mailto:info@homestation-eg.com" className="hover:text-white transition-colors">
-                  info@homestation-eg.com
-                </a>
-              </li>
-              <li className="flex items-center gap-2.5 text-xs text-white/65">
-                <Mail className="w-4 h-4 text-[#D99B26] shrink-0" />
-                <a href="mailto:orders@homestation-eg.com" className="hover:text-white transition-colors">
-                  orders@homestation-eg.com
+                <a href="mailto:homestation158@gmail.com" className="hover:text-white transition-colors">
+                  homestation158@gmail.com
                 </a>
               </li>
               <li className="pt-2">
