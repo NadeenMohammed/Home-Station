@@ -126,11 +126,14 @@ export function HotelQuotationManager({ inquiry }: { inquiry: HotelManufacturing
     setItems(
       requestedProducts.length > 0
         ? requestedProducts.map((p) => {
-            const [itemName, dims] = p.split(' — Dimensions: ');
+            const [rawName, dims] = p.split(' — Dimensions: ');
+            const countMatch = rawName.match(/\s*\(Count:\s*(\d+)\)$/);
+            const itemName = countMatch ? rawName.replace(countMatch[0], '') : rawName;
+            const quantity = countMatch ? countMatch[1] : '1';
             return {
               name: itemName,
               description: dims ? `Dimensions: ${dims}` : '',
-              quantity: '1',
+              quantity,
               unitPrice: '0',
               discount: '0',
               notes: '',
