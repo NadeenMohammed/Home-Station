@@ -119,7 +119,9 @@ export function HotelSolutionsPage() {
     B2B_CATEGORIES.map((c) => c.id)
   );
   const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
-  const [productVariants, setProductVariants] = useState<Record<string, string[]>>({});
+  const [productEntries, setProductEntries] = useState<
+    Record<string, Array<{ size: string; qty: string }>>
+  >({});
 
   const [hotelName, setHotelName] = useState('');
   const [contactPerson, setContactPerson] = useState('');
@@ -151,30 +153,40 @@ export function HotelSolutionsPage() {
       if (exists) {
         return prev.filter((item) => item !== productNameEn);
       }
-      setProductVariants((vPrev) =>
-        vPrev[productNameEn]?.length ? vPrev : { ...vPrev, [productNameEn]: [''] }
+      setProductEntries((ePrev) =>
+        ePrev[productNameEn]?.length ? ePrev : { ...ePrev, [productNameEn]: [{ size: '', qty: '1' }] }
       );
       return [...prev, productNameEn];
     });
   };
 
-  const updateProductCount = (productNameEn: string, nextCountRaw: number) => {
-    const nextCount = Math.max(1, Math.min(50, Math.floor(nextCountRaw) || 1));
-    setProductVariants((prev) => {
-      const current = prev[productNameEn] || [''];
-      if (nextCount === current.length) return prev;
-      const resized =
-        nextCount > current.length
-          ? [...current, ...Array(nextCount - current.length).fill('')]
-          : current.slice(0, nextCount);
-      return { ...prev, [productNameEn]: resized };
+  const addProductEntry = (productNameEn: string) => {
+    setProductEntries((prev) => ({
+      ...prev,
+      [productNameEn]: [...(prev[productNameEn] || []), { size: '', qty: '1' }],
+    }));
+  };
+
+  const removeProductEntry = (productNameEn: string, index: number) => {
+    setProductEntries((prev) => {
+      const current = prev[productNameEn] || [];
+      if (current.length <= 1) return prev;
+      return {
+        ...prev,
+        [productNameEn]: current.filter((_, i) => i !== index),
+      };
     });
   };
 
-  const updateProductDimension = (productNameEn: string, index: number, value: string) => {
-    setProductVariants((prev) => {
-      const current = [...(prev[productNameEn] || [''])];
-      current[index] = value;
+  const updateProductEntry = (
+    productNameEn: string,
+    index: number,
+    field: 'size' | 'qty',
+    value: string
+  ) => {
+    setProductEntries((prev) => {
+      const current = [...(prev[productNameEn] || [{ size: '', qty: '1' }])];
+      current[index] = { ...current[index], [field]: value };
       return { ...prev, [productNameEn]: current };
     });
   };
@@ -260,21 +272,28 @@ export function HotelSolutionsPage() {
     setSubmitting(true);
     try {
       const formattedProducts = selectedProducts.map((prod) => {
-        const dimsList = productVariants[prod] || [''];
-        const count = dimsList.length;
-        const cleaned = dimsList.map((d) => d.trim());
-        const hasAnyDim = cleaned.some(Boolean);
+        const entries = productEntries[prod] || [{ size: '', qty: '1' }];
+        const normalized = entries.map((e) => ({
+          size: e.size.trim(),
+          qty: Math.max(1, Math.floor(Number(e.qty)) || 1),
+        }));
+        const totalQty = normalized.reduce((sum, e) => sum + e.qty, 0);
+        const hasAnySize = normalized.some((e) => Boolean(e.size));
 
-        if (count <= 1) {
-          return cleaned[0] ? `${prod} — Dimensions: ${cleaned[0]}` : prod;
+        if (normalized.length === 1) {
+          const only = normalized[0];
+          if (!only.size && only.qty === 1) return prod;
+          if (!only.size) return `${prod} (Qty: ${only.qty})`;
+          return `${prod} (Qty: ${only.qty}) — Dimensions: ${only.size} (Qty: ${only.qty})`;
         }
-        if (hasAnyDim) {
-          const numbered = cleaned
-            .map((d, idx) => `#${idx + 1}: ${d || (isAr ? 'غير محدد' : 'Unspecified')}`)
-            .join(' | ');
-          return `${prod} (Count: ${count}) — Dimensions: ${numbered}`;
+
+        if (hasAnySize) {
+          const parts = normalized.map(
+            (e) => `${e.size || (isAr ? 'مقاس غير محدد' : 'Unspecified')} (Qty: ${e.qty})`
+          );
+          return `${prod} (Total Qty: ${totalQty}) — Dimensions: ${parts.join(' | ')}`;
         }
-        return `${prod} (Count: ${count})`;
+        return `${prod} (Total Qty: ${totalQty})`;
       });
 
       const res = await apiFetch<{ request: { requestNumber: string } }>('/api/hotel-requests', {
@@ -301,7 +320,7 @@ export function HotelSolutionsPage() {
       setWebsite('');
       setSpecifications('');
       setSelectedProducts([]);
-      setProductVariants({});
+      setProductEntries({});
       setAttachments([]);
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Failed to submit request', 'error');
@@ -463,72 +482,53 @@ export function HotelSolutionsPage() {
                                   </span>
                                 </button>
                                 {checked && (() => {
-                                  const dimsList = productVariants[prod.en] || [''];
-                                  const count = dimsList.length;
+                                  const entries = productEntries[prod.en] || [{ size: '', qty: '1' }];
                                   return (
-                                    <div className="px-3 pb-3 pt-1.5 space-y-2 border-t border-white/10">
-                                      <div className="flex items-center justify-between gap-2">
-                                        <span className="text-[11px] font-semibold text-white/85">
-                                          {isAr ? 'العدد:' : 'Count:'}
-                                        </span>
-                                        <div className="inline-flex items-center rounded-lg bg-white text-[#101D46] overflow-hidden">
-                                          <button
-                                            type="button"
-                                            onClick={() => updateProductCount(prod.en, count - 1)}
-                                            disabled={count <= 1}
-                                            className="px-2 py-0.5 text-xs font-bold hover:bg-[#F8F6F1] disabled:opacity-40 cursor-pointer"
-                                          >
-                                            -
-                                          </button>
+                                    <div className="px-3 pb-3 pt-2 space-y-2 border-t border-white/15">
+                                      {entries.map((entry, idx) => (
+                                        <div key={idx} className="flex items-center gap-1.5">
+                                          <input
+                                            type="text"
+                                            value={entry.size}
+                                            onChange={(e) =>
+                                              updateProductEntry(prod.en, idx, 'size', e.target.value)
+                                            }
+                                            placeholder={
+                                              isAr ? 'المقاس (مثال: 200x220)...' : 'Size / Dimensions...'
+                                            }
+                                            className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white text-[#101D46] placeholder:text-neutral-400 text-xs focus:outline-none"
+                                          />
                                           <input
                                             type="number"
                                             min={1}
-                                            max={50}
-                                            value={count}
+                                            value={entry.qty}
                                             onChange={(e) =>
-                                              updateProductCount(prod.en, Number(e.target.value))
+                                              updateProductEntry(prod.en, idx, 'qty', e.target.value)
                                             }
-                                            className="w-10 text-center text-xs font-bold py-0.5 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                            title={isAr ? 'العدد' : 'Qty'}
+                                            placeholder={isAr ? 'العدد' : 'Qty'}
+                                            className="w-16 px-2 py-1.5 rounded-lg bg-white text-[#101D46] text-xs font-bold text-center focus:outline-none"
                                           />
-                                          <button
-                                            type="button"
-                                            onClick={() => updateProductCount(prod.en, count + 1)}
-                                            disabled={count >= 50}
-                                            className="px-2 py-0.5 text-xs font-bold hover:bg-[#F8F6F1] disabled:opacity-40 cursor-pointer"
-                                          >
-                                            +
-                                          </button>
+                                          {entries.length > 1 && (
+                                            <button
+                                              type="button"
+                                              onClick={() => removeProductEntry(prod.en, idx)}
+                                              aria-label="Remove size"
+                                              className="px-2 py-1.5 rounded-lg bg-white/15 hover:bg-rose-500/80 text-white text-xs font-bold cursor-pointer shrink-0"
+                                            >
+                                              ×
+                                            </button>
+                                          )}
                                         </div>
-                                      </div>
+                                      ))}
 
-                                      <div className="space-y-1.5">
-                                        {dimsList.map((dimVal, idx) => (
-                                          <div key={idx} className="flex items-center gap-1.5">
-                                            {count > 1 && (
-                                              <span className="text-[10px] font-bold text-[#D9A12E] w-5 shrink-0">
-                                                #{idx + 1}
-                                              </span>
-                                            )}
-                                            <input
-                                              type="text"
-                                              value={dimVal}
-                                              onChange={(e) =>
-                                                updateProductDimension(prod.en, idx, e.target.value)
-                                              }
-                                              placeholder={
-                                                count > 1
-                                                  ? isAr
-                                                    ? `مقاس رقم #${idx + 1}...`
-                                                    : `#${idx + 1} Size / Dimensions...`
-                                                  : isAr
-                                                    ? 'اكتب المقاس المطلوب (اختياري)...'
-                                                    : 'Enter dimensions / sizes (optional)...'
-                                              }
-                                              className="w-full px-3 py-1.5 rounded-lg bg-white text-[#101D46] placeholder:text-neutral-400 text-xs focus:outline-none"
-                                            />
-                                          </div>
-                                        ))}
-                                      </div>
+                                      <button
+                                        type="button"
+                                        onClick={() => addProductEntry(prod.en)}
+                                        className="w-full py-1.5 rounded-lg border border-dashed border-[#D9A12E]/70 text-[#D9A12E] hover:bg-white/10 text-[11px] font-bold cursor-pointer transition-colors"
+                                      >
+                                        {isAr ? '+ إضافة مقاس آخر' : '+ Add Another Size'}
+                                      </button>
                                     </div>
                                   );
                                 })()}

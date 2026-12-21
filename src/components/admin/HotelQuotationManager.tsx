@@ -125,19 +125,40 @@ export function HotelQuotationManager({ inquiry }: { inquiry: HotelManufacturing
     setWebsite(inquiry.website || '');
     setItems(
       requestedProducts.length > 0
-        ? requestedProducts.map((p) => {
+        ? requestedProducts.flatMap((p) => {
             const [rawName, dims] = p.split(' — Dimensions: ');
-            const countMatch = rawName.match(/\s*\(Count:\s*(\d+)\)$/);
-            const itemName = countMatch ? rawName.replace(countMatch[0], '') : rawName;
-            const quantity = countMatch ? countMatch[1] : '1';
-            return {
-              name: itemName,
-              description: dims ? `Dimensions: ${dims}` : '',
-              quantity,
-              unitPrice: '0',
-              discount: '0',
-              notes: '',
-            };
+            const qtyTagMatch = rawName.match(/\s*\((?:Total\s+)?(?:Count|Qty):\s*(\d+)\)$/);
+            const itemName = qtyTagMatch ? rawName.replace(qtyTagMatch[0], '') : rawName;
+            const fallbackQty = qtyTagMatch ? qtyTagMatch[1] : '1';
+
+            if (dims && dims.includes(' | ')) {
+              return dims.split(' | ').map((part) => {
+                const partQtyMatch = part.match(/\s*\(Qty:\s*(\d+)\)$/);
+                const cleanSize = partQtyMatch ? part.replace(partQtyMatch[0], '').trim() : part.trim();
+                const partQty = partQtyMatch ? partQtyMatch[1] : '1';
+                return {
+                  name: itemName,
+                  description: cleanSize ? `Dimensions: ${cleanSize}` : '',
+                  quantity: partQty,
+                  unitPrice: '0',
+                  discount: '0',
+                  notes: '',
+                };
+              });
+            }
+
+            const singleQtyMatch = dims?.match(/\s*\(Qty:\s*(\d+)\)$/);
+            const cleanSingleSize = singleQtyMatch && dims ? dims.replace(singleQtyMatch[0], '').trim() : dims?.trim();
+            return [
+              {
+                name: itemName,
+                description: cleanSingleSize ? `Dimensions: ${cleanSingleSize}` : '',
+                quantity: singleQtyMatch ? singleQtyMatch[1] : fallbackQty,
+                unitPrice: '0',
+                discount: '0',
+                notes: '',
+              },
+            ];
           })
         : [{ name: '', description: '', quantity: '1', unitPrice: '0', discount: '0', notes: '' }]
     );
